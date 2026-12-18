@@ -2,7 +2,7 @@ import addonThemes from "@storybook/addon-themes";
 import { definePreview, type Renderer } from "@storybook/react-vite";
 import { DEFAULT_THEME, THEME_IDS } from "../src/theme/types";
 import "./preview.css";
-import "../src/theme/styles/web/web.css";
+import "../src/theme/styles/web.css";
 
 export default definePreview({
   addons: [addonThemes()],

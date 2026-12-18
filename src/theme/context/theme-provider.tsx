@@ -18,7 +18,7 @@ import {
   type ThemeId,
   type ThemeMode,
   type ThemeStorageAdapter,
-} from "../../types.js";
+} from "../types.js";
 
 export interface WebThemeContextValue {
   theme: ThemeId;

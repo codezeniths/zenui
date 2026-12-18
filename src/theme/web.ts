@@ -3,5 +3,5 @@ export {
   useTheme,
   type WebThemeContextValue,
   type WebThemeProviderProps,
-} from "./context/web/theme-provider.js";
+} from "./context/theme-provider.js";
 export * from "./index.js";

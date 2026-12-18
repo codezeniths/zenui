@@ -22,3 +22,4 @@
 - Use the local ID array for the toolbar and a separate class switch for mode. The app supplies Tailwind and the animation stylesheet.
 - Node 24 is provisional pending registry engine checks. Compiler, docgen and lint compatibility are unverified. No compiler alias has been selected.
 - Use a restricted scoped registry and manual version tags. Check the tag and working tree before and after verification. Keep publish credentials in the release step.
+- Flattened the web directories under styles and context to simplify the browser source layout. Updated relative imports and export targets while retaining the public CSS paths.

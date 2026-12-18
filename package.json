@@ -15,14 +15,14 @@
   ],
   "exports": {
     "./theme/web.css": {
-      "types": "./dist/theme/styles/web/web.css.d.ts",
-      "style": "./dist/theme/styles/web/web.css",
-      "default": "./dist/theme/styles/web/web.css"
+      "types": "./dist/theme/styles/web.css.d.ts",
+      "style": "./dist/theme/styles/web.css",
+      "default": "./dist/theme/styles/web.css"
     },
     "./theme/fonts.css": {
-      "types": "./dist/theme/styles/web/font.css.d.ts",
-      "style": "./dist/theme/styles/web/font.css",
-      "default": "./dist/theme/styles/web/font.css"
+      "types": "./dist/theme/styles/font.css.d.ts",
+      "style": "./dist/theme/styles/font.css",
+      "default": "./dist/theme/styles/font.css"
     }
   },
   "peerDependencies": {
