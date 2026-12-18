@@ -1,8 +1,8 @@
-# Internal UI library
+# ZenUI
 
-ESM React components and local theme tokens. The current source tree contains the theme and empty component directories. Dependency installation is pending registry access.
+ZenUI shares React components, theme presets and design tokens across Codezeniths apps.
 
-Use Bun with Node 24. Install with `bun install --frozen-lockfile` once the lockfile exists, then `bunx playwright install`. Run `bun run dev` for Storybook, `bun run build` for distribution, `bun run exports` to inspect imports and `bun run verify` before release.
+Use Bun with Node 24. Install with `bun install --frozen-lockfile`, then `bunx playwright install`. Run `bun run dev` for Storybook, `bun run build` for distribution, `bun run exports` to inspect imports and `bun run verify` before release.
 
 Keep each component under its category. Place optional effects, stories and unit tests in their own sibling directories. See [consumer setup](docs/consuming.md) and [decisions](docs/decisions.md).
 

@@ -3,7 +3,7 @@
 
    Use it
      @import "tailwindcss";            // your app CSS imports Tailwind first
-     @import "@codezeniths/zenui/theme/web.css";
+     @import "@codezeniths/zenui/styles/globals.css";
      <html data-theme="onyx" class="dark">      (class "dark" = dark mode)
    With no data-theme the default theme applies (onyx). A [data-theme] on any element
    re-themes everything inside it; "dark" can sit on <html> or on the same element.
@@ -696,7 +696,7 @@
   --fuchsia: oklch(0.735 0.235 330.8);  --fuchsia-ink: oklch(0.876 0.105 330.8);
 }
 
-/* Cobalt Rush Â· Crisp electric blue, big radius */
+/* Cobalt Rush Â· Crisp electric blue */
 [data-theme="cobalt-rush"] {
   color-scheme: light;
   --layer-0: oklch(0.9946 0.0017 286.35);  --layer-1: oklch(0.9786 0.0018 286.35);  --layer-2: oklch(1.0000 0.0000 0.00);

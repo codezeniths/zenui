@@ -1,32 +1,28 @@
-# Consumer styles
+# ZenUI styles
 
-Install Tailwind v4 and `tw-animate-css` in the app. The animation import in the original stylesheet was a comment. The app owns both imports. The following paths assume app-local node_modules.
-
-## Next.js App Router
-
-Import `./globals.css` from `app/layout.tsx`. In `app/globals.css` use
+Configure Tailwind CSS v4 in your app with its Vite or PostCSS plugin. Import ZenUI once in the app stylesheet loaded by your root layout or Vite entry.
 
 ```css
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "@codezeniths/zenui/theme/web.css";
-@source "../node_modules/@codezeniths/zenui/dist";
+@import "@codezeniths/zenui/styles/globals.css";
 ```
 
-## Vite
+This entry loads Tailwind, tw-animate-css, shared tokens, base styles and component styles. It registers the installed component directory for utility scanning. Remove duplicate Tailwind and animation imports. For optional Google Fonts, import `@codezeniths/zenui/styles/fonts.css` first.
 
-Import `./index.css` from `src/main.tsx`. In `src/index.css` use
+## Adding component styles
+
+Keep CSS beside the component and register it once in `src/styles/components.css`.
 
 ```css
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "@codezeniths/zenui/theme/web.css";
-@source "../node_modules/@codezeniths/zenui/dist";
+@import "../components/inputs/button/button.css";
 ```
 
-Resolve the source path relative to the stylesheet. For a hoisted install, point it at the workspace root's node_modules. To load remote fonts, place `@import "@codezeniths/zenui/theme/fonts.css";` before all other imports.
+Use scoped class names such as `.zen-button` and shared tokens such as `var(--primary)`. The entry places these rules in the components layer so utilities can override them. Storybook loads the same entry. Keep story-only styles local to stories.
 
-Set `data-theme` on the html element to an ID from the theme metadata. Toggle the `dark` class on that same element. Use the same initial values on the server and client.
+## ZenUI theme
+
+Import `ThemeProvider` from `@codezeniths/zenui/theme/theme-provider` and wrap your app with it. The provider defaults to Onyx and follows the system color mode. Client components can import `useTheme` from the same path to change the palette or mode.
+
+Import `THEMES` and `THEME_IDS` from `@codezeniths/zenui/theme/themes` to build a palette picker. For manual control, set `data-theme` on the html element to an ID from the theme metadata. Toggle the `dark` class on that same element. Use the same initial values on the server and client.
 
 ## Private installation
 

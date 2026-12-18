@@ -14,15 +14,18 @@
     "**/*.css"
   ],
   "exports": {
-    "./theme/web.css": {
-      "types": "./dist/theme/styles/web.css.d.ts",
-      "style": "./dist/theme/styles/web.css",
-      "default": "./dist/theme/styles/web.css"
+    "./theme/theme-provider": "./dist/theme/theme-provider.mjs",
+    "./theme/themes": "./dist/theme/themes.mjs",
+    "./package.json": "./package.json",
+    "./styles/globals.css": {
+      "types": "./dist/styles/globals.css.d.ts",
+      "style": "./dist/styles/globals.css",
+      "default": "./dist/styles/globals.css"
     },
-    "./theme/fonts.css": {
-      "types": "./dist/theme/styles/font.css.d.ts",
-      "style": "./dist/theme/styles/font.css",
-      "default": "./dist/theme/styles/font.css"
+    "./styles/fonts.css": {
+      "types": "./dist/styles/fonts.css.d.ts",
+      "style": "./dist/styles/fonts.css",
+      "default": "./dist/styles/fonts.css"
     }
   },
   "peerDependencies": {
@@ -37,7 +40,7 @@
     }
   },
   "scripts": {
-    "build": "tsdown && node scripts/copy-theme.mjs",
+    "build": "tsdown && node scripts/copy-styles.mjs",
     "exports": "node -e \"console.log(require('./package.json').exports)\"",
     "dev": "storybook dev -p 6006",
     "build:storybook": "storybook build",
@@ -55,5 +58,23 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
     "access": "restricted"
+  },
+  "dependencies": {
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/addon-docs": "11.0.7",
+    "@storybook/addon-themes": "11.0.7",
+    "@storybook/addon-vitest": "11.0.7",
+    "@storybook/react-vite": "11.0.7",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "storybook": "11.0.7",
+    "tsdown": "0.23.10",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
   }
 }

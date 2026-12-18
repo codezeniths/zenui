@@ -1,0 +1,7 @@
+/* Shared radius utilities. Tailwind supplies sm through 2xl. */
+@theme {
+  --radius-2xs: 0.125rem;  /* 2px */
+  --radius-xs:  0.25rem;   /* 4px */
+  --radius-3xl: 2rem;      /* 32px */
+  --radius-4xl: 2.5rem;    /* 40px */
+}

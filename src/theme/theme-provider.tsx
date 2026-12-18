@@ -18,9 +18,9 @@ import {
   type ThemeId,
   type ThemeMode,
   type ThemeStorageAdapter,
-} from "../types.js";
+} from "./themes.js";
 
-export interface WebThemeContextValue {
+export interface ThemeContextValue {
   theme: ThemeId;
   mode: ThemeMode;
   resolvedMode: ResolvedMode;
@@ -29,9 +29,9 @@ export interface WebThemeContextValue {
   toggleMode: () => void;
 }
 
-const WebThemeContext = createContext<WebThemeContextValue | null>(null);
+const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-export interface WebThemeProviderProps {
+export interface ThemeProviderProps {
   children: ReactNode;
   defaultTheme?: ThemeId;
   defaultMode?: ThemeMode;
@@ -55,7 +55,7 @@ function getSystemMode(): ResolvedMode {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function WebThemeProvider({
+export function ThemeProvider({
   children,
   defaultTheme = DEFAULT_THEME,
   defaultMode = "system",
@@ -65,7 +65,7 @@ export function WebThemeProvider({
   enableSystem = true,
   onModeChange,
   onThemeChange,
-}: WebThemeProviderProps) {
+}: ThemeProviderProps) {
   const store = storage ?? getDefaultStorage();
 
   const [theme, setThemeState] = useState<ThemeId>(() => {
@@ -127,18 +127,18 @@ export function WebThemeProvider({
     setMode(resolvedMode === "dark" ? "light" : "dark");
   }, [resolvedMode, setMode]);
 
-  const value = useMemo<WebThemeContextValue>(
+  const value = useMemo<ThemeContextValue>(
     () => ({ theme, mode, resolvedMode, setTheme, setMode, toggleMode }),
     [theme, mode, resolvedMode, setTheme, setMode, toggleMode]
   );
 
-  return <WebThemeContext.Provider value={value}>{children}</WebThemeContext.Provider>;
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-export function useTheme(): WebThemeContextValue {
-  const ctx = useContext(WebThemeContext);
+export function useTheme(): ThemeContextValue {
+  const ctx = useContext(ThemeContext);
   if (!ctx) {
-    throw new Error("useTheme must be used within WebThemeProvider");
+    throw new Error("useTheme must be used within ThemeProvider");
   }
   return ctx;
 }
