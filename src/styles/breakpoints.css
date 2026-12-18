@@ -1,0 +1,21 @@
+﻿/* =============================================================================
+   Design Token System â€” breakpoints.css
+   Tailwind CSS v4 Responsive Breakpoints & Tilt Variants
+   All values are in rem so layouts follow the user's browser font-size setting
+   (same unit as Tailwind's defaults, so variant sorting stays correct).
+   ============================================================================= */
+
+@theme {
+  --breakpoint-2xs: 22.5rem;  /* 360px  â€” compact phones, foldables closed */
+  --breakpoint-xs:  30rem;    /* 480px  â€” large phones */
+  --breakpoint-sm:  40rem;    /* 640px  â€” small tablets, unfolded foldables */
+  --breakpoint-md:  48rem;    /* 768px  â€” tablet portrait */
+  --breakpoint-lg:  64rem;    /* 1024px â€” tablet landscape, small laptops */
+  --breakpoint-xl:  80rem;    /* 1280px â€” laptops, desktop */
+  --breakpoint-2xl: 96rem;    /* 1536px â€” large desktop */
+  --breakpoint-3xl: 120rem;   /* 1920px â€” FHD+ / ultrawide */
+}
+
+/* ---- Orientation Variants ---- */
+@custom-variant portrait (@media (orientation: portrait));
+@custom-variant landscape (@media (orientation: landscape));

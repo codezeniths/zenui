@@ -1,0 +1,22 @@
+﻿/* =============================================================================
+   Design Token System â€” effects.css
+   Clean elevation shadows and opt-in blur utilities (zero metallic top bevels)
+   ============================================================================= */
+
+@theme static {
+  --blur-glass:        22px;
+  --blur-glass-strong: 32px;
+}
+
+/* Clean neutral drop shadows that blend seamlessly across all 17 themes */
+@theme inline {
+  --shadow-float:  0 10px 28px -6px oklch(0 0 0 / 0.14), 0 2px 8px -2px oklch(0 0 0 / 0.08);
+  --shadow-dialog: 0 24px 60px -12px oklch(0 0 0 / 0.22), 0 4px 16px -4px oklch(0 0 0 / 0.10);
+}
+
+/* Opt-in glass surface utility for decorative cards/panels only */
+@utility glass-panel {
+  background-color: color-mix(in oklab, var(--card) 78%, transparent);
+  backdrop-filter: blur(var(--blur-glass));
+  border: 1px solid var(--line);
+}

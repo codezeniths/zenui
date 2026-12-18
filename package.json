@@ -1,0 +1,80 @@
+{
+  "name": "@codezeniths/zenui",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codezeniths/zenui.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./theme/theme-provider": "./dist/theme/theme-provider.mjs",
+    "./theme/themes": "./dist/theme/themes.mjs",
+    "./package.json": "./package.json",
+    "./styles/globals.css": {
+      "types": "./dist/styles/globals.css.d.ts",
+      "style": "./dist/styles/globals.css",
+      "default": "./dist/styles/globals.css"
+    },
+    "./styles/fonts.css": {
+      "types": "./dist/styles/fonts.css.d.ts",
+      "style": "./dist/styles/fonts.css",
+      "default": "./dist/styles/fonts.css"
+    }
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.93.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-hook-form": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "tsdown && node scripts/copy-styles.mjs",
+    "exports": "node -e \"console.log(require('./package.json').exports)\"",
+    "dev": "storybook dev -p 6006",
+    "build:storybook": "storybook build",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.dev.json",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --project unit --passWithNoTests",
+    "test:storybook": "vitest run --project storybook --passWithNoTests",
+    "check:package": "bun scripts/check-package.mjs",
+    "verify": "bun run build && bun run typecheck && bun run lint && bun run format:check && bun run test && bun run build:storybook && bun run test:storybook && bun run check:package",
+    "clean": "node -e \"for(const path of ['dist','storybook-static','coverage']) require('fs').rmSync(path,{recursive:true,force:true})\"",
+    "release:check": "bun scripts/release-check.mjs"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "dependencies": {
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/addon-docs": "11.0.7",
+    "@storybook/addon-themes": "11.0.7",
+    "@storybook/addon-vitest": "11.0.7",
+    "@storybook/react-vite": "11.0.7",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "storybook": "11.0.7",
+    "tsdown": "0.23.10",
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
+  }
+}
