@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["react", "react-dom", "node", "vite/client"]
+  },
+  "include": ["src", "test", ".storybook", "*.config.ts"],
+  "exclude": ["node_modules", "dist", "storybook-static", "coverage"]
+}
