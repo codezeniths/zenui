@@ -3,7 +3,7 @@
 
    Use it
      @import "tailwindcss";            // your app CSS imports Tailwind first
-     @import "zenui/theme/web.css";
+     @import "@codezeniths/zenui/theme/web.css";
      <html data-theme="onyx" class="dark">      (class "dark" = dark mode)
    With no data-theme the default theme applies (onyx). A [data-theme] on any element
    re-themes everything inside it; "dark" can sit on <html> or on the same element.

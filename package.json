@@ -1,0 +1,59 @@
+{
+  "name": "@codezeniths/zenui",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codezeniths/zenui.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./theme/web.css": {
+      "types": "./dist/theme/styles/web/web.css.d.ts",
+      "style": "./dist/theme/styles/web/web.css",
+      "default": "./dist/theme/styles/web/web.css"
+    },
+    "./theme/fonts.css": {
+      "types": "./dist/theme/styles/web/font.css.d.ts",
+      "style": "./dist/theme/styles/web/font.css",
+      "default": "./dist/theme/styles/web/font.css"
+    }
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.93.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react-hook-form": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "tsdown && node scripts/copy-theme.mjs",
+    "exports": "node -e \"console.log(require('./package.json').exports)\"",
+    "dev": "storybook dev -p 6006",
+    "build:storybook": "storybook build",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.dev.json",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --project unit --passWithNoTests",
+    "test:storybook": "vitest run --project storybook --passWithNoTests",
+    "check:package": "bun scripts/check-package.mjs",
+    "verify": "bun run build && bun run typecheck && bun run lint && bun run format:check && bun run test && bun run build:storybook && bun run test:storybook && bun run check:package",
+    "clean": "node -e \"for(const path of ['dist','storybook-static','coverage']) require('fs').rmSync(path,{recursive:true,force:true})\"",
+    "release:check": "bun scripts/release-check.mjs"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  }
+}

@@ -3,11 +3,11 @@
    Design Token Entry Point (TOKENS ONLY; does not import Tailwind CSS).
 
    Consumer setup:
-     @import "zenui/theme/fonts.css"; // optional Google Fonts loader
+     @import "@codezeniths/zenui/theme/fonts.css"; // optional Google Fonts loader
      @import "tailwindcss";
      @import "tw-animate-css";
-     @import "zenui/theme/web.css";
-     @source "<path-to-node_modules>/zenui/dist";
+     @import "@codezeniths/zenui/theme/web.css";
+     @source "<path-to-node_modules>/@codezeniths/zenui/dist";
    ============================================================================= */
 
 @import "./colors.css";

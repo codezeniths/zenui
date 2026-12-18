@@ -13,3 +13,12 @@
 - Updated CSS usage comments in colors.css and web.css to use local package subpaths and removed the old heading and vendor comparison. Replaced obsolete generator path and command comments in tokens/native/generated.ts. No executable edits.
 - Omitted dist, node_modules, package.json, README.md, tsconfig.json, tsdown.config.ts, test/theme.test.ts and scripts/build-native-tokens.mjs. Native tokens are a snapshot. Future CSS changes need a separate regeneration decision.
 - Static web styles and their declarations ship unchanged under dist. Only the web and optional font entry points are public CSS imports.
+
+## Build and release
+
+- Replace the manual entry list with component and effect globs and explicit theme entry points. Internal helpers stay private. ESM per-file output preserves the intended client boundaries. The fixture must still verify the emitted directives.
+- Replace the manual externals list with manifest dependencies and peers to avoid bundling a second React copy. A separate copy step keeps CSS out of the bundler.
+- Keep happy-dom for unit tests. Use a browser project for stories. Drop the blanket 15-second timeout and the top-level test glob because tests live beside components. Empty projects allow the initial scaffold to run without placeholder tests.
+- Use the local ID array for the toolbar and a separate class switch for mode. The app supplies Tailwind and the animation stylesheet.
+- Node 24 is provisional pending registry engine checks. Compiler, docgen and lint compatibility are unverified. No compiler alias has been selected.
+- Use a restricted scoped registry and manual version tags. Check the tag and working tree before and after verification. Keep publish credentials in the release step.
