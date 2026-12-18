@@ -1,0 +1,63 @@
+﻿/* =============================================================================
+   Design Token System â€” z-index.css
+   Semantic Stacking Context Ladder with Tailwind CSS v4 Utilities
+   ============================================================================= */
+
+:root {
+  --z-index-behind:          -1;
+  --z-index-base:            0;
+  --z-index-raised:          1;
+  --z-index-surface:         5;
+  --z-index-decor:           10;
+  --z-index-sticky:          20;
+  --z-index-header:          30;
+  --z-index-sidebar:         40;
+  --z-index-mobile-backdrop: 45;
+  --z-index-mobile-nav:      50;
+  --z-index-dropdown:        60;
+  --z-index-popover:         70;
+  --z-index-hovercard:       75;
+  --z-index-scrim:           80;
+  --z-index-dialog:          90;
+  --z-index-select:          100;
+  --z-index-nested-dropdown: 100;
+  --z-index-nested-popover:  110;
+  --z-index-command-scrim:   120;
+  --z-index-command:         130;
+  --z-index-alert-scrim:     140;
+  --z-index-alert:           150;
+  --z-index-tooltip:         160;
+  --z-index-toast:           170;
+  --z-index-top-loader:      180;
+  --z-index-lockout:         190;
+  --z-index-max:             9999;
+}
+
+/* ---- First-Class Tailwind v4 Stacking Utilities ---- */
+@utility z-behind { z-index: var(--z-index-behind); }
+@utility z-base { z-index: var(--z-index-base); }
+@utility z-raised { z-index: var(--z-index-raised); }
+@utility z-surface { z-index: var(--z-index-surface); }
+@utility z-decor { z-index: var(--z-index-decor); }
+@utility z-sticky { z-index: var(--z-index-sticky); }
+@utility z-header { z-index: var(--z-index-header); }
+@utility z-sidebar { z-index: var(--z-index-sidebar); }
+@utility z-mobile-backdrop { z-index: var(--z-index-mobile-backdrop); }
+@utility z-mobile-nav { z-index: var(--z-index-mobile-nav); }
+@utility z-dropdown { z-index: var(--z-index-dropdown); }
+@utility z-select { z-index: var(--z-index-select); }
+@utility z-popover { z-index: var(--z-index-popover); }
+@utility z-hovercard { z-index: var(--z-index-hovercard); }
+@utility z-scrim { z-index: var(--z-index-scrim); }
+@utility z-dialog { z-index: var(--z-index-dialog); }
+@utility z-nested-dropdown { z-index: var(--z-index-nested-dropdown); }
+@utility z-nested-popover { z-index: var(--z-index-nested-popover); }
+@utility z-command-scrim { z-index: var(--z-index-command-scrim); }
+@utility z-command { z-index: var(--z-index-command); }
+@utility z-alert-scrim { z-index: var(--z-index-alert-scrim); }
+@utility z-alert { z-index: var(--z-index-alert); }
+@utility z-tooltip { z-index: var(--z-index-tooltip); }
+@utility z-toast { z-index: var(--z-index-toast); }
+@utility z-top-loader { z-index: var(--z-index-top-loader); }
+@utility z-lockout { z-index: var(--z-index-lockout); }
+@utility z-max { z-index: var(--z-index-max); }

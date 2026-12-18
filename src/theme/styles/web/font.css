@@ -1,0 +1,27 @@
+﻿/* =============================================================================
+   Design Token System â€” font.css  (OPTIONAL, for Vite / non-Next apps)
+   Loads the Google Font families referenced across the 17 themes.
+   Must be imported before any other rule in the consuming stylesheet.
+   Next.js apps: prefer next/font and override --font-* per theme if self-hosting.
+   Georgia is a system font and needs no loading.
+
+   Themes (neutral -> vibrant):
+     onyx             Geist / Georgia / Geist Mono
+     graphite         Montserrat / Georgia / Fira Code
+     milky-chalk      Inter / Georgia / JetBrains Mono
+     stillwater       Geist / Instrument Serif / JetBrains Mono
+     washi-sumi       Inter / Playfair Display / JetBrains Mono
+     seastone         Andika / Fraunces / IBM Plex Mono
+     sea-glass        Plus Jakarta Sans / Playfair Display / Fira Code
+     amethyst-haze    Geist / Lora / Fira Code
+     apricot-dusk     Atkinson Hyperlegible / Playfair Display / JetBrains Mono
+     lagoon           Inter / Georgia / JetBrains Mono
+     malachite        Inter / Georgia / JetBrains Mono
+     nightglass       Andika / Gowun Batang / Fira Code
+     cobalt-rush      Inter / Merriweather / JetBrains Mono
+     cosmic-night     Inter / Georgia / JetBrains Mono
+     tokyo-midnight   Andika / Gowun Batang / Fira Code
+     vermillion-flare DM Sans / DM Serif Text / DM Mono
+     mint-circuit     Plus Jakarta Sans / Lora / IBM Plex Mono
+   ============================================================================= */
+@import url("https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&family=Montserrat:wght@400..700&family=Fira+Code:wght@400..700&family=Lora:wght@400..700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&family=Playfair+Display:wght@400..700&family=Plus+Jakarta+Sans:wght@400..700&family=Merriweather:wght@400;700&family=DM+Sans:wght@400..700&family=DM+Serif+Text&family=DM+Mono:wght@400;500&family=Instrument+Serif&family=Atkinson+Hyperlegible:wght@400;700&family=Gowun+Batang:wght@400;700&display=swap");
