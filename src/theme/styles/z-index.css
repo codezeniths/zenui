@@ -12,8 +12,6 @@
   --z-index-sticky:          20;
   --z-index-header:          30;
   --z-index-sidebar:         40;
-  --z-index-mobile-backdrop: 45;
-  --z-index-mobile-nav:      50;
   --z-index-dropdown:        60;
   --z-index-popover:         70;
   --z-index-hovercard:       75;
@@ -42,8 +40,6 @@
 @utility z-sticky { z-index: var(--z-index-sticky); }
 @utility z-header { z-index: var(--z-index-header); }
 @utility z-sidebar { z-index: var(--z-index-sidebar); }
-@utility z-mobile-backdrop { z-index: var(--z-index-mobile-backdrop); }
-@utility z-mobile-nav { z-index: var(--z-index-mobile-nav); }
 @utility z-dropdown { z-index: var(--z-index-dropdown); }
 @utility z-select { z-index: var(--z-index-select); }
 @utility z-popover { z-index: var(--z-index-popover); }

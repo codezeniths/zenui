@@ -5,7 +5,7 @@ const manifest = createRequire(import.meta.url)("./package.json");
 
 export default defineConfig({
   entry: [
-    "src/theme/{index,web,native}.ts",
+    "src/theme/{index,web}.ts",
     "src/components/*/*/index.ts",
     "src/components/*/*/effects/*.{ts,tsx}",
     "!**/{stories,__tests__}/**",

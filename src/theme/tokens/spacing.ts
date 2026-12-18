@@ -36,4 +36,3 @@ export const spacingScale = {
 } as const;
 
 export type SpacingKey = keyof typeof spacingScale;
-export const nativeSpacing: Record<SpacingKey, number> = { ...spacingScale };
