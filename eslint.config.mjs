@@ -8,11 +8,23 @@ import ts from "typescript-eslint";
 const stories = "**/stories/**";
 const boundary = (...patterns) => [
   "error",
-  { patterns: patterns.map((group) => ({ group: [group] })) },
+  {
+    patterns: [
+      "@codezeniths/zenui",
+      "@codezeniths/zenui/**",
+      "@/components/*/*/*",
+      ...patterns,
+    ].map((group) => ({ group: [group] })),
+  },
 ];
 
 export default defineConfig(
-  globalIgnores(["dist/**", "coverage/**", "storybook-static/**"]),
+  globalIgnores([
+    ".github/modernize/**",
+    "dist/**",
+    "coverage/**",
+    "storybook-static/**",
+  ]),
   js.configs.recommended,
   {
     files: ["**/*.mjs"],
@@ -23,13 +35,19 @@ export default defineConfig(
     extends: [ts.configs.recommendedTypeChecked],
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
-      parserOptions: { project: "./tsconfig.dev.json", tsconfigRootDir: import.meta.dirname },
+      parserOptions: {
+        project: "./tsconfig.dev.json",
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
     plugins: { "jsx-a11y": a11y, "react-hooks": hooks },
     rules: {
       ...a11y.flatConfigs.recommended.rules,
       ...hooks.configs.recommended.rules,
-      "sort-imports": ["error", { ignoreCase: true, allowSeparatedGroups: true }],
+      "sort-imports": [
+        "error",
+        { ignoreCase: true, allowSeparatedGroups: true },
+      ],
     },
   },
   {
@@ -39,15 +57,25 @@ export default defineConfig(
   {
     files: ["src/components/*/*/*.{ts,tsx}"],
     rules: {
-      "no-restricted-imports": boundary("**/stories", stories, "**/effects", "**/effects/**"),
+      "no-restricted-imports": boundary(
+        "**/stories",
+        stories,
+        "../**",
+        "**/effects",
+        "**/effects/**",
+      ),
     },
   },
   {
     files: ["src/theme/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": boundary(
-        "**/stories", stories, "**/components", "**/components/**",
-        "**/effects", "**/effects/**", "@codezeniths/zenui/**",
+        "**/stories",
+        stories,
+        "**/components",
+        "**/components/**",
+        "**/effects",
+        "**/effects/**",
       ),
     },
   },

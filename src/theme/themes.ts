@@ -1,3 +1,6 @@
+export const MODE_KEY = "codezeniths-theme-mode";
+export const THEME_KEY = "codezeniths-theme";
+
 export const THEME_IDS = [
   "onyx",
   "graphite",
@@ -26,7 +29,10 @@ export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedMode = "light" | "dark";
 
 export function isThemeId(value: unknown): value is ThemeId {
-  return typeof value === "string" && (THEME_IDS as readonly string[]).includes(value);
+  return (
+    typeof value === "string" &&
+    (THEME_IDS as readonly string[]).includes(value)
+  );
 }
 
 export function isThemeMode(value: unknown): value is ThemeMode {
@@ -90,7 +96,11 @@ export const THEMES: readonly ThemeMeta[] = [
     id: "sea-glass",
     label: "Sea Glass",
     tagline: "Soft seafoam mint",
-    fonts: { sans: "Plus Jakarta Sans", serif: "Playfair Display", mono: "Fira Code" },
+    fonts: {
+      sans: "Plus Jakarta Sans",
+      serif: "Playfair Display",
+      mono: "Fira Code",
+    },
   },
   {
     id: "amethyst-haze",
@@ -102,7 +112,11 @@ export const THEMES: readonly ThemeMeta[] = [
     id: "apricot-dusk",
     label: "Apricot Dusk",
     tagline: "Warm amber dusk, tactile readability",
-    fonts: { sans: "Atkinson Hyperlegible", serif: "Playfair Display", mono: "JetBrains Mono" },
+    fonts: {
+      sans: "Atkinson Hyperlegible",
+      serif: "Playfair Display",
+      mono: "JetBrains Mono",
+    },
   },
   {
     id: "lagoon",

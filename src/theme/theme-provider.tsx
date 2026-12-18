@@ -2,19 +2,22 @@
 
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useState,
-  type ReactNode,
+  useSyncExternalStore,
 } from "react";
 
 import {
   DEFAULT_THEME,
   isThemeId,
   isThemeMode,
+  MODE_KEY,
   type ResolvedMode,
+  THEME_KEY,
   type ThemeId,
   type ThemeMode,
   type ThemeStorageAdapter,
@@ -43,84 +46,106 @@ export interface ThemeProviderProps {
   onThemeChange?: (theme: ThemeId) => void;
 }
 
-function getDefaultStorage(): ThemeStorageAdapter | undefined {
-  if (typeof window === "undefined") return undefined;
-  return window.localStorage;
+function read(storage: ThemeStorageAdapter | undefined, key: string) {
+  try {
+    return (storage ?? window.localStorage).getItem(key);
+  } catch {
+    return null;
+  }
 }
 
-function getSystemMode(): ResolvedMode {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return "light";
+function save(
+  storage: ThemeStorageAdapter | undefined,
+  key: string,
+  value: string,
+) {
+  try {
+    (storage ?? window.localStorage).setItem(key, value);
+  } catch {
+    // The in-memory selection still works when storage is blocked.
   }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+const query = "(prefers-color-scheme: dark)";
+const serverSnapshot = () => false;
+const browserSnapshot = () => true;
+const noSubscription = () => () => {};
+
+function subscribeToMode(update: () => void) {
+  const media = window.matchMedia?.(query);
+  media?.addEventListener("change", update);
+  return () => media?.removeEventListener("change", update);
+}
+
+function prefersDark() {
+  return window.matchMedia?.(query).matches ?? false;
 }
 
 export function ThemeProvider({
   children,
   defaultTheme = DEFAULT_THEME,
   defaultMode = "system",
-  storageKey = "codezeniths-theme-mode",
-  themeStorageKey = "codezeniths-theme",
+  storageKey = MODE_KEY,
+  themeStorageKey = THEME_KEY,
   storage,
   enableSystem = true,
   onModeChange,
   onThemeChange,
 }: ThemeProviderProps) {
-  const store = storage ?? getDefaultStorage();
-
-  const [theme, setThemeState] = useState<ThemeId>(() => {
-    const saved = store?.getItem(themeStorageKey);
-    return isThemeId(saved) ? saved : defaultTheme;
-  });
-
-  const [mode, setModeState] = useState<ThemeMode>(() => {
-    const saved = store?.getItem(storageKey);
-    return isThemeMode(saved) ? saved : defaultMode;
-  });
-
-  const [systemMode, setSystemMode] = useState<ResolvedMode>(() =>
-    enableSystem ? getSystemMode() : "light"
+  // React uses the server snapshot on the server and during hydration.
+  const mounted = useSyncExternalStore(
+    noSubscription,
+    browserSnapshot,
+    serverSnapshot,
   );
-
-  useEffect(() => {
-    if (!enableSystem || typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return;
-    }
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const listener = (event: MediaQueryListEvent) => {
-      setSystemMode(event.matches ? "dark" : "light");
-    };
-    mq.addEventListener("change", listener);
-    return () => mq.removeEventListener("change", listener);
-  }, [enableSystem]);
+  const dark = useSyncExternalStore(
+    enableSystem ? subscribeToMode : noSubscription,
+    enableSystem ? prefersDark : serverSnapshot,
+    serverSnapshot,
+  );
+  const [selectedTheme, setThemeState] = useState<ThemeId>();
+  const [selectedMode, setModeState] = useState<ThemeMode>();
+  const savedTheme = useMemo(
+    () => (mounted ? read(storage, themeStorageKey) : null),
+    [mounted, storage, themeStorageKey],
+  );
+  const savedMode = useMemo(
+    () => (mounted ? read(storage, storageKey) : null),
+    [mounted, storage, storageKey],
+  );
+  const theme =
+    selectedTheme ?? (isThemeId(savedTheme) ? savedTheme : defaultTheme);
+  const mode =
+    selectedMode ?? (isThemeMode(savedMode) ? savedMode : defaultMode);
+  const systemMode: ResolvedMode = dark ? "dark" : "light";
 
   const resolvedMode: ResolvedMode = mode === "system" ? systemMode : mode;
 
   useEffect(() => {
-    if (typeof document === "undefined") return;
+    if (!mounted) return;
     const root = document.documentElement;
     root.setAttribute("data-theme", theme);
     root.classList.toggle("dark", resolvedMode === "dark");
     root.style.colorScheme = resolvedMode;
-  }, [theme, resolvedMode]);
+  }, [mounted, theme, resolvedMode]);
 
   const setTheme = useCallback(
     (next: ThemeId) => {
       setThemeState(next);
-      store?.setItem(themeStorageKey, next);
+      save(storage, themeStorageKey, next);
       onThemeChange?.(next);
     },
-    [store, themeStorageKey, onThemeChange]
+    [storage, themeStorageKey, onThemeChange],
   );
 
   const setMode = useCallback(
     (next: ThemeMode) => {
       setModeState(next);
-      store?.setItem(storageKey, next);
-      const nextResolved: ResolvedMode = next === "system" ? getSystemMode() : next;
+      save(storage, storageKey, next);
+      const nextResolved: ResolvedMode = next === "system" ? systemMode : next;
       onModeChange?.(nextResolved, next);
     },
-    [store, storageKey, onModeChange]
+    [storage, storageKey, onModeChange, systemMode],
   );
 
   const toggleMode = useCallback(() => {
@@ -129,10 +154,12 @@ export function ThemeProvider({
 
   const value = useMemo<ThemeContextValue>(
     () => ({ theme, mode, resolvedMode, setTheme, setMode, toggleMode }),
-    [theme, mode, resolvedMode, setTheme, setMode, toggleMode]
+    [theme, mode, resolvedMode, setTheme, setMode, toggleMode],
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
 }
 
 export function useTheme(): ThemeContextValue {

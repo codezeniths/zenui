@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 
 const dir = mkdtempSync(join(tmpdir(), "package-check-"));
 const file = join(dir, "package.tgz");
-const run = (...args) => execFileSync(process.execPath, args, { stdio: "inherit" });
+const run = (...args) =>
+  execFileSync(process.execPath, args, { stdio: "inherit" });
 try {
   run("pm", "pack", "--filename", file);
   run("run", "publint", file, "--strict");

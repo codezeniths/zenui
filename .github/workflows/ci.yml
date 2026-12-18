@@ -24,3 +24,4 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - run: bunx playwright install --with-deps
       - run: bun run verify
+      - run: bun run test:consumers
