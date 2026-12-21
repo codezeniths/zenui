@@ -1,0 +1,9 @@
+.zen-location-dropdown {
+  width: var(--radix-popover-trigger-width);
+  min-width: 17.5rem;
+  max-width: 26.25rem;
+}
+
+.zen-location-scroll {
+  max-height: 16.25rem;
+}

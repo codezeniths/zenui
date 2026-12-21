@@ -1,0 +1,15 @@
+/* Radix viewport sizing and indicator geometry for NavigationMenu */
+
+.zen-navigation-menu-content {
+  max-width: calc(100vw - 2rem);
+}
+
+.zen-navigation-menu-viewport {
+  height: var(--radix-navigation-menu-viewport-height);
+  width: var(--radix-navigation-menu-viewport-width);
+  max-width: calc(100vw - 2rem);
+}
+
+.zen-navigation-menu-indicator-diamond {
+  top: 60%;
+}

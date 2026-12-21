@@ -1,0 +1,43 @@
+import type { BadgeColor } from "./types";
+
+export const BADGE_COLORS: BadgeColor[] = [
+  "primary",
+  "secondary",
+  "gold",
+  "cyan",
+  "indigo",
+  "success",
+  "warning",
+  "destructive",
+  "info",
+  "violet",
+  "amber",
+  "emerald",
+  "fuchsia",
+  "rose",
+  "orange",
+  "olive",
+  "teal",
+  "neutral",
+];
+
+export const BADGE_DOT_COLORS: Record<BadgeColor, string> = {
+  primary: "bg-primary",
+  secondary: "bg-secondary",
+  gold: "bg-gold",
+  cyan: "bg-cyan",
+  indigo: "bg-indigo",
+  success: "bg-success",
+  warning: "bg-warning",
+  destructive: "bg-destructive",
+  info: "bg-info",
+  violet: "bg-violet",
+  amber: "bg-amber",
+  emerald: "bg-emerald",
+  fuchsia: "bg-fuchsia",
+  rose: "bg-rose",
+  orange: "bg-orange",
+  olive: "bg-olive",
+  teal: "bg-teal",
+  neutral: "bg-foreground-muted",
+};

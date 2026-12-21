@@ -1,0 +1,16 @@
+/* Tinted hover card surface treatment */
+
+[data-slot="hover-card-content"][data-variant="tinted"] {
+  --hovercard-tinted-bg: color-mix(
+    in oklab,
+    var(--primary) 10%,
+    var(--popover)
+  );
+  --hovercard-tinted-border: color-mix(
+    in oklab,
+    var(--primary) 30%,
+    transparent
+  );
+  background-color: var(--hovercard-tinted-bg);
+  border-color: var(--hovercard-tinted-border);
+}

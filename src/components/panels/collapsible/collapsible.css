@@ -1,0 +1,46 @@
+/* Collapsible disclosure animations and margin-leak guard */
+
+@theme inline {
+  --animate-collapsible-down: collapsible-down 0.22s
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-collapsible-up: collapsible-up 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  @keyframes collapsible-down {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+  }
+
+  @keyframes collapsible-up {
+    from {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+}
+
+[data-slot="collapsible"]
+  > :not(:last-child):has(+ [data-slot="collapsible-content"][hidden]),
+[data-slot="collapsible"][data-state="closed"]
+  > :not(:last-child):has(+ [data-slot="collapsible-content"]) {
+  margin-block-end: 0;
+}
+
+[data-slot="collapsible-trigger"][data-state="open"]
+  [data-slot="collapsible-chevron"] {
+  transform: rotate(90deg);
+}
+
+[data-slot="collapsible-trigger"][data-state="open"]
+  [data-slot="collapsible-chevron-down"] {
+  transform: rotate(180deg);
+}

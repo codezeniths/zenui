@@ -1,0 +1,72 @@
+/* Top-edge navigation progress bar dimensions and optional subtle glow */
+
+.zen-nav-progress-height-default {
+  height: 3px;
+}
+
+.zen-nav-progress-primary {
+  --zen-np-glow-a: var(--primary);
+  --zen-np-glow-b: var(--primary);
+  background-color: var(--primary);
+}
+
+.zen-nav-progress-subtle {
+  --zen-np-glow-a: var(--foreground-muted);
+  --zen-np-glow-b: var(--foreground-subtle);
+  background-color: var(--foreground-muted);
+}
+
+.zen-nav-progress-twilight {
+  --zen-np-glow-a: var(--violet);
+  --zen-np-glow-b: var(--info);
+}
+
+.zen-nav-progress-horizon {
+  --zen-np-glow-a: var(--info);
+  --zen-np-glow-b: var(--cyan);
+}
+
+.zen-nav-progress-breeze {
+  --zen-np-glow-a: var(--cyan);
+  --zen-np-glow-b: var(--teal);
+}
+
+.zen-nav-progress-vernal {
+  --zen-np-glow-a: var(--teal);
+  --zen-np-glow-b: var(--cyan);
+}
+
+.zen-nav-progress-orchard {
+  --zen-np-glow-a: var(--olive);
+  --zen-np-glow-b: var(--emerald);
+}
+
+.zen-nav-progress-ember {
+  --zen-np-glow-a: var(--orange);
+  --zen-np-glow-b: var(--rose);
+}
+
+.zen-nav-progress-prism {
+  --zen-np-glow-a: var(--violet);
+  --zen-np-glow-b: var(--fuchsia);
+}
+
+.zen-nav-progress-spectrum {
+  --zen-np-glow-a: var(--violet);
+  --zen-np-glow-b: var(--rose);
+}
+
+.zen-nav-progress-glow {
+  --zen-np-glow:
+    0 0 12px color-mix(in oklab, var(--zen-np-glow-a) 42%, transparent),
+    0 0 4px color-mix(in oklab, var(--zen-np-glow-b) 50%, transparent);
+  box-shadow: var(--zen-np-glow);
+}
+
+.zen-nav-progress-tip {
+  --zen-np-tip:
+    0 0 8px color-mix(in oklab, var(--zen-np-glow-b) 65%, transparent),
+    0 0 2px color-mix(in oklab, var(--foreground-inverse) 55%, transparent);
+  background-color: var(--foreground-inverse);
+  box-shadow: var(--zen-np-tip);
+}

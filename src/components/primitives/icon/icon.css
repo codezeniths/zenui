@@ -1,0 +1,99 @@
+/* Soft role-matched fill and border for framed tinted icons. */
+
+[data-slot="icon"][data-frame="tinted"] {
+  --icon-bg: var(--inset);
+  --icon-border: var(--line);
+  background-color: var(--icon-bg);
+  border-color: var(--icon-border);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="primary"] {
+  --icon-accent: var(--primary);
+  --icon-bg: var(--primary-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="secondary"] {
+  --icon-accent: var(--secondary-ink);
+  --icon-bg: var(--secondary-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="success"] {
+  --icon-accent: var(--success);
+  --icon-bg: var(--success-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="warning"] {
+  --icon-accent: var(--warning);
+  --icon-bg: var(--warning-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="destructive"] {
+  --icon-accent: var(--destructive);
+  --icon-bg: var(--destructive-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="info"] {
+  --icon-accent: var(--info);
+  --icon-bg: var(--info-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="rose"] {
+  --icon-accent: var(--rose);
+  --icon-bg: var(--rose-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="orange"] {
+  --icon-accent: var(--orange);
+  --icon-bg: var(--orange-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="amber"] {
+  --icon-accent: var(--amber);
+  --icon-bg: var(--amber-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="gold"] {
+  --icon-accent: var(--gold);
+  --icon-bg: var(--gold-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="olive"] {
+  --icon-accent: var(--olive);
+  --icon-bg: var(--olive-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="emerald"] {
+  --icon-accent: var(--emerald);
+  --icon-bg: var(--emerald-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="teal"] {
+  --icon-accent: var(--teal);
+  --icon-bg: var(--teal-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="cyan"] {
+  --icon-accent: var(--cyan);
+  --icon-bg: var(--cyan-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="indigo"] {
+  --icon-accent: var(--indigo);
+  --icon-bg: var(--indigo-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="violet"] {
+  --icon-accent: var(--violet);
+  --icon-bg: var(--violet-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"][data-color="fuchsia"] {
+  --icon-accent: var(--fuchsia);
+  --icon-bg: var(--fuchsia-subtle);
+}
+
+[data-slot="icon"][data-frame="tinted"]:not([data-color="inherit"]):not(
+    [data-color="base"]
+  ):not([data-color="muted"]) {
+  --icon-border: color-mix(in oklab, var(--icon-accent) 30%, transparent);
+}

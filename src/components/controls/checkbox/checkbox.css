@@ -1,0 +1,162 @@
+/* Role-matched borders for tinted checkboxes and checked CheckboxCard highlights. */
+
+[data-variant="solid"],
+[data-variant="tint"] {
+  --checkbox-accent: var(--primary);
+  --checkbox-tint: var(--primary-subtle);
+}
+
+[data-variant="secondary"],
+[data-variant="secondary-tint"] {
+  --checkbox-accent: var(--secondary-ink);
+  --checkbox-tint: var(--secondary-subtle);
+}
+
+[data-variant="success"],
+[data-variant="success-tint"] {
+  --checkbox-accent: var(--success);
+  --checkbox-tint: var(--success-subtle);
+}
+
+[data-variant="warning"],
+[data-variant="warning-tint"] {
+  --checkbox-accent: var(--warning);
+  --checkbox-tint: var(--warning-subtle);
+}
+
+[data-variant="info"],
+[data-variant="info-tint"] {
+  --checkbox-accent: var(--info);
+  --checkbox-tint: var(--info-subtle);
+}
+
+[data-variant="destructive"],
+[data-variant="destructive-tint"] {
+  --checkbox-accent: var(--destructive);
+  --checkbox-tint: var(--destructive-subtle);
+}
+
+[data-variant="rose"],
+[data-variant="rose-tint"] {
+  --checkbox-accent: var(--rose);
+  --checkbox-tint: var(--rose-subtle);
+}
+
+[data-variant="orange"],
+[data-variant="orange-tint"] {
+  --checkbox-accent: var(--orange);
+  --checkbox-tint: var(--orange-subtle);
+}
+
+[data-variant="amber"],
+[data-variant="amber-tint"] {
+  --checkbox-accent: var(--amber);
+  --checkbox-tint: var(--amber-subtle);
+}
+
+[data-variant="gold"],
+[data-variant="gold-tint"] {
+  --checkbox-accent: var(--gold);
+  --checkbox-tint: var(--gold-subtle);
+}
+
+[data-variant="olive"],
+[data-variant="olive-tint"] {
+  --checkbox-accent: var(--olive);
+  --checkbox-tint: var(--olive-subtle);
+}
+
+[data-variant="emerald"],
+[data-variant="emerald-tint"] {
+  --checkbox-accent: var(--emerald);
+  --checkbox-tint: var(--emerald-subtle);
+}
+
+[data-variant="teal"],
+[data-variant="teal-tint"] {
+  --checkbox-accent: var(--teal);
+  --checkbox-tint: var(--teal-subtle);
+}
+
+[data-variant="cyan"],
+[data-variant="cyan-tint"] {
+  --checkbox-accent: var(--cyan);
+  --checkbox-tint: var(--cyan-subtle);
+}
+
+[data-variant="indigo"],
+[data-variant="indigo-tint"] {
+  --checkbox-accent: var(--indigo);
+  --checkbox-tint: var(--indigo-subtle);
+}
+
+[data-variant="violet"],
+[data-variant="violet-tint"] {
+  --checkbox-accent: var(--violet);
+  --checkbox-tint: var(--violet-subtle);
+}
+
+[data-variant="fuchsia"],
+[data-variant="fuchsia-tint"] {
+  --checkbox-accent: var(--fuchsia);
+  --checkbox-tint: var(--fuchsia-subtle);
+}
+
+[data-slot="checkbox"] {
+  border-color: var(--control);
+}
+
+[data-slot="checkbox"][data-state="unchecked"]:not(:disabled):hover {
+  border-color: var(--halo);
+}
+
+[data-slot="checkbox"][data-variant$="tint"]:is(
+    [data-state="checked"],
+    [data-state="indeterminate"]
+  ),
+[data-slot="checkbox"][data-variant="tint"]:is(
+    [data-state="checked"],
+    [data-state="indeterminate"]
+  ) {
+  --checkbox-border: color-mix(
+    in oklab,
+    var(--checkbox-accent) 45%,
+    transparent
+  );
+  border-color: var(--checkbox-border);
+}
+
+[data-slot="checkbox-card"] {
+  --checkbox-card-border: var(--line);
+  --checkbox-card-bg: var(--card);
+  border-color: var(--checkbox-card-border);
+  background-color: var(--checkbox-card-bg);
+}
+
+[data-slot="checkbox-card"]:not(:has(:disabled)):hover {
+  --checkbox-card-border: var(--control);
+}
+
+[data-slot="checkbox-card"]:has([data-state="checked"]),
+[data-slot="checkbox-card"]:has([data-state="indeterminate"]) {
+  --checkbox-card-border: color-mix(
+    in oklab,
+    var(--checkbox-accent) 50%,
+    transparent
+  );
+  --checkbox-card-bg: color-mix(
+    in oklab,
+    var(--checkbox-accent) 6%,
+    var(--card)
+  );
+}
+
+[data-slot="checkbox-card"]:has(:focus-visible) {
+  outline: 2px solid var(--halo);
+  outline-offset: 2px;
+}
+
+[data-slot="checkbox-card"]:has(:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

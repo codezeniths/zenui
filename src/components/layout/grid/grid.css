@@ -1,0 +1,5 @@
+/* Bento auto-row baseline sizing */
+
+.zen-grid-bento {
+  grid-auto-rows: minmax(180px, auto);
+}

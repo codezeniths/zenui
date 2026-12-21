@@ -1,0 +1,60 @@
+/* Smooth semantic gradient glow tokens for ScrollProgress (mirrors NavigationProgressBar) */
+
+.zen-scroll-progress-primary {
+  --zen-sp-glow-a: var(--primary);
+  --zen-sp-glow-b: var(--primary);
+  background-color: var(--primary);
+}
+
+.zen-scroll-progress-subtle {
+  --zen-sp-glow-a: var(--foreground-muted);
+  --zen-sp-glow-b: var(--foreground-subtle);
+  background-color: var(--foreground-muted);
+}
+
+.zen-scroll-progress-twilight {
+  --zen-sp-glow-a: var(--violet);
+  --zen-sp-glow-b: var(--info);
+}
+
+.zen-scroll-progress-horizon {
+  --zen-sp-glow-a: var(--info);
+  --zen-sp-glow-b: var(--cyan);
+}
+
+.zen-scroll-progress-breeze {
+  --zen-sp-glow-a: var(--cyan);
+  --zen-sp-glow-b: var(--teal);
+}
+
+.zen-scroll-progress-vernal {
+  --zen-sp-glow-a: var(--teal);
+  --zen-sp-glow-b: var(--cyan);
+}
+
+.zen-scroll-progress-orchard {
+  --zen-sp-glow-a: var(--olive);
+  --zen-sp-glow-b: var(--emerald);
+}
+
+.zen-scroll-progress-ember {
+  --zen-sp-glow-a: var(--orange);
+  --zen-sp-glow-b: var(--rose);
+}
+
+.zen-scroll-progress-prism {
+  --zen-sp-glow-a: var(--violet);
+  --zen-sp-glow-b: var(--fuchsia);
+}
+
+.zen-scroll-progress-spectrum {
+  --zen-sp-glow-a: var(--violet);
+  --zen-sp-glow-b: var(--rose);
+}
+
+.zen-scroll-progress-glow {
+  --zen-sp-glow:
+    0 0 12px color-mix(in oklab, var(--zen-sp-glow-a) 42%, transparent),
+    0 0 4px color-mix(in oklab, var(--zen-sp-glow-b) 50%, transparent);
+  box-shadow: var(--zen-sp-glow);
+}

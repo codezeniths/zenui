@@ -1,0 +1,6 @@
+/* Perimeter ambient vignette backed strictly by shared surface variables */
+
+.zen-background-vignette {
+  --zen-vignette-shadow: inset 0 0 80px 16px var(--background);
+  box-shadow: var(--zen-vignette-shadow);
+}

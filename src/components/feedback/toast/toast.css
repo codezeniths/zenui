@@ -1,0 +1,342 @@
+/* Toast surface tiers (subtle, tint, glass, left-accent, solid),
+   forward expiration progress indicator, and semantic close/action controls. */
+
+@keyframes zen-toast-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.zen-toast,
+[data-sonner-toast] {
+  outline: none !important;
+  --toast-radius: 0.5rem;
+  --toast-action-radius: 0.375rem;
+  --toast-duration: 4000ms;
+  --toast-accent: var(--primary);
+  --toast-accent-ink: var(--primary-ink);
+  --toast-progress-color: var(--toast-accent);
+  --toast-close-bg: var(--popover);
+  --toast-close-color: var(--toast-accent-ink);
+  --toast-close-hover-bg: var(--highlight);
+  --toast-tint-bg: color-mix(in oklab, var(--toast-accent) 14%, var(--popover));
+  --toast-tint-neutral-bg: color-mix(
+    in oklab,
+    var(--inset) 45%,
+    var(--popover)
+  );
+  --toast-glass-bg: color-mix(
+    in oklab,
+    var(--toast-accent) 12%,
+    var(--popover) 82%
+  );
+  --toast-glass-neutral-bg: color-mix(in oklab, var(--card) 78%, transparent);
+  --toast-button-bg: color-mix(in oklab, var(--toast-accent) 14%, transparent);
+  --toast-button-hover-bg: color-mix(
+    in oklab,
+    var(--toast-accent) 24%,
+    transparent
+  );
+  border-radius: var(--toast-radius) !important;
+  box-shadow: var(--shadow-float) !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  will-change: transform, opacity;
+}
+
+.zen-toast > * {
+  position: relative;
+  z-index: var(--z-index-raised);
+}
+
+.zen-toast-close-top-right:has([data-close-button]) {
+  padding-right: 2.25rem !important;
+}
+
+.zen-toast-close-top-left:has([data-close-button]) {
+  padding-left: 2.25rem !important;
+}
+
+/* Expiration progress indicator applied strictly to .zen-toast::after
+   so Sonner's internal hover-bridge hit area stays untouched. */
+.zen-toast::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  height: 3px !important;
+  border-bottom-left-radius: var(--toast-radius) !important;
+  border-bottom-right-radius: var(--toast-radius) !important;
+  background-color: var(--toast-progress-color) !important;
+  animation: zen-toast-progress var(--toast-duration) linear forwards !important;
+  pointer-events: none !important;
+  z-index: var(--z-index-surface) !important;
+}
+
+.zen-toast:hover::after {
+  animation-play-state: paused !important;
+}
+
+.zen-toast[data-removed="true"]::after {
+  animation-play-state: paused !important;
+  opacity: 0 !important;
+}
+
+.zen-toast[data-removed="true"] [data-close-button] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: none !important;
+}
+
+.zen-toast[data-type="loading"]::after,
+.zen-toast[data-loading="true"]::after,
+.zen-toast[data-infinite="true"]::after {
+  display: none !important;
+}
+
+/* Semantic color token bindings */
+.zen-toast[data-type="success"],
+.zen-toast.zen-toast-color-success {
+  --toast-accent: var(--success);
+  --toast-accent-ink: var(--success-ink);
+}
+
+.zen-toast[data-type="error"],
+.zen-toast.zen-toast-color-destructive {
+  --toast-accent: var(--destructive);
+  --toast-accent-ink: var(--destructive-ink);
+}
+
+.zen-toast[data-type="warning"],
+.zen-toast.zen-toast-color-warning {
+  --toast-accent: var(--warning);
+  --toast-accent-ink: var(--warning-ink);
+}
+
+.zen-toast[data-type="info"],
+.zen-toast.zen-toast-color-info {
+  --toast-accent: var(--info);
+  --toast-accent-ink: var(--info-ink);
+}
+
+.zen-toast.zen-toast-color-violet {
+  --toast-accent: var(--violet);
+  --toast-accent-ink: var(--violet-ink);
+}
+
+.zen-toast[data-type="default"],
+.zen-toast.zen-toast-color-primary {
+  --toast-accent: var(--primary);
+  --toast-accent-ink: var(--primary-ink);
+}
+
+.zen-toast.zen-toast-color-secondary {
+  --toast-accent: var(--secondary-ink);
+  --toast-accent-ink: var(--secondary-ink);
+}
+
+.zen-toast.zen-toast-color-neutral {
+  --toast-accent: var(--foreground-muted);
+  --toast-accent-ink: var(--foreground-emphasis);
+}
+
+/* Frosted circular close button */
+.zen-toast [data-close-button] {
+  position: absolute !important;
+  top: -6px !important;
+  right: -6px !important;
+  left: auto !important;
+  transform: none !important;
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 9999px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  backdrop-filter: blur(var(--blur-glass)) !important;
+  -webkit-backdrop-filter: blur(var(--blur-glass)) !important;
+  cursor: pointer !important;
+  z-index: var(--z-index-decor) !important;
+  opacity: 0.92 !important;
+  transition: all 150ms ease !important;
+  background: var(--toast-close-bg) !important;
+  color: var(--toast-close-color) !important;
+  border: 1px solid
+    color-mix(in oklab, var(--toast-accent-ink) 30%, transparent) !important;
+  box-shadow: var(--shadow-float) !important;
+}
+
+.zen-toast:hover [data-close-button] {
+  opacity: 1 !important;
+}
+
+.zen-toast [data-close-button]:hover {
+  transform: scale(1.1) !important;
+  background: var(--toast-close-hover-bg) !important;
+}
+
+.zen-toast [data-close-button]:active {
+  transform: scale(0.94) !important;
+}
+
+.zen-toast [data-close-button] svg {
+  width: 12px !important;
+  height: 12px !important;
+  stroke-width: 2.2px !important;
+  stroke: currentColor !important;
+}
+
+.zen-toast.zen-toast-close-top-left [data-close-button] {
+  top: -6px !important;
+  left: -6px !important;
+  right: auto !important;
+}
+
+/* Action and cancel buttons */
+.zen-toast [data-button] {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+  height: 26px !important;
+  padding: 0 11px !important;
+  border-radius: var(--toast-action-radius) !important;
+  border: 1px solid
+    color-mix(in oklab, var(--toast-accent-ink) 30%, transparent) !important;
+  cursor: pointer !important;
+  transition: all 150ms ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-top: 6px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  background-color: var(--toast-button-bg) !important;
+  color: var(--toast-accent-ink) !important;
+}
+
+.zen-toast [data-button]:hover {
+  background-color: var(--toast-button-hover-bg) !important;
+}
+
+.zen-toast [data-button]:active {
+  transform: scale(0.96) !important;
+}
+
+.zen-toast:has([data-button]):has([data-cancel]) {
+  flex-wrap: wrap !important;
+  row-gap: 0.25rem !important;
+}
+
+.zen-toast:has([data-button]):has([data-cancel]) [data-content] {
+  flex: 1 1 calc(100% - 2.25rem) !important;
+}
+
+.zen-toast:has([data-icon]):has([data-button]):has([data-cancel])
+  [data-button] {
+  margin-left: 2rem !important;
+}
+
+.zen-toast [data-cancel] {
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+  height: 26px !important;
+  padding: 0 10px !important;
+  border-radius: var(--toast-action-radius) !important;
+  border: 1px solid color-mix(in oklab, var(--line) 60%, transparent) !important;
+  cursor: pointer !important;
+  background: transparent !important;
+  color: var(--popover-foreground-muted) !important;
+  margin-top: 6px !important;
+  transition: all 150ms ease !important;
+}
+
+.zen-toast [data-cancel]:hover {
+  background: var(--highlight) !important;
+  color: var(--popover-foreground) !important;
+}
+
+/* Role typography and icon accents for non-solid tiers */
+.zen-toast:not(.zen-toast-variant-solid) [data-title],
+.zen-toast:not(.zen-toast-variant-solid) [data-icon] {
+  color: var(--toast-accent-ink) !important;
+}
+
+.zen-toast:not(.zen-toast-variant-solid) [data-description] {
+  color: var(--popover-foreground-muted) !important;
+}
+
+.zen-toast.zen-toast-variant-solid [data-title],
+.zen-toast.zen-toast-variant-solid [data-description],
+.zen-toast.zen-toast-variant-solid [data-icon] {
+  color: inherit !important;
+}
+
+/* Surface tier: subtle */
+.zen-toast.zen-toast-variant-subtle {
+  border: none !important;
+  background-color: var(--popover) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Surface tier: tint (14% wash blended into popover surface — leaves ::before free for Sonner) */
+.zen-toast.zen-toast-variant-tint {
+  border: none !important;
+  background-color: var(--toast-tint-bg) !important;
+}
+
+.zen-toast.zen-toast-variant-tint.zen-toast-color-neutral {
+  background-color: var(--toast-tint-neutral-bg) !important;
+}
+
+/* Surface tier: glass (translucent blurred popover tinted with role token) */
+.zen-toast.zen-toast-variant-glass {
+  backdrop-filter: blur(var(--blur-glass)) !important;
+  -webkit-backdrop-filter: blur(var(--blur-glass)) !important;
+  background-color: var(--toast-glass-bg) !important;
+  border: 1px solid var(--line) !important;
+}
+
+.zen-toast.zen-toast-variant-glass.zen-toast-color-neutral {
+  background-color: var(--toast-glass-neutral-bg) !important;
+}
+
+/* Surface tier: solid */
+.zen-toast.zen-toast-variant-solid {
+  --toast-solid-btn-bg: color-mix(in oklab, currentColor 14%, transparent);
+  --toast-solid-btn-hover-bg: color-mix(
+    in oklab,
+    currentColor 24%,
+    transparent
+  );
+  --toast-solid-btn-border: color-mix(in oklab, currentColor 32%, transparent);
+}
+
+.zen-toast.zen-toast-variant-solid [data-button] {
+  color: inherit !important;
+  background-color: var(--toast-solid-btn-bg) !important;
+  border-color: var(--toast-solid-btn-border) !important;
+}
+
+.zen-toast.zen-toast-variant-solid [data-button]:hover {
+  background-color: var(--toast-solid-btn-hover-bg) !important;
+}
+
+.zen-toast.zen-toast-variant-solid::after {
+  background-color: currentColor !important;
+  opacity: 0.72;
+}
+
+/* Surface tier: left-accent */
+.zen-toast.zen-toast-variant-left-accent {
+  background-color: var(--popover) !important;
+  border: 1px solid var(--line) !important;
+  border-left-width: 4px !important;
+  border-left-color: var(--toast-accent) !important;
+}
