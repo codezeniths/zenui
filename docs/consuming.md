@@ -17,7 +17,7 @@ Import each family from its own package subpath. For example, a future Card woul
 Keep CSS beside the component and register it once in `src/styles/components.css`.
 
 ```css
-@import "../components/inputs/button/button.css";
+@import "../components/primitives/button/button.css";
 ```
 
 Use scoped class names such as `.zen-button` and shared tokens such as `var(--primary)`. The entry places these rules in the components layer so utilities can override them. Storybook loads the same entry. Keep story-only styles local to stories.
@@ -29,6 +29,14 @@ Import `ThemeProvider` from `@codezeniths/zenui/theme` and wrap your app with it
 Import `THEMES` and `THEME_IDS` from `@codezeniths/zenui/theme/themes` to build a palette picker. For manual control, set `data-theme` on the html element to an ID from the theme metadata. Toggle the `dark` class on that same element. Use the same initial values on the server and client.
 
 ## Next.js App Router
+
+Add `"@codezeniths/zenui"` to `transpilePackages` in `next.config.ts`:
+
+```ts
+const nextConfig = {
+  transpilePackages: ["@codezeniths/zenui"],
+};
+```
 
 Keep the root layout on the server. In `app/globals.css` use the CSS import above with Tailwind's PostCSS plugin. In `app/layout.tsx` render the initialization script before the body.
 
@@ -74,7 +82,7 @@ Vite can warn about discarding client directives in its final browser bundle. Th
 
 ## Bun workspaces
 
-List ZenUI and each app in the root workspaces. Declare `"@codezeniths/zenui": "workspace:*"` in each app. Run `bun install` at the workspace root and `bun run build` in ZenUI before building apps. Use the same public imports for a workspace and a registry install. Keep the React peer versions aligned.
+Clone `zenui` into `packages/zenui`, list `"packages/*"` and `"apps/*"` in the root `workspaces`, and declare `"@codezeniths/zenui": "workspace:*"` in each app. Run `bun install` at the workspace root. Because ZenUI exports TypeScript source directly with no build step, edits in `packages/zenui/src` apply immediately to both Next.js and Vite apps. Keep the React peer versions aligned.
 
 ## Authoring components
 
