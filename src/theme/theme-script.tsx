@@ -5,7 +5,7 @@ import {
   THEME_KEY,
   type ThemeId,
   type ThemeMode,
-} from "./themes.js";
+} from "./themes";
 
 interface ThemeScriptProps {
   nonce?: string;

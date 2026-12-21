@@ -1,2 +1,35 @@
 /* Register component styles here in cascade order.
    Example: @import "../components/inputs/button/button.css"; */
+
+@import "../components/panels/accordion/accordion.css";
+@import "../components/primitives/badge/badge.css";
+@import "../components/primitives/button/button.css";
+@import "../components/panels/card/card.css";
+@import "../components/panels/collapsible/collapsible.css";
+@import "../components/primitives/icon/icon.css";
+@import "../components/panels/carousel/carousel.css";
+@import "../components/feedback/progress/progress.css";
+@import "../components/feedback/progress-loader/progress-loader.css";
+@import "../components/feedback/navigation-progress-bar/navigation-progress-bar.css";
+@import "../components/feedback/scroll-progress/scroll-progress.css";
+@import "../components/feedback/skeleton/skeleton.css";
+@import "../components/feedback/spinner/spinner.css";
+@import "../components/feedback/toast/toast.css";
+@import "../components/_shared/inputs/floating-label.css";
+@import "../components/controls/checkbox/checkbox.css";
+@import "../components/controls/datetime-picker/datetime-picker.css";
+@import "../components/fields/location-input/location-input.css";
+@import "../components/fields/phone-input/phone-input.css";
+@import "../components/fields/search-input/search-input.css";
+@import "../components/controls/select/select.css";
+@import "../components/layout/container/container.css";
+@import "../components/layout/grid/grid.css";
+@import "../components/layout/background/background.css";
+@import "../components/feedback/alert/alert.css";
+@import "../components/overlay/dialog/dialog.css";
+@import "../components/overlay/drawer/drawer.css";
+@import "../components/overlay/hovercard/hovercard.css";
+@import "../components/overlay/popover/popover.css";
+@import "../components/overlay/sheet/sheet.css";
+@import "../components/overlay/tooltip/tooltip.css";
+@import "../components/navigation/navigation-menu/navigation-menu.css";
