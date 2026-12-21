@@ -1,0 +1,192 @@
+/* =============================================================================
+   Storybook Docs theme overrides
+   Uses semantic design CSS variables only so all 17 palettes and both
+   light/dark modes restyle autodocs pages automatically.
+   ============================================================================= */
+
+.sbdocs.sbdocs-wrapper {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+@media (min-width: 768px) {
+  .sbdocs.sbdocs-wrapper {
+    padding: 3rem 2.5rem 5rem;
+  }
+}
+
+.sbdocs.sbdocs-content {
+  max-width: min(1120px, 100%);
+}
+
+/* Headings & prose */
+.sbdocs.sbdocs-title,
+.sbdocs .sbdocs-h1,
+.sbdocs .sbdocs-h2,
+.sbdocs .sbdocs-h3,
+.sbdocs .sbdocs-h4 {
+  color: var(--foreground-emphasis);
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+}
+
+.sbdocs .sbdocs-h2 {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.5rem;
+  margin-top: 2.5rem;
+}
+
+.sbdocs.sbdocs-subtitle,
+.sbdocs .sbdocs-subtitle {
+  color: var(--foreground-muted);
+  font-family: var(--font-sans);
+}
+
+.sbdocs .sbdocs-p,
+.sbdocs .sbdocs-li {
+  color: var(--foreground-muted);
+  font-family: var(--font-sans);
+}
+
+.sbdocs .sbdocs-p code,
+.sbdocs .sbdocs-li code,
+.sbdocs td code {
+  background-color: var(--section);
+  border: 1px solid var(--line);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  border-radius: var(--radius-xs);
+  padding: 0.1em 0.35em;
+}
+
+.sbdocs a {
+  color: var(--primary-ink);
+}
+
+/* Canvas preview wrapper */
+.sbdocs .sbdocs-preview {
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.sbdocs .sbdocs-preview .docs-story {
+  background-color: transparent;
+}
+
+.sbdocs .sbdocs-preview .docs-story > div:first-child {
+  padding: 0;
+}
+
+.sbdocs .sbdocs-preview .sbdocs-preview-toolbar,
+.sbdocs .docblock-code-toggle {
+  background-color: var(--section);
+  border-color: var(--line);
+  color: var(--foreground-muted);
+  font-family: var(--font-sans);
+}
+
+.sbdocs .docblock-code-toggle:hover {
+  background-color: var(--highlight);
+  color: var(--foreground-emphasis);
+}
+
+/* Source code blocks */
+.sbdocs .docblock-source {
+  background-color: var(--card-inset);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+  color: var(--foreground);
+  font-family: var(--font-mono);
+}
+
+.sbdocs .docblock-source button {
+  background-color: var(--section);
+  border-color: var(--line);
+  color: var(--foreground-muted);
+}
+
+/* ArgTypes & Controls tables */
+.sbdocs .docblock-argstable {
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.sbdocs .docblock-argstable-head th {
+  background-color: var(--section);
+  color: var(--foreground-emphasis);
+  border-bottom: 1px solid var(--line);
+}
+
+.sbdocs .docblock-argstable-body tr > td {
+  background-color: var(--card);
+  border-top: 1px solid var(--line);
+  color: var(--foreground);
+}
+
+.sbdocs .docblock-argstable-body tr:first-of-type > td {
+  border-top: none;
+}
+
+.sbdocs .docblock-argstable-body tr > td:first-of-type span {
+  color: var(--foreground-emphasis);
+  font-family: var(--font-mono);
+}
+
+.sbdocs .docblock-argstable-body tr > td code {
+  background-color: var(--section);
+  border: 1px solid var(--line);
+  color: var(--foreground-muted);
+  font-family: var(--font-mono);
+}
+
+.sbdocs .docblock-argstable input,
+.sbdocs .docblock-argstable select,
+.sbdocs .docblock-argstable textarea {
+  background-color: var(--field);
+  border-color: var(--control);
+  color: var(--field-foreground);
+  font-family: var(--font-sans);
+}
+
+/* Table of Contents */
+.sbdocs .toc-wrapper {
+  background-color: var(--background);
+}
+
+.sbdocs .toc-list-item a {
+  color: var(--foreground-muted);
+}
+
+.sbdocs .toc-list-item.is-active-li > a {
+  color: var(--primary-ink);
+  font-weight: 600;
+}
+
+/* Seamless <Stage> presentation inside Docs viewMode (avoids double chrome) */
+[data-zen-view="docs"] .sbdocs-preview [data-slot="stage"] {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+[data-zen-view="docs"] .sbdocs-preview [data-slot="stage-header"] {
+  display: none;
+}
+
+[data-zen-view="docs"] .sbdocs-preview [data-slot="stage-frame"] {
+  border-radius: 0;
+  padding: 1.5rem 2rem;
+}
+
+[data-zen-view="docs"] .sbdocs-preview [data-slot="stage-footer"] {
+  background-color: transparent;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.625rem 1.25rem;
+}
