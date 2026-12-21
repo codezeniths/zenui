@@ -1,0 +1,98 @@
+/* Hardware-accelerated CSS animations for Spinner variants. */
+
+@keyframes zen-spinner-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zen-spinner-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes zen-spinner-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleY(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes zen-spinner-dot-wave {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.95;
+  }
+  30% {
+    transform: translateY(-0.45rem);
+    opacity: 0.45;
+  }
+}
+
+@keyframes zen-spinner-dot-shimmer {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.zen-spinner-circle {
+  --spinner-speed: 1s;
+  animation: zen-spinner-spin var(--spinner-speed) linear infinite;
+}
+
+.zen-spinner-pinwheel {
+  --spinner-speed: 1s;
+  animation: zen-spinner-spin var(--spinner-speed) ease-in-out infinite;
+}
+
+.zen-spinner-pulse {
+  --spinner-speed: 1.4s;
+  animation: zen-spinner-pulse var(--spinner-speed) ease-out infinite;
+}
+
+.zen-spinner-bar {
+  --spinner-speed: 1s;
+  animation: zen-spinner-bar var(--spinner-speed) ease-in-out infinite;
+}
+
+.zen-spinner-dot-wave {
+  --spinner-speed: 1s;
+  animation: zen-spinner-dot-wave var(--spinner-speed) ease-in-out infinite;
+}
+
+.zen-spinner-dot-shimmer {
+  --spinner-speed: 1s;
+  animation: zen-spinner-dot-shimmer var(--spinner-speed) ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zen-spinner-circle,
+  .zen-spinner-pinwheel,
+  .zen-spinner-pulse,
+  .zen-spinner-bar,
+  .zen-spinner-dot-wave,
+  .zen-spinner-dot-shimmer {
+    animation: none;
+  }
+}

@@ -1,0 +1,16 @@
+/* Radix Select viewport sizing and semantic scrollbar styling */
+
+.zen-select-content-popper {
+  max-height: var(--radix-select-content-available-height);
+  min-width: var(--radix-select-trigger-width);
+}
+
+.zen-select-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.zen-select-viewport-popper {
+  max-height: var(--radix-select-content-available-height);
+  min-width: var(--radix-select-trigger-width);
+}

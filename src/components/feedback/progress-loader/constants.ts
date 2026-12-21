@@ -1,0 +1,178 @@
+import type { ProgressLoaderTint } from "./types";
+
+export const DEFAULT_TOTAL_BLOCKS = 40;
+
+export interface ProgressLoaderTintConfig {
+  track: string;
+  tintedTrack: string;
+  fillClass: string;
+  tintedFillClass: string;
+  text: string;
+  border: string;
+  colorVar: string;
+  onColorVar: string;
+  gradientStart: string;
+  gradientEnd: string;
+}
+
+export const TINT_COLOR_MAP: Record<
+  ProgressLoaderTint,
+  ProgressLoaderTintConfig
+> = {
+  primary: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-primary-subtle border-line",
+    fillClass: "bg-primary text-primary-foreground",
+    tintedFillClass: "bg-primary-ink",
+    text: "text-primary-ink",
+    border: "border-primary",
+    colorVar: "var(--primary)",
+    onColorVar: "var(--primary-foreground)",
+    gradientStart: "var(--primary)",
+    gradientEnd: "var(--indigo)",
+  },
+  secondary: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-secondary-subtle border-line",
+    fillClass: "bg-secondary-ink",
+    tintedFillClass: "bg-secondary-ink",
+    text: "text-secondary-ink",
+    border: "border-control",
+    colorVar: "var(--secondary-ink)",
+    onColorVar: "var(--card)",
+    gradientStart: "var(--secondary-ink)",
+    gradientEnd: "var(--foreground-emphasis)",
+  },
+  success: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-success-subtle border-line",
+    fillClass: "bg-success text-success-foreground",
+    tintedFillClass: "bg-success-ink",
+    text: "text-success-ink",
+    border: "border-success",
+    colorVar: "var(--success)",
+    onColorVar: "var(--success-foreground)",
+    gradientStart: "var(--success)",
+    gradientEnd: "var(--teal)",
+  },
+  warning: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-warning-subtle border-line",
+    fillClass: "bg-warning text-warning-foreground",
+    tintedFillClass: "bg-warning-ink",
+    text: "text-warning-ink",
+    border: "border-warning",
+    colorVar: "var(--warning)",
+    onColorVar: "var(--warning-foreground)",
+    gradientStart: "var(--warning)",
+    gradientEnd: "var(--orange)",
+  },
+  destructive: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-destructive-subtle border-line",
+    fillClass: "bg-destructive text-destructive-foreground",
+    tintedFillClass: "bg-destructive-ink",
+    text: "text-destructive-ink",
+    border: "border-destructive",
+    colorVar: "var(--destructive)",
+    onColorVar: "var(--destructive-foreground)",
+    gradientStart: "var(--destructive)",
+    gradientEnd: "var(--rose)",
+  },
+  info: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-info-subtle border-line",
+    fillClass: "bg-info text-info-foreground",
+    tintedFillClass: "bg-info-ink",
+    text: "text-info-ink",
+    border: "border-info",
+    colorVar: "var(--info)",
+    onColorVar: "var(--info-foreground)",
+    gradientStart: "var(--info)",
+    gradientEnd: "var(--cyan)",
+  },
+  emerald: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-emerald-subtle border-line",
+    fillClass: "bg-emerald text-emerald-foreground",
+    tintedFillClass: "bg-emerald-ink",
+    text: "text-emerald-ink",
+    border: "border-emerald",
+    colorVar: "var(--emerald)",
+    onColorVar: "var(--emerald-foreground)",
+    gradientStart: "var(--emerald)",
+    gradientEnd: "var(--teal)",
+  },
+  amber: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-amber-subtle border-line",
+    fillClass: "bg-amber text-amber-foreground",
+    tintedFillClass: "bg-amber-ink",
+    text: "text-amber-ink",
+    border: "border-amber",
+    colorVar: "var(--amber)",
+    onColorVar: "var(--amber-foreground)",
+    gradientStart: "var(--amber)",
+    gradientEnd: "var(--orange)",
+  },
+  rose: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-rose-subtle border-line",
+    fillClass: "bg-rose text-rose-foreground",
+    tintedFillClass: "bg-rose-ink",
+    text: "text-rose-ink",
+    border: "border-rose",
+    colorVar: "var(--rose)",
+    onColorVar: "var(--rose-foreground)",
+    gradientStart: "var(--rose)",
+    gradientEnd: "var(--fuchsia)",
+  },
+  teal: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-teal-subtle border-line",
+    fillClass: "bg-teal text-teal-foreground",
+    tintedFillClass: "bg-teal-ink",
+    text: "text-teal-ink",
+    border: "border-teal",
+    colorVar: "var(--teal)",
+    onColorVar: "var(--teal-foreground)",
+    gradientStart: "var(--teal)",
+    gradientEnd: "var(--cyan)",
+  },
+  violet: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-violet-subtle border-line",
+    fillClass: "bg-violet text-violet-foreground",
+    tintedFillClass: "bg-violet-ink",
+    text: "text-violet-ink",
+    border: "border-violet",
+    colorVar: "var(--violet)",
+    onColorVar: "var(--violet-foreground)",
+    gradientStart: "var(--violet)",
+    gradientEnd: "var(--fuchsia)",
+  },
+  neutral: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-section border-line",
+    fillClass: "bg-foreground-muted",
+    tintedFillClass: "bg-foreground-emphasis",
+    text: "text-foreground",
+    border: "border-control",
+    colorVar: "var(--foreground-muted)",
+    onColorVar: "var(--background)",
+    gradientStart: "var(--foreground-subtle)",
+    gradientEnd: "var(--foreground-emphasis)",
+  },
+  default: {
+    track: "bg-inset border-line",
+    tintedTrack: "bg-primary-subtle border-line",
+    fillClass: "bg-primary text-primary-foreground",
+    tintedFillClass: "bg-primary-ink",
+    text: "text-foreground-emphasis",
+    border: "border-line",
+    colorVar: "var(--primary)",
+    onColorVar: "var(--primary-foreground)",
+    gradientStart: "var(--primary)",
+    gradientEnd: "var(--indigo)",
+  },
+};

@@ -1,0 +1,5 @@
+/* Vertical track offset for Carousel. */
+
+.zen-carousel-track-vertical {
+  height: calc(100% + 1rem);
+}

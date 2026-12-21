@@ -6,3 +6,4 @@ test-results/
 bun.lock
 src/styles/
 .github/modernize/
+reference/

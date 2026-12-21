@@ -1,0 +1,49 @@
+.zen-compact-picker-content {
+  min-width: 4.5rem;
+  max-height: var(--radix-select-content-available-height);
+}
+
+.zen-compact-picker-viewport[data-radix-select-viewport] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.zen-compact-picker-month-trigger {
+  width: 7.75rem;
+}
+
+.zen-compact-picker-month-content {
+  width: 8.125rem;
+}
+
+.zen-compact-picker-year-trigger {
+  width: 5.25rem;
+}
+
+.zen-compact-picker-year-content {
+  width: 5.5rem;
+}
+
+.zen-time-picker-unit {
+  width: 2.875rem;
+}
+
+.zen-time-picker-unit-content {
+  min-width: 3.125rem;
+}
+
+.zen-time-picker-period {
+  width: 3rem;
+}
+
+.zen-time-picker-period-content {
+  min-width: 3.25rem;
+}
+
+.zen-datetime-presets {
+  min-width: 8.125rem;
+}
+
+.zen-datetime-side {
+  min-width: 13.125rem;
+}

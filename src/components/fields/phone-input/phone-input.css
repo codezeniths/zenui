@@ -1,0 +1,6 @@
+/* PhoneInput country selector dropdown sizing. */
+
+.zen-phone-input-content {
+  max-height: min(var(--radix-select-content-available-height, 16rem), 16rem);
+  min-width: 16rem;
+}

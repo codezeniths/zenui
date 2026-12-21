@@ -1,0 +1,80 @@
+/* Soft role-matched borders for tint, muted, and outline badge variants. */
+
+[data-slot="badge"][data-color="primary"] {
+  --badge-accent: var(--primary);
+}
+
+[data-slot="badge"][data-color="secondary"] {
+  --badge-accent: var(--secondary-ink);
+}
+
+[data-slot="badge"][data-color="gold"] {
+  --badge-accent: var(--gold);
+}
+
+[data-slot="badge"][data-color="cyan"] {
+  --badge-accent: var(--cyan);
+}
+
+[data-slot="badge"][data-color="indigo"] {
+  --badge-accent: var(--indigo);
+}
+
+[data-slot="badge"][data-color="success"] {
+  --badge-accent: var(--success);
+}
+
+[data-slot="badge"][data-color="warning"] {
+  --badge-accent: var(--warning);
+}
+
+[data-slot="badge"][data-color="destructive"] {
+  --badge-accent: var(--destructive);
+}
+
+[data-slot="badge"][data-color="info"] {
+  --badge-accent: var(--info);
+}
+
+[data-slot="badge"][data-color="violet"] {
+  --badge-accent: var(--violet);
+}
+
+[data-slot="badge"][data-color="amber"] {
+  --badge-accent: var(--amber);
+}
+
+[data-slot="badge"][data-color="emerald"] {
+  --badge-accent: var(--emerald);
+}
+
+[data-slot="badge"][data-color="fuchsia"] {
+  --badge-accent: var(--fuchsia);
+}
+
+[data-slot="badge"][data-color="rose"] {
+  --badge-accent: var(--rose);
+}
+
+[data-slot="badge"][data-color="orange"] {
+  --badge-accent: var(--orange);
+}
+
+[data-slot="badge"][data-color="olive"] {
+  --badge-accent: var(--olive);
+}
+
+[data-slot="badge"][data-color="teal"] {
+  --badge-accent: var(--teal);
+}
+
+[data-slot="badge"][data-variant="tint"]:not([data-color="neutral"]),
+[data-slot="badge"][data-variant="muted"]:not([data-color="neutral"]) {
+  --badge-border: color-mix(in oklab, var(--badge-accent) 30%, transparent);
+  border-color: var(--badge-border);
+}
+
+[data-slot="badge"][data-variant="outline"]:not([data-color="neutral"]) {
+  --badge-border: color-mix(in oklab, var(--badge-accent) 35%, transparent);
+  border-color: var(--badge-border);
+}

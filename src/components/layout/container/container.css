@@ -1,0 +1,125 @@
+/* Container fluid gutter and vertical spacing custom properties. */
+
+.zen-container-gutter-none {
+  --container-gutter: 0rem;
+}
+
+.zen-container-gutter-tight {
+  --container-gutter: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .zen-container-gutter-tight {
+    --container-gutter: 1rem;
+  }
+}
+
+.zen-container-gutter-default {
+  --container-gutter: 1rem;
+}
+
+@media (min-width: 640px) {
+  .zen-container-gutter-default {
+    --container-gutter: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zen-container-gutter-default {
+    --container-gutter: 2rem;
+  }
+}
+
+.zen-container-gutter-relaxed {
+  --container-gutter: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .zen-container-gutter-relaxed {
+    --container-gutter: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zen-container-gutter-relaxed {
+    --container-gutter: 3rem;
+  }
+}
+
+.zen-container-gutter-loose {
+  --container-gutter: 2rem;
+}
+
+@media (min-width: 640px) {
+  .zen-container-gutter-loose {
+    --container-gutter: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zen-container-gutter-loose {
+    --container-gutter: 4rem;
+  }
+}
+
+.zen-container-py-none {
+  --container-py: 0rem;
+}
+
+.zen-container-py-compact {
+  --container-py: 1rem;
+}
+
+@media (min-width: 640px) {
+  .zen-container-py-compact {
+    --container-py: 1.5rem;
+  }
+}
+
+.zen-container-py-default {
+  --container-py: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .zen-container-py-default {
+    --container-py: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zen-container-py-default {
+    --container-py: 2.5rem;
+  }
+}
+
+.zen-container-py-section {
+  --container-py: 3rem;
+}
+
+@media (min-width: 640px) {
+  .zen-container-py-section {
+    --container-py: 4rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zen-container-py-section {
+    --container-py: 6rem;
+  }
+}
+
+.zen-container-py-spacious {
+  --container-py: 4rem;
+}
+
+@media (min-width: 640px) {
+  .zen-container-py-spacious {
+    --container-py: 6rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .zen-container-py-spacious {
+    --container-py: 8rem;
+  }
+}

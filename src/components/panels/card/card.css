@@ -1,0 +1,80 @@
+/* Base card spacing, header grid adaptation, and media corner clipping. */
+
+.zen-card {
+  --card-spacing: 1.25rem;
+  gap: var(--card-spacing);
+  padding-top: var(--card-spacing);
+  padding-bottom: var(--card-spacing);
+}
+
+.zen-card.zen-card-featured {
+  --card-featured-border: color-mix(in oklab, var(--primary) 40%, transparent);
+  border-color: var(--card-featured-border);
+}
+
+.zen-card-default {
+  background-color: var(--card);
+  border-color: var(--line);
+}
+
+.zen-card-sm {
+  --card-spacing: 0.875rem;
+}
+
+.zen-card-md {
+  --card-spacing: 1.25rem;
+}
+
+.zen-card-lg {
+  --card-spacing: 1.75rem;
+}
+
+.zen-card:has(> [data-slot="card-footer"]) {
+  padding-bottom: 0;
+}
+
+.zen-card:has(> img:first-child) {
+  padding-top: 0;
+}
+
+.zen-card > img:first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  width: 100%;
+  object-fit: cover;
+}
+
+.zen-card > img:last-child {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  width: 100%;
+  object-fit: cover;
+}
+
+.zen-card-header {
+  padding-left: var(--card-spacing);
+  padding-right: var(--card-spacing);
+}
+
+.zen-card-header:has(> [data-slot="card-action"]) {
+  grid-template-columns: 1fr auto;
+}
+
+.zen-card-header:has(> [data-slot="card-description"]) {
+  grid-template-rows: auto auto;
+}
+
+.zen-card-header.border-b {
+  padding-bottom: var(--card-spacing);
+}
+
+.zen-card-content {
+  padding-left: var(--card-spacing);
+  padding-right: var(--card-spacing);
+}
+
+.zen-card-footer {
+  padding: var(--card-spacing);
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}

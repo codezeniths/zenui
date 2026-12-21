@@ -1,0 +1,8 @@
+/* Tinted sheet surface treatment */
+
+[data-slot="sheet-content"][data-variant="tinted"] {
+  --sheet-tinted-bg: color-mix(in oklab, var(--primary) 10%, var(--dialog));
+  --sheet-tinted-border: color-mix(in oklab, var(--primary) 30%, transparent);
+  background-color: var(--sheet-tinted-bg);
+  border-color: var(--sheet-tinted-border);
+}

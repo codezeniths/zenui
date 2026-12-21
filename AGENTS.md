@@ -6,3 +6,6 @@
 - Base files cannot import effects. Only stories can import stories. Keep theme code independent of components, effects and stories.
 - Preserve CSS values, IDs and both modes. Keep public entry points explicit.
 - Read [Component authoring](agents/components.md) before changing components, imports, or package exports.
+- The existing component tree is protected. Require explicit owner approval before adding, deleting, moving or renaming a family or domain. Record approved additions in docs/decisions.md.
+- Read [styling](agents/styling.md), [colors](agents/colors.md), [surfaces](agents/surfaces.md) and [typography](agents/typography.md) before styling any component, story, widget or effect. Only palette and fonts vary by theme.
+- Follow [effects](agents/effects.md), [accessibility](agents/accessibility.md) and [testing](agents/testing.md). Base modules never import widgets. Use .agents/skills/zenui-component, zenui-styling, zenui-effects or zenui-audit for the corresponding task.

@@ -21,7 +21,7 @@ import {
   type ThemeId,
   type ThemeMode,
   type ThemeStorageAdapter,
-} from "./themes.js";
+} from "./themes";
 
 export interface ThemeContextValue {
   theme: ThemeId;
@@ -160,6 +160,10 @@ export function ThemeProvider({
   return (
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
+}
+
+export function useOptionalTheme(): ThemeContextValue | null {
+  return useContext(ThemeContext);
 }
 
 export function useTheme(): ThemeContextValue {

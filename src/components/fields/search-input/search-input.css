@@ -1,0 +1,21 @@
+.zen-search-dropdown-floating {
+  width: var(--radix-popover-trigger-width, 30rem);
+  min-width: 21.25rem;
+  max-width: calc(100vw - 1.5rem);
+}
+
+@media (min-width: 640px) {
+  .zen-search-dropdown-floating {
+    min-width: 27.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .zen-search-dropdown-floating {
+    min-width: 31.25rem;
+  }
+}
+
+.zen-search-scroll {
+  max-height: 21.25rem;
+}

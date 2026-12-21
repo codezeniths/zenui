@@ -1,0 +1,118 @@
+@layer components {
+  /* Shared floating-label shell supporting bare Input, Textarea, and compound
+     controls (PhoneInput, SearchInput, LocationInput, InputGroup).
+     Empty unfocused fields show the placeholder cleanly; on focus, value,
+     autofill, or float="always", the label lifts onto the outer border notch. */
+
+  [data-slot="floating-field"] {
+    --floating-label-bg: var(--card);
+    position: relative;
+    width: 100%;
+    padding-top: 0.5rem;
+  }
+
+  [data-slot="floating-field-label"] {
+    position: absolute;
+    left: 0.75rem;
+    top: 0.875rem;
+    transform: translateY(-50%) scale(0.96);
+    padding-inline: 0.3rem;
+    background-color: var(--floating-label-bg);
+    color: var(--field-foreground-muted);
+    font-size: var(--text-fineprint);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    border-radius: 0.25rem;
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+    z-index: var(--z-index-raised);
+    transition:
+      opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      top 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  /* Match outer control variant only (ignore inner flush inputs in compound controls) */
+  [data-slot="floating-field"]:has(> [data-variant="underlined"])
+    [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:has(> [data-variant="flush"])
+    [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:has(> [data-variant="ghost"])
+    [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:has(
+      > [data-slot="search-input-root"] > [data-variant="ghost"]
+    )
+    [data-slot="floating-field-label"] {
+    left: 0;
+    padding-inline: 0;
+    background-color: transparent;
+  }
+
+  [data-slot="floating-field"]:has(> [data-variant="filled"])
+    [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:has(
+      > [data-slot="search-input-root"] > [data-variant="filled"]
+    )
+    [data-slot="floating-field-label"] {
+    background-color: transparent;
+  }
+
+  /* Scale floating label subtly smaller on compact (h-8 / sm) controls */
+  [data-slot="floating-field"]:has(.h-8) [data-slot="floating-field-label"] {
+    font-size: calc(var(--text-fineprint) * 0.9);
+  }
+
+  /* Larger (h-12 / lg) controls stay delicate and legible */
+  [data-slot="floating-field"]:has(.h-12) [data-slot="floating-field-label"] {
+    font-size: var(--text-fineprint);
+  }
+
+  /* Hide native placeholder once active so the transition stays clean */
+  [data-slot="floating-field"]:focus-within input::placeholder,
+  [data-slot="floating-field"]:focus-within textarea::placeholder {
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  /* Smoothly lift and reveal when active, filled, autofilled, or always */
+  [data-slot="floating-field"][data-float="always"]
+    [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:focus-within [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:has(input:not(:placeholder-shown))
+    [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:has(textarea:not(:placeholder-shown))
+    [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:has(input:autofill)
+    [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:has(input:-webkit-autofill)
+    [data-slot="floating-field-label"] {
+    top: 0.5rem;
+    transform: translateY(-50%) scale(1);
+    opacity: 1;
+  }
+
+  [data-slot="floating-field"]:focus-within [data-slot="floating-field-label"] {
+    color: var(--primary-ink);
+  }
+
+  [data-slot="floating-field"][data-invalid="true"]
+    [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:has([aria-invalid="true"])
+    [data-slot="floating-field-label"],
+  [data-slot="floating-field"]:has([data-invalid="true"])
+    [data-slot="floating-field-label"] {
+    color: var(--destructive-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="floating-field-label"],
+    [data-slot="floating-field"]:focus-within input::placeholder,
+    [data-slot="floating-field"]:focus-within textarea::placeholder {
+      transition: none;
+    }
+  }
+}

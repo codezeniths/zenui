@@ -1,0 +1,8 @@
+/* Tinted popover surface treatment */
+
+[data-slot="popover-content"][data-variant="tinted"] {
+  --popover-tinted-bg: color-mix(in oklab, var(--primary) 10%, var(--popover));
+  --popover-tinted-border: color-mix(in oklab, var(--primary) 30%, transparent);
+  background-color: var(--popover-tinted-bg);
+  border-color: var(--popover-tinted-border);
+}

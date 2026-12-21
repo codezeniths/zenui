@@ -1,0 +1,63 @@
+/* Lightweight CSS-only Skeleton animations respecting prefers-reduced-motion. */
+
+@keyframes zen-skeleton-breathe {
+  0%,
+  100% {
+    opacity: 0.58;
+  }
+  50% {
+    opacity: 0.94;
+  }
+}
+
+@keyframes zen-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.46;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+@keyframes zen-skeleton-shimmer-sweep {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-14deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-14deg);
+    opacity: 0;
+  }
+}
+
+.zen-skeleton-breathe {
+  animation: zen-skeleton-breathe 1.6s ease-in-out infinite;
+}
+
+.zen-skeleton-pulse {
+  animation: zen-skeleton-pulse 1.05s ease-in-out infinite;
+}
+
+.zen-skeleton-shimmer {
+  will-change: transform, opacity;
+  animation: zen-skeleton-shimmer-sweep 2.1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zen-skeleton-breathe,
+  .zen-skeleton-pulse,
+  .zen-skeleton-shimmer {
+    animation: none;
+  }
+
+  .zen-skeleton-shimmer {
+    display: none;
+  }
+}

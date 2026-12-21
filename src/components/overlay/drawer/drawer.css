@@ -1,0 +1,13 @@
+/* Responsive viewport cap for top and bottom edge drawers */
+
+[data-slot="drawer-content"][data-direction="bottom"],
+[data-slot="drawer-content"][data-direction="top"] {
+  max-height: 85vh;
+}
+
+[data-slot="drawer-content"][data-variant="tinted"] {
+  --drawer-tinted-bg: color-mix(in oklab, var(--primary) 10%, var(--dialog));
+  --drawer-tinted-border: color-mix(in oklab, var(--primary) 30%, transparent);
+  background-color: var(--drawer-tinted-bg);
+  border-color: var(--drawer-tinted-border);
+}

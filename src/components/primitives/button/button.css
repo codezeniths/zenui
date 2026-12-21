@@ -1,0 +1,51 @@
+/* Soft role-matched borders for tinted and outlined button variants. */
+
+[data-slot="button"][data-variant="primary-tint"],
+[data-slot="button"][data-variant="primary-outline"] {
+  --button-accent: var(--primary);
+}
+
+[data-slot="button"][data-variant="secondary-tint"],
+[data-slot="button"][data-variant="secondary-outline"] {
+  --button-accent: var(--secondary-ink);
+}
+
+[data-slot="button"][data-variant="destructive-tint"],
+[data-slot="button"][data-variant="destructive-outline"] {
+  --button-accent: var(--destructive);
+}
+
+[data-slot="button"][data-variant="success-tint"],
+[data-slot="button"][data-variant="success-outline"] {
+  --button-accent: var(--success);
+}
+
+[data-slot="button"][data-variant="warning-tint"],
+[data-slot="button"][data-variant="warning-outline"] {
+  --button-accent: var(--warning);
+}
+
+[data-slot="button"][data-variant="info-tint"],
+[data-slot="button"][data-variant="info-outline"] {
+  --button-accent: var(--info);
+}
+
+[data-slot="button"][data-variant="primary-tint"],
+[data-slot="button"][data-variant="secondary-tint"],
+[data-slot="button"][data-variant="destructive-tint"],
+[data-slot="button"][data-variant="success-tint"],
+[data-slot="button"][data-variant="warning-tint"],
+[data-slot="button"][data-variant="info-tint"] {
+  --button-border: color-mix(in oklab, var(--button-accent) 30%, transparent);
+  border-color: var(--button-border);
+}
+
+[data-slot="button"][data-variant="primary-outline"],
+[data-slot="button"][data-variant="secondary-outline"],
+[data-slot="button"][data-variant="destructive-outline"],
+[data-slot="button"][data-variant="success-outline"],
+[data-slot="button"][data-variant="warning-outline"],
+[data-slot="button"][data-variant="info-outline"] {
+  --button-border: color-mix(in oklab, var(--button-accent) 45%, transparent);
+  border-color: var(--button-border);
+}

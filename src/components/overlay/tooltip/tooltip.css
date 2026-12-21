@@ -1,0 +1,37 @@
+/* Subtle color-matched borders and arrow strokes for tooltip variants. */
+
+[data-slot="tooltip-content"][data-variant="amber"],
+[data-slot="tooltip-arrow"][data-variant="amber"] {
+  --tooltip-accent: var(--amber);
+}
+
+[data-slot="tooltip-content"][data-variant="primary"],
+[data-slot="tooltip-arrow"][data-variant="primary"] {
+  --tooltip-accent: var(--primary);
+}
+
+[data-slot="tooltip-content"][data-variant="success"],
+[data-slot="tooltip-arrow"][data-variant="success"] {
+  --tooltip-accent: var(--success);
+}
+
+[data-slot="tooltip-content"][data-variant="destructive"],
+[data-slot="tooltip-arrow"][data-variant="destructive"] {
+  --tooltip-accent: var(--destructive);
+}
+
+[data-slot="tooltip-content"][data-variant="amber"],
+[data-slot="tooltip-content"][data-variant="primary"],
+[data-slot="tooltip-content"][data-variant="success"],
+[data-slot="tooltip-content"][data-variant="destructive"] {
+  --tooltip-border: color-mix(in oklab, var(--tooltip-accent) 30%, transparent);
+  border-color: var(--tooltip-border);
+}
+
+[data-slot="tooltip-arrow"][data-variant="amber"],
+[data-slot="tooltip-arrow"][data-variant="primary"],
+[data-slot="tooltip-arrow"][data-variant="success"],
+[data-slot="tooltip-arrow"][data-variant="destructive"] {
+  --tooltip-border: color-mix(in oklab, var(--tooltip-accent) 30%, transparent);
+  stroke: var(--tooltip-border);
+}

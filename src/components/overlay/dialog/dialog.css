@@ -1,0 +1,33 @@
+/* Dialog viewport sizing and scroll-mode layout rules. */
+
+.zen-dialog-content {
+  max-width: calc(100vw - 2rem);
+}
+
+.zen-dialog-size-full {
+  max-width: calc(100vw - 2rem);
+  height: calc(100vh - 4rem);
+}
+
+@media (min-width: 768px) {
+  .zen-dialog-size-full {
+    max-width: 64rem;
+  }
+}
+
+.zen-dialog-scroll-standard {
+  max-height: calc(100dvh - 4rem);
+  overflow-y: auto;
+}
+
+.zen-dialog-scroll-scrollable {
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+[data-slot="dialog-content"][data-variant="tinted"] {
+  --dialog-tinted-bg: color-mix(in oklab, var(--primary) 10%, var(--dialog));
+  --dialog-tinted-border: color-mix(in oklab, var(--primary) 30%, transparent);
+  background-color: var(--dialog-tinted-bg);
+  border-color: var(--dialog-tinted-border);
+}
