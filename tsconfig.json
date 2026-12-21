@@ -1,6 +1,5 @@
 {
   "compilerOptions": {
-    "paths": { "@/*": ["./src/*"] },
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "Bundler",
@@ -18,6 +17,8 @@
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
   "exclude": [
+    "src/storybook/**",
+    "src/components/_shared/stage/**",
     "**/stories/**",
     "**/__tests__/**",
     "**/*.stories.*",

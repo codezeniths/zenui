@@ -12,7 +12,7 @@ const boundary = (...patterns) => [
     patterns: [
       "@codezeniths/zenui",
       "@codezeniths/zenui/**",
-      "@/components/*/*/*",
+      "#components/*/*/*",
       ...patterns,
     ].map((group) => ({ group: [group] })),
   },
@@ -24,6 +24,7 @@ export default defineConfig(
     "dist/**",
     "coverage/**",
     "storybook-static/**",
+    "reference/**",
   ]),
   js.configs.recommended,
   {
