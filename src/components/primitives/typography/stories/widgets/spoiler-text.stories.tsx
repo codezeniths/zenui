@@ -56,7 +56,6 @@ export const Playground = meta.story({
 });
 
 export const Showcase = meta.story({
-  tags: ["!test"],
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="flex flex-col gap-6">

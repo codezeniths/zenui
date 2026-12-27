@@ -141,7 +141,7 @@ export const Gallery = meta.story({
               </CardDescription>
             </CardHeader>
             <CardContent className="bg-inset relative h-36 w-full overflow-hidden rounded-b-xl p-0">
-              <VideoText src={SAMPLE_VIDEO_URL} fontSize={12} weight="black">
+              <VideoText src={SAMPLE_VIDEO_URL} fontSize={12} fontWeight={900}>
                 MOTION
               </VideoText>
             </CardContent>

@@ -81,7 +81,7 @@ export const Showcase = meta.story({
       >
         <Card className="w-full max-w-3xl overflow-hidden">
           <CardContent className="bg-inset relative h-64 w-full p-0">
-            <VideoText src={SAMPLE_VIDEO_URL} fontSize={14} weight="black">
+            <VideoText src={SAMPLE_VIDEO_URL} fontSize={14} fontWeight={900}>
               MOTION
             </VideoText>
           </CardContent>
