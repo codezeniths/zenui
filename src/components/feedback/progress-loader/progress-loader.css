@@ -19,15 +19,18 @@
   }
 }
 
-.zen-progress-shimmer {
+:root {
   --zen-progress-shimmer-duration: 2s;
+  --zen-progress-pulse-duration: 1.8s;
+}
+
+.zen-progress-shimmer {
   will-change: transform;
   animation: zen-progress-shimmer-sweep var(--zen-progress-shimmer-duration, 2s)
     ease-in-out infinite;
 }
 
 .zen-progress-pulse {
-  --zen-progress-pulse-duration: 1.8s;
   animation: zen-progress-glow-pulse var(--zen-progress-pulse-duration, 1.8s)
     ease-in-out infinite;
 }

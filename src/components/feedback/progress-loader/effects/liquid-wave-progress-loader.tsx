@@ -637,11 +637,12 @@ export function LiquidWaveProgressLoader({
           aria-hidden="true"
           data-slot="liquid-wave-glass-dome"
           className={cn(
-            "border-line z-raised pointer-events-none absolute inset-1.5 border",
+            "border-line z-raised pointer-events-none absolute border",
             shape === "circle" ? "rounded-full" : "rounded-2xl",
           )}
           style={{
             backdropFilter: "blur(1.5px) saturate(1.2)",
+            inset: "6%",
             WebkitBackdropFilter: "blur(1.5px) saturate(1.2)",
           }}
         />
