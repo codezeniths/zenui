@@ -43,6 +43,8 @@
     "./controls/slider/effects/liquid-slider": "./src/components/controls/slider/effects/liquid-slider.tsx",
     "./switch": "./src/components/controls/switch/index.ts",
     "./theme-toggler": "./src/components/controls/theme-toggler/index.ts",
+    "./theme-toggler/widgets/fluid-theme-toggle": "./src/components/controls/theme-toggler/widgets/fluid-theme-toggle.tsx",
+    "./controls/theme-toggler/widgets/fluid-theme-toggle": "./src/components/controls/theme-toggler/widgets/fluid-theme-toggle.tsx",
     "./toggle": "./src/components/controls/toggle/index.ts",
     "./toggle/effects/glow-toggle": "./src/components/controls/toggle/effects/glow-toggle.tsx",
     "./controls/toggle/effects/glow-toggle": "./src/components/controls/toggle/effects/glow-toggle.tsx",
