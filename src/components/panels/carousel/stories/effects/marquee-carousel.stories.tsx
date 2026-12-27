@@ -9,11 +9,7 @@ import {
   Zap,
 } from "lucide-react";
 
-import {
-  CarouselAutoplayToggle,
-  CarouselContent,
-  CarouselItem,
-} from "../../index";
+import { CarouselContent, CarouselItem } from "../../index";
 import { Section, Stage } from "#storybook/kit";
 import { Badge } from "#components/primitives/badge";
 import { Card } from "#components/panels/card";
@@ -177,9 +173,6 @@ export const Playground = meta.story({
         {...args}
         aria-label="Marquee carousel playground"
       >
-        <div className="mb-3 flex justify-end">
-          <CarouselAutoplayToggle />
-        </div>
         <CarouselContent>
           {TICKER_ITEMS.map((item) => (
             <CarouselItem
@@ -274,9 +267,6 @@ export const Showcase = meta.story({
               startDelay={200}
               aria-label="Hover-pausing marquee"
             >
-              <div className="mb-3 flex justify-end">
-                <CarouselAutoplayToggle />
-              </div>
               <CarouselContent>
                 {TICKER_ITEMS.map((item) => (
                   <CarouselItem
