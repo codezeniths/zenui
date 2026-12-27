@@ -20,7 +20,7 @@ import {
 } from "../effects/isometric-loader";
 import { DeployLoader } from "../effects/deploy-loader";
 import { DestructiveLoader } from "../effects/destructive-loader";
-import type { LoaderColor } from "../types";
+import type { LoaderEffectColor } from "../effects/_shared/loader-colors";
 import { MigrationLoader } from "../effects/migration-loader";
 
 function renderWithMotion(ui: React.ReactElement) {
@@ -66,7 +66,7 @@ const EFFECT_CASES = [
   },
 ] as const;
 
-const ALL_17_COLORS: readonly LoaderColor[] = [
+const ALL_17_COLORS: readonly LoaderEffectColor[] = [
   "primary",
   "secondary",
   "success",

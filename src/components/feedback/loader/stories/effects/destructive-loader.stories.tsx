@@ -73,7 +73,7 @@ export const Showcase = meta.story({
         category="Base"
         subtitle="Default hero"
         title="High-Alert Destructive Purge"
-        description="Concentric dashed orbits, laser arcs, ambient glow halo, and AnimatePresence security confirmation steps derived from destructive role tokens."
+        description="Concentric dashed orbits, laser arcs, ambient glow halo, and keyed motion.div security confirmation steps derived from destructive role tokens."
         specs={["data-effect=destructive", "loader.css keyframes"]}
         surface="ambient"
         align="center"

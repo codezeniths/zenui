@@ -8,8 +8,10 @@ import { useEffect, useState } from "react";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
-import type { LoaderColor } from "../types";
-import { resolveLoaderColorTokens } from "./_shared/loader-colors";
+import {
+  type LoaderEffectColor,
+  resolveLoaderColorTokens,
+} from "./_shared/loader-colors";
 
 export type MigrationLoaderMode = "inline" | "overlay";
 export type MigrationLoaderIcon = "database" | "zap" | "shield";
@@ -56,7 +58,7 @@ export interface MigrationLoaderProps extends Omit<
    * Semantic or categorical color role. Defaults to `"warning"`.
    * @defaultValue "warning"
    */
-  color?: LoaderColor | undefined;
+  color?: LoaderEffectColor | undefined;
   /**
    * Accessible status label announced to assistive technology.
    * @defaultValue "Database migration in progress"
@@ -82,7 +84,7 @@ const ICON_MAP = {
  * MigrationLoader: Database schema migration and maintenance hazard loader effect.
  *
  * Uses CSS-driven radar sweep, hazard dashed orbits, counter-rotating arcs,
- * AnimatePresence status step cycling, and caution notices.
+ * keyed motion.div status step cycling, and caution notices.
  */
 export function MigrationLoader({
   mode = "overlay",

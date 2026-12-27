@@ -8,8 +8,10 @@ import { useEffect, useState } from "react";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
-import type { LoaderColor } from "../types";
-import { resolveLoaderColorTokens } from "./_shared/loader-colors";
+import {
+  type LoaderEffectColor,
+  resolveLoaderColorTokens,
+} from "./_shared/loader-colors";
 
 export type DeployLoaderMode = "inline" | "overlay";
 export type DeployLoaderIcon = "rocket" | "check" | "sparkles";
@@ -51,7 +53,7 @@ export interface DeployLoaderProps extends Omit<
    * Semantic or categorical color role. Defaults to `"success"`.
    * @defaultValue "success"
    */
-  color?: LoaderColor | undefined;
+  color?: LoaderEffectColor | undefined;
   /**
    * Accessible status label announced to assistive technology.
    * @defaultValue "Deployment in progress"
@@ -77,7 +79,7 @@ const ICON_MAP = {
  * DeployLoader: Production deployment workflow loader effect.
  *
  * Uses CSS-driven counter-rotating laser arcs, ambient glow halos,
- * orbiting telemetry particles, and AnimatePresence status step cycling.
+ * orbiting telemetry particles, and keyed motion.div status step cycling.
  */
 export function DeployLoader({
   mode = "overlay",

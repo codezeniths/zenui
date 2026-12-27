@@ -73,7 +73,7 @@ export const Showcase = meta.story({
         category="Base"
         subtitle="Default hero"
         title="Production Deployment Workflow"
-        description="Counter-rotating laser arcs, orbiting telemetry particle, pulsing core icon, and AnimatePresence status log transitions."
+        description="Counter-rotating laser arcs, orbiting telemetry particle, pulsing core icon, and keyed motion.div status log transitions."
         specs={["data-effect=deploy", "loader.css keyframes"]}
         surface="ambient"
         align="center"

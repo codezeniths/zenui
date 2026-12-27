@@ -1,4 +1,24 @@
-import type { LoaderColor } from "../../types";
+export const LOADER_COLOR_ROLES = [
+  "primary",
+  "secondary",
+  "success",
+  "warning",
+  "info",
+  "destructive",
+  "rose",
+  "orange",
+  "amber",
+  "gold",
+  "olive",
+  "emerald",
+  "teal",
+  "cyan",
+  "indigo",
+  "violet",
+  "fuchsia",
+] as const;
+
+export type LoaderEffectColor = (typeof LOADER_COLOR_ROLES)[number] | "neutral";
 
 export interface LoaderColorTokens {
   base: string;
@@ -12,7 +32,7 @@ export interface LoaderColorTokens {
  * to semantic CSS custom properties for loader effects.
  */
 export const LOADER_EFFECT_COLOR_TOKENS: Record<
-  LoaderColor,
+  LoaderEffectColor,
   LoaderColorTokens
 > = {
   primary: {
@@ -125,29 +145,9 @@ export const LOADER_EFFECT_COLOR_TOKENS: Record<
   },
 };
 
-export const LOADER_COLOR_ROLES: readonly LoaderColor[] = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "info",
-  "destructive",
-  "rose",
-  "orange",
-  "amber",
-  "gold",
-  "olive",
-  "emerald",
-  "teal",
-  "cyan",
-  "indigo",
-  "violet",
-  "fuchsia",
-];
-
 export function resolveLoaderColorTokens(
-  color: LoaderColor | undefined,
-  fallback: LoaderColor = "primary",
+  color: LoaderEffectColor | undefined,
+  fallback: LoaderEffectColor = "primary",
 ): LoaderColorTokens {
   if (!color) return LOADER_EFFECT_COLOR_TOKENS[fallback];
   return (

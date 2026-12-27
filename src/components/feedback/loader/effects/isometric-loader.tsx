@@ -3,8 +3,11 @@ import type * as React from "react";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
-import type { LoaderColor, LoaderSize } from "../types";
-import { resolveLoaderColorTokens } from "./_shared/loader-colors";
+import {
+  type LoaderEffectColor,
+  resolveLoaderColorTokens,
+} from "./_shared/loader-colors";
+import type { LoaderSize } from "../types";
 
 export interface IsometricLoaderProps extends Omit<
   React.ComponentProps<"div">,
@@ -24,7 +27,7 @@ export interface IsometricLoaderProps extends Omit<
    * Semantic or categorical color role. Defaults to `"primary"`.
    * @defaultValue "primary"
    */
-  color?: LoaderColor | undefined;
+  color?: LoaderEffectColor | undefined;
   /**
    * Accessible status label announced to assistive technology.
    * @defaultValue "Loading"

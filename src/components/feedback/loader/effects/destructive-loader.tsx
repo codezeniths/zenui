@@ -8,8 +8,10 @@ import { useEffect, useState } from "react";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
-import type { LoaderColor } from "../types";
-import { resolveLoaderColorTokens } from "./_shared/loader-colors";
+import {
+  type LoaderEffectColor,
+  resolveLoaderColorTokens,
+} from "./_shared/loader-colors";
 
 export type DestructiveLoaderMode = "inline" | "overlay";
 export type DestructiveLoaderIcon = "flame" | "trash" | "alert";
@@ -51,7 +53,7 @@ export interface DestructiveLoaderProps extends Omit<
    * Semantic or categorical color role. Defaults to `"destructive"`.
    * @defaultValue "destructive"
    */
-  color?: LoaderColor | undefined;
+  color?: LoaderEffectColor | undefined;
   /**
    * Accessible status label announced to assistive technology.
    * @defaultValue "Destructive purge in progress"
@@ -77,7 +79,7 @@ const ICON_MAP = {
  * DestructiveLoader: High-consequence purge and account erasure loader effect.
  *
  * Uses CSS-driven high-alert laser arcs, ambient glow halos, counter-rotating
- * segmented rings, and AnimatePresence security step confirmations.
+ * segmented rings, and keyed motion.div security step confirmations.
  */
 export function DestructiveLoader({
   mode = "overlay",

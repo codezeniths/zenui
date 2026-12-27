@@ -75,7 +75,7 @@ export const Showcase = meta.story({
         category="Base"
         subtitle="Default hero"
         title="Database Migration Radar"
-        description="Rotating SVG radar sweep, hazard dashed orbit, counter-rotating arcs, caution hint, and AnimatePresence step cycling."
+        description="Rotating SVG radar sweep, hazard dashed orbit, counter-rotating arcs, caution hint, and keyed motion.div step cycling."
         specs={["data-effect=migration", "loader.css keyframes"]}
         surface="ambient"
         align="center"
