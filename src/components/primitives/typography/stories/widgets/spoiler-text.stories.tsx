@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import {
   Card,
@@ -136,7 +136,7 @@ export const Showcase = meta.story({
     await expect(hiddenItems.length).toBeGreaterThanOrEqual(2);
     await userEvent.click(hiddenItems[0]!);
     const hideAll = canvas.getByRole("button", { name: /Hide all \(1\)/i });
-    await expect(hideAll).toBeVisible();
+    await waitFor(() => expect(hideAll).toBeVisible());
     await userEvent.click(hideAll);
     await expect(
       canvas.getAllByRole("button", { name: /Hidden text/i }),
