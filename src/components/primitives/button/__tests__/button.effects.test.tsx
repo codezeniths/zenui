@@ -98,6 +98,13 @@ describe.each(EFFECTS)("$name effect contract", ({ effectAttr, Component }) => {
     const loadingBtn = screen.getByRole("button", { name: /Saving\.\.\./i });
     expect(loadingBtn).toBeDisabled();
     expect(loadingBtn).toHaveAttribute("aria-busy", "true");
+    expect(loadingBtn).toHaveAttribute("data-loading", "true");
+    expect(
+      loadingBtn.querySelectorAll('[data-slot="button-spinner"]'),
+    ).toHaveLength(1);
+    expect(loadingBtn.className).not.toContain(
+      "disabled:text-foreground-faint",
+    );
     await user.click(loadingBtn);
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -360,5 +367,62 @@ describe("Button effect-specific behavior", () => {
     expect(
       screen.getByRole("link", { name: "Shimmer link" }).style.background,
     ).toContain("linear-gradient");
+  });
+
+  it("keeps InteractiveHoverButton active hover layer free of utility opacity-0/translate-x-12 overrides", () => {
+    const { container } = render(
+      <InteractiveHoverButton>Explore</InteractiveHoverButton>,
+    );
+    const activeLayer = container.querySelector(".zen-button-hover-active");
+    expect(activeLayer).not.toBeNull();
+    expect(activeLayer).not.toHaveClass("opacity-0");
+    expect(activeLayer).not.toHaveClass("translate-x-12");
+  });
+
+  it("preserves vibrant variant colors during isLoading on variant-backed effects", () => {
+    const { rerender } = render(
+      <PulsatingButton variant="primary" isLoading>
+        Saving
+      </PulsatingButton>,
+    );
+    let btn = screen.getByRole("button", { name: /Saving/i });
+    expect(btn).toHaveClass(
+      "disabled:bg-primary",
+      "disabled:text-primary-foreground",
+    );
+    expect(btn).not.toHaveClass("disabled:bg-inset");
+
+    rerender(
+      <RippleButton variant="destructive" isLoading>
+        Deleting
+      </RippleButton>,
+    );
+    btn = screen.getByRole("button", { name: /Deleting/i });
+    expect(btn).toHaveClass(
+      "disabled:bg-destructive",
+      "disabled:text-destructive-foreground",
+    );
+    expect(btn).not.toHaveClass("disabled:bg-inset");
+
+    rerender(
+      <InteractiveHoverButton variant="primary" isLoading>
+        Sending
+      </InteractiveHoverButton>,
+    );
+    btn = screen.getByRole("button", { name: /Sending/i });
+    expect(btn).toHaveClass(
+      "disabled:bg-primary",
+      "disabled:text-primary-foreground",
+    );
+    expect(btn).not.toHaveClass("disabled:bg-inset");
+  });
+
+  it("does not inline box-shadow on ShimmerButton highlight layer so CSS hover rule applies", () => {
+    const { container } = render(<ShimmerButton>Shine</ShimmerButton>);
+    const highlight = container.querySelector<HTMLElement>(
+      ".zen-button-shimmer-highlight",
+    );
+    expect(highlight).not.toBeNull();
+    expect(highlight?.style.boxShadow).toBe("");
   });
 });

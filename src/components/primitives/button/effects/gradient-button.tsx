@@ -1,6 +1,7 @@
 import type * as React from "react";
 
 import { Button, type ButtonProps } from "../button";
+import { BUTTON_ACTIVE_DISABLED_CLASSES } from "../button.variants";
 import { ButtonSpinner } from "../button-elements";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
@@ -259,11 +260,19 @@ export function GradientButton({
       size="unstyled"
       radius={radius}
       asChild={asChild}
-      disabled={disabled}
-      isLoading={isLoading}
+      disabled={Boolean(disabled || isLoading)}
+      aria-busy={isLoading ? "true" : undefined}
+      data-loading={isLoading ? "true" : undefined}
+      isLoading={asChild ? isLoading : false}
       data-effect="gradient"
       className={cn(
         "group relative inline-flex items-center justify-center overflow-hidden p-px font-sans font-medium transition-all duration-300 select-none active:translate-y-px",
+        !asChild &&
+          isLoading &&
+          cn(
+            "cursor-wait opacity-75 disabled:cursor-wait disabled:opacity-75 aria-disabled:opacity-75",
+            variant && BUTTON_ACTIVE_DISABLED_CLASSES[variant],
+          ),
         asChild && resolvedSizeClass,
         asChild && cfg.textClass,
         asChild && "bg-inset font-semibold",

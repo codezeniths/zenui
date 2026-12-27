@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { Button, type ButtonProps } from "../button";
+import { BUTTON_ACTIVE_DISABLED_CLASSES } from "../button.variants";
 import { ButtonSpinner } from "../button-elements";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
@@ -153,10 +154,21 @@ export function RippleButton({
       size={size}
       radius={radius}
       asChild={asChild}
-      disabled={disabled}
-      isLoading={isLoading}
+      disabled={Boolean(disabled || isLoading)}
+      aria-busy={isLoading ? "true" : undefined}
+      data-loading={isLoading ? "true" : undefined}
+      isLoading={asChild ? isLoading : false}
       data-effect="ripple"
-      className={cn("relative overflow-hidden", className)}
+      className={cn(
+        "relative overflow-hidden",
+        !asChild &&
+          isLoading &&
+          cn(
+            "cursor-wait opacity-75 disabled:cursor-wait disabled:opacity-75 aria-disabled:opacity-75",
+            variant && BUTTON_ACTIVE_DISABLED_CLASSES[variant],
+          ),
+        className,
+      )}
       onClick={handleClick}
       {...props}
     >

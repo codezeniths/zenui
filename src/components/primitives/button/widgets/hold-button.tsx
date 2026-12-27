@@ -6,6 +6,7 @@ import {
   AnimatePresence,
   type AnimationPlaybackControls,
   motion,
+  type MotionStyle,
   useMotionValue,
   useReducedMotion,
   useTransform,
@@ -63,7 +64,7 @@ const VARIANT_STYLES: Record<
     border: string;
     bg: string;
     text: string;
-    fillClass: string;
+    fillDefault: string;
     completeBg: string;
     completeText: string;
     completeBorder: string;
@@ -76,7 +77,7 @@ const VARIANT_STYLES: Record<
     border: "border-destructive",
     bg: "bg-destructive-subtle hover:bg-destructive-muted",
     text: "text-destructive-ink",
-    fillClass: "bg-destructive-muted",
+    fillDefault: "color-mix(in oklab, var(--destructive) 32%, transparent)",
     completeBg: "bg-destructive",
     completeText: "text-destructive-foreground",
     completeBorder: "border-destructive",
@@ -88,7 +89,7 @@ const VARIANT_STYLES: Record<
     border: "border-primary",
     bg: "bg-primary-subtle hover:bg-primary-muted",
     text: "text-primary-ink",
-    fillClass: "bg-primary-muted",
+    fillDefault: "color-mix(in oklab, var(--primary) 32%, transparent)",
     completeBg: "bg-primary",
     completeText: "text-primary-foreground",
     completeBorder: "border-primary",
@@ -100,7 +101,7 @@ const VARIANT_STYLES: Record<
     border: "border-secondary",
     bg: "bg-secondary-subtle hover:bg-secondary-muted",
     text: "text-secondary-ink",
-    fillClass: "bg-secondary-muted",
+    fillDefault: "color-mix(in oklab, var(--secondary-ink) 32%, transparent)",
     completeBg: "bg-secondary",
     completeText: "text-secondary-foreground",
     completeBorder: "border-secondary",
@@ -112,7 +113,7 @@ const VARIANT_STYLES: Record<
     border: "border-success",
     bg: "bg-success-subtle hover:bg-success-muted",
     text: "text-success-ink",
-    fillClass: "bg-success-muted",
+    fillDefault: "color-mix(in oklab, var(--success) 32%, transparent)",
     completeBg: "bg-success",
     completeText: "text-success-foreground",
     completeBorder: "border-success",
@@ -124,7 +125,7 @@ const VARIANT_STYLES: Record<
     border: "border-warning",
     bg: "bg-warning-subtle hover:bg-warning-muted",
     text: "text-warning-ink",
-    fillClass: "bg-warning-muted",
+    fillDefault: "color-mix(in oklab, var(--warning) 32%, transparent)",
     completeBg: "bg-warning",
     completeText: "text-warning-foreground",
     completeBorder: "border-warning",
@@ -344,7 +345,10 @@ export function HoldButton({
       data-slot="hold-button"
       data-completed={isCompleted ? "true" : undefined}
       disabled={disabled}
-      onPointerDown={startHold}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        startHold();
+      }}
       onPointerUp={cancelHold}
       onPointerLeave={cancelHold}
       onPointerCancel={cancelHold}
@@ -375,14 +379,14 @@ export function HoldButton({
       {!isCompleted && (
         <motion.div
           aria-hidden="true"
-          style={{
-            width: widthTransform,
-            backgroundColor: fillColor,
-          }}
-          className={cn(
-            "z-base pointer-events-none absolute inset-y-0 left-0",
-            !fillColor && cfg.fillClass,
-          )}
+          data-slot="hold-button-fill"
+          style={
+            {
+              width: widthTransform,
+              "--zen-button-hold-fill": fillColor ?? cfg.fillDefault,
+            } as MotionStyle
+          }
+          className="zen-button-hold-fill z-base pointer-events-none absolute inset-y-0 left-0"
         />
       )}
 

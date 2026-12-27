@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { Button, type ButtonProps } from "../button";
+import { BUTTON_ACTIVE_DISABLED_CLASSES } from "../button.variants";
 import { ButtonSpinner } from "../button-elements";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
@@ -190,8 +191,10 @@ export function HoverBorderGradient({
       size="unstyled"
       radius={radius}
       asChild={asChild}
-      disabled={disabled}
-      isLoading={isLoading}
+      disabled={Boolean(disabled || isLoading)}
+      aria-busy={isLoading ? "true" : undefined}
+      data-loading={isLoading ? "true" : undefined}
+      isLoading={asChild ? isLoading : false}
       data-effect="hover-border-gradient"
       onMouseEnter={(event) => {
         setHovered(true);
@@ -203,6 +206,12 @@ export function HoverBorderGradient({
       }}
       className={cn(
         "group bg-line relative inline-flex items-center justify-center p-px font-sans font-medium transition-colors duration-300 select-none",
+        !asChild &&
+          isLoading &&
+          cn(
+            "cursor-wait opacity-75 disabled:cursor-wait disabled:opacity-75 aria-disabled:opacity-75",
+            variant && BUTTON_ACTIVE_DISABLED_CLASSES[variant],
+          ),
         asChild && resolvedSizeClass,
         asChild && "border",
         resolvedRadiusClass,

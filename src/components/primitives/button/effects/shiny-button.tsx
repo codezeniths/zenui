@@ -1,6 +1,7 @@
 import { motion, type MotionStyle, useReducedMotion } from "motion/react";
 
 import { Button, type ButtonProps } from "../button";
+import { BUTTON_ACTIVE_DISABLED_CLASSES } from "../button.variants";
 import { ButtonSpinner } from "../button-elements";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
@@ -150,8 +151,10 @@ export function ShinyButton({
       size="unstyled"
       radius={radius}
       asChild={asChild}
-      disabled={disabled}
-      isLoading={isLoading}
+      disabled={Boolean(disabled || isLoading)}
+      aria-busy={isLoading ? "true" : undefined}
+      data-loading={isLoading ? "true" : undefined}
+      isLoading={asChild ? isLoading : false}
       data-effect="shiny"
       {...motionProps}
       {...(props as Omit<
@@ -173,6 +176,12 @@ export function ShinyButton({
       style={buttonStyle}
       className={cn(
         "border-line relative inline-flex items-center justify-center overflow-hidden border font-sans font-medium backdrop-blur-xl transition-colors duration-300 ease-in-out select-none",
+        !asChild &&
+          isLoading &&
+          cn(
+            "cursor-wait opacity-75 disabled:cursor-wait disabled:opacity-75 aria-disabled:opacity-75",
+            variant && BUTTON_ACTIVE_DISABLED_CLASSES[variant],
+          ),
         resolvedSizeClass,
         resolvedRadiusClass,
         className,

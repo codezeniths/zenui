@@ -10,6 +10,7 @@ import {
   type StatusSpinnerState,
   type StatusSpinnerVariant,
 } from "../../../feedback/spinner/widgets/status-spinner";
+import { BUTTON_ACTIVE_DISABLED_CLASSES } from "../button.variants";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
@@ -244,6 +245,7 @@ export function StatusButton({
         status={internalStatus}
         variant={spinnerVariant}
         size={spinnerSize}
+        color={internalStatus === "loading" ? "currentColor" : undefined}
         countdownProgress={countdownProgress}
         aria-hidden="true"
       />
@@ -291,8 +293,13 @@ export function StatusButton({
         className={cn(
           "transition-all duration-300",
           internalStatus !== "idle" &&
-            "disabled:opacity-100 aria-disabled:opacity-100",
-          isPointerLocked && "pointer-events-none cursor-default",
+            cn(
+              "disabled:opacity-100 aria-disabled:opacity-100",
+              activeVariant && BUTTON_ACTIVE_DISABLED_CLASSES[activeVariant],
+            ),
+          isLoading && "disabled:cursor-wait",
+          isPointerLocked &&
+            "pointer-events-none cursor-default disabled:cursor-default",
           isRetryable && "cursor-pointer active:scale-95",
           className,
         )}

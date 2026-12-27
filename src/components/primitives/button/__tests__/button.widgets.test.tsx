@@ -166,6 +166,16 @@ describe("BellButton", () => {
     ).toBeInTheDocument();
   });
 
+  it("uses stroke-current on wave paths so ring flares stay visible when subscribed", () => {
+    const { container } = renderWithMotion(<BellButton defaultSubscribed />);
+    const paths = container.querySelectorAll("svg path.opacity-0");
+    expect(paths.length).toBe(2);
+    for (const path of paths) {
+      expect(path).toHaveClass("stroke-current");
+      expect(path).not.toHaveClass("stroke-primary");
+    }
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = renderWithMotion(<BellButton />);
     expect(await axe(container)).toHaveNoViolations();
@@ -236,6 +246,46 @@ describe("HoldButton", () => {
       vi.advanceTimersByTime(500);
     });
     expect(onComplete).not.toHaveBeenCalled();
+  });
+
+  it("applies a distinct color-mix fillDefault per variant and ignores right-click", () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    const { container, rerender } = renderWithMotion(
+      <HoldButton
+        variant="destructive"
+        holdDuration={300}
+        onComplete={onComplete}
+      />,
+    );
+    let fill = container.querySelector<HTMLElement>(
+      '[data-slot="hold-button-fill"]',
+    );
+    expect(fill).not.toBeNull();
+    expect(fill?.style.getPropertyValue("--zen-button-hold-fill")).toBe(
+      "color-mix(in oklab, var(--destructive) 32%, transparent)",
+    );
+    expect(fill?.className).toContain("zen-button-hold-fill");
+    expect(fill?.className).not.toContain("bg-destructive-muted");
+
+    const button = screen.getByRole("button", { name: "Hold to Delete" });
+    fireEvent.pointerDown(button, { button: 2 });
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(onComplete).not.toHaveBeenCalled();
+
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <HoldButton variant="secondary" />
+      </MotionConfig>,
+    );
+    fill = container.querySelector<HTMLElement>(
+      '[data-slot="hold-button-fill"]',
+    );
+    expect(fill?.style.getPropertyValue("--zen-button-hold-fill")).toBe(
+      "color-mix(in oklab, var(--secondary-ink) 32%, transparent)",
+    );
   });
 
   it("has no accessibility violations", async () => {
@@ -449,15 +499,28 @@ describe("StatusButton", () => {
     expect(clearIntervalSpy).toHaveBeenCalled();
   });
 
-  it("locks button during loading and success states", () => {
-    const { rerender } = renderWithMotion(
-      <StatusButton status="loading" statusText={{ loading: "Saving..." }}>
+  it("locks button during loading and success states with vibrant styling and currentColor spinner", () => {
+    const { container, rerender } = renderWithMotion(
+      <StatusButton
+        variant="primary"
+        status="loading"
+        statusText={{ loading: "Saving..." }}
+      >
         Save
       </StatusButton>,
     );
     const loadingBtn = screen.getByRole("button", { name: "Saving..." });
     expect(loadingBtn).toBeDisabled();
     expect(loadingBtn.className).toContain("disabled:opacity-100");
+    expect(loadingBtn).toHaveClass(
+      "disabled:bg-primary",
+      "disabled:text-primary-foreground",
+    );
+    expect(loadingBtn).not.toHaveClass("disabled:bg-inset");
+    const loadingSpinner = container.querySelector<HTMLElement>(
+      '[data-slot="status-spinner"]',
+    );
+    expect(loadingSpinner?.style.color).toBe("currentcolor");
 
     rerender(
       <MotionConfig reducedMotion="always">
@@ -470,6 +533,12 @@ describe("StatusButton", () => {
     expect(successBtn).toBeDisabled();
     expect(successBtn).toHaveAttribute("data-status", "success");
     expect(successBtn.className).toContain("disabled:opacity-100");
+    expect(successBtn).toHaveClass(
+      "disabled:bg-success-subtle",
+      "disabled:text-success-ink",
+      "disabled:border-success-muted",
+    );
+    expect(successBtn).not.toHaveClass("disabled:bg-inset");
   });
 
   it("dims an explicitly disabled idle button without overriding opacity", () => {

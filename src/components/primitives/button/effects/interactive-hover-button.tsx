@@ -2,6 +2,7 @@ import type * as React from "react";
 import { ArrowRight } from "lucide-react";
 
 import { Button, type ButtonProps } from "../button";
+import { BUTTON_ACTIVE_DISABLED_CLASSES } from "../button.variants";
 import { ButtonSpinner } from "../button-elements";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
@@ -110,10 +111,21 @@ export function InteractiveHoverButton({
       size={size}
       radius={radius}
       asChild={asChild}
-      disabled={disabled}
-      isLoading={isLoading}
+      disabled={Boolean(disabled || isLoading)}
+      aria-busy={isLoading ? "true" : undefined}
+      data-loading={isLoading ? "true" : undefined}
+      isLoading={asChild ? isLoading : false}
       data-effect="interactive-hover"
-      className={cn("group overflow-hidden text-center", className)}
+      className={cn(
+        "group overflow-hidden text-center",
+        !asChild &&
+          isLoading &&
+          cn(
+            "cursor-wait opacity-75 disabled:cursor-wait disabled:opacity-75 aria-disabled:opacity-75",
+            variant && BUTTON_ACTIVE_DISABLED_CLASSES[variant],
+          ),
+        className,
+      )}
       style={
         textColor
           ? {
@@ -188,7 +200,7 @@ export function InteractiveHoverButton({
           {!isLoading ? (
             <div
               aria-hidden="true"
-              className="zen-button-hover-active z-surface pointer-events-none absolute inset-0 flex size-full translate-x-12 items-center justify-center gap-2 px-4 whitespace-nowrap opacity-0 transition-all duration-300"
+              className="zen-button-hover-active z-surface pointer-events-none absolute inset-0 flex size-full items-center justify-center gap-2 px-4 whitespace-nowrap transition-all duration-300"
               style={{ color: resolvedHoverTextColor }}
             >
               <Typography as="span" color="inherit">

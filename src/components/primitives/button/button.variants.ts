@@ -111,3 +111,53 @@ export type ButtonSize = NonNullable<ButtonVariantProps["size"]>;
 export type ButtonVariant = NonNullable<ButtonVariantProps["variant"]>;
 export type ButtonRadius = NonNullable<ButtonVariantProps["radius"]>;
 export type ButtonWidth = NonNullable<ButtonVariantProps["width"]>;
+
+/**
+ * Variant-matched `disabled:` utility overrides so active loading and reactive
+ * status states preserve their semantic colors instead of falling back to
+ * `button.tsx`'s neutral `disabled:bg-inset` styling.
+ */
+export const BUTTON_ACTIVE_DISABLED_CLASSES: Record<ButtonVariant, string> = {
+  primary:
+    "disabled:bg-primary disabled:text-primary-foreground disabled:border-primary",
+  "primary-tint":
+    "disabled:bg-primary-subtle disabled:text-primary-ink disabled:border-primary-muted",
+  "primary-outline":
+    "disabled:bg-transparent disabled:text-primary-ink disabled:border-primary-muted",
+  secondary:
+    "disabled:bg-secondary disabled:text-secondary-foreground disabled:border-line",
+  "secondary-tint":
+    "disabled:bg-secondary-subtle disabled:text-secondary-ink disabled:border-secondary-muted",
+  "secondary-outline":
+    "disabled:bg-transparent disabled:text-secondary-ink disabled:border-secondary-muted",
+  outline:
+    "disabled:bg-transparent disabled:text-foreground disabled:border-control",
+  subtle: "disabled:bg-inset disabled:text-foreground disabled:border-line",
+  ghost:
+    "disabled:bg-transparent disabled:text-foreground disabled:border-transparent",
+  destructive:
+    "disabled:bg-destructive disabled:text-destructive-foreground disabled:border-destructive",
+  "destructive-tint":
+    "disabled:bg-destructive-subtle disabled:text-destructive-ink disabled:border-destructive-muted",
+  "destructive-outline":
+    "disabled:bg-transparent disabled:text-destructive-ink disabled:border-destructive-muted",
+  success:
+    "disabled:bg-success disabled:text-success-foreground disabled:border-success",
+  "success-tint":
+    "disabled:bg-success-subtle disabled:text-success-ink disabled:border-success-muted",
+  "success-outline":
+    "disabled:bg-transparent disabled:text-success-ink disabled:border-success-muted",
+  warning:
+    "disabled:bg-warning disabled:text-warning-foreground disabled:border-warning",
+  "warning-tint":
+    "disabled:bg-warning-subtle disabled:text-warning-ink disabled:border-warning-muted",
+  "warning-outline":
+    "disabled:bg-transparent disabled:text-warning-ink disabled:border-warning-muted",
+  info: "disabled:bg-info disabled:text-info-foreground disabled:border-info",
+  "info-tint":
+    "disabled:bg-info-subtle disabled:text-info-ink disabled:border-info-muted",
+  "info-outline":
+    "disabled:bg-transparent disabled:text-info-ink disabled:border-info-muted",
+  link: "disabled:bg-transparent disabled:text-primary-ink disabled:border-transparent",
+  unstyled: "",
+};

@@ -315,12 +315,12 @@ export function BellButton({
         viewBox="0 0 24 24"
       >
         <path
-          className="stroke-primary opacity-0"
+          className="stroke-current opacity-0"
           d="M21.5 4.5c1.2 1.6 1.8 3.4 1.8 5.5"
           ref={rightWaveRef}
         />
         <path
-          className="stroke-primary opacity-0"
+          className="stroke-current opacity-0"
           d="M2.5 4.5C1.3 6.1.7 7.9.7 10"
           ref={leftWaveRef}
         />
