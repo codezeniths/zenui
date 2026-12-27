@@ -4,3 +4,329 @@
   --zen-vignette-shadow: inset 0 0 80px 16px var(--background);
   box-shadow: var(--zen-vignette-shadow);
 }
+
+/* Optional background effect styles (token-driven, mode-adaptive, reduced-motion safe) */
+
+@keyframes zen-bg-cell-ripple {
+  0% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+}
+
+@keyframes zen-bg-ripple-wave {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+}
+
+@keyframes zen-bg-retro-scroll {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.zen-bg-cell-ripple {
+  --zen-bg-ripple-delay: 0ms;
+  --zen-bg-ripple-duration: 400ms;
+  animation: zen-bg-cell-ripple var(--zen-bg-ripple-duration) ease-out
+    var(--zen-bg-ripple-delay) 1;
+}
+
+.zen-bg-ripple-cell {
+  --cell-shadow-color: transparent;
+  --zen-bg-cell-shadow: inset 0 0 36px 1px var(--cell-shadow-color);
+  box-shadow: var(--zen-bg-cell-shadow);
+}
+
+.zen-bg-ripple-ring {
+  --zen-bg-ring-delay: 0s;
+  transform: translate(-50%, -50%) scale(1);
+  animation: zen-bg-ripple-wave 2.2s ease-in-out var(--zen-bg-ring-delay)
+    infinite;
+}
+
+.zen-bg-retro-fallback {
+  animation: zen-bg-retro-scroll 15s linear infinite;
+  transform: translateY(-50%);
+}
+
+/* Grid pattern resting strokes & subtle fills */
+.zen-bg-grid-line-default,
+.zen-bg-grid-line-primary,
+.zen-bg-grid-line-secondary,
+.zen-bg-grid-line-cyan,
+.zen-bg-grid-line-violet {
+  --zen-bg-grid-stroke: color-mix(in oklab, var(--control) 50%, transparent);
+  --zen-bg-grid-fill: color-mix(in oklab, var(--line) 22%, transparent);
+  stroke: var(--zen-bg-grid-stroke);
+  fill: var(--zen-bg-grid-fill);
+}
+
+.zen-bg-grid-line-subtle {
+  --zen-bg-grid-stroke: color-mix(in oklab, var(--line) 48%, transparent);
+  --zen-bg-grid-fill: color-mix(in oklab, var(--line) 15%, transparent);
+  stroke: var(--zen-bg-grid-stroke);
+  fill: var(--zen-bg-grid-fill);
+}
+
+.zen-bg-grid-line-muted {
+  --zen-bg-grid-stroke: color-mix(
+    in oklab,
+    var(--foreground-muted) 35%,
+    transparent
+  );
+  --zen-bg-grid-fill: color-mix(in oklab, var(--line) 20%, transparent);
+  stroke: var(--zen-bg-grid-stroke);
+  fill: var(--zen-bg-grid-fill);
+}
+
+.zen-bg-grid-line-interactive {
+  --zen-bg-grid-stroke: color-mix(in oklab, var(--control) 50%, transparent);
+  stroke: var(--zen-bg-grid-stroke);
+  fill: transparent;
+}
+
+/* Grid pattern static highlight squares */
+.zen-bg-grid-square-default,
+.zen-bg-grid-square-primary,
+.zen-bg-grid-square-violet {
+  --zen-bg-sq-fill: color-mix(in oklab, var(--primary) 30%, transparent);
+  --zen-bg-sq-stroke: color-mix(in oklab, var(--primary) 55%, transparent);
+  fill: var(--zen-bg-sq-fill);
+  stroke: var(--zen-bg-sq-stroke);
+}
+
+.zen-bg-grid-square-subtle {
+  --zen-bg-sq-fill: color-mix(in oklab, var(--control) 24%, transparent);
+  --zen-bg-sq-stroke: color-mix(in oklab, var(--control) 45%, transparent);
+  fill: var(--zen-bg-sq-fill);
+  stroke: var(--zen-bg-sq-stroke);
+}
+
+.zen-bg-grid-square-secondary {
+  --zen-bg-sq-fill: color-mix(in oklab, var(--secondary) 32%, transparent);
+  --zen-bg-sq-stroke: color-mix(in oklab, var(--secondary) 60%, transparent);
+  fill: var(--zen-bg-sq-fill);
+  stroke: var(--zen-bg-sq-stroke);
+}
+
+.zen-bg-grid-square-cyan {
+  --zen-bg-sq-fill: color-mix(in oklab, var(--cyan) 30%, transparent);
+  --zen-bg-sq-stroke: color-mix(in oklab, var(--cyan) 55%, transparent);
+  fill: var(--zen-bg-sq-fill);
+  stroke: var(--zen-bg-sq-stroke);
+}
+
+.zen-bg-grid-square-muted {
+  --zen-bg-sq-fill: color-mix(
+    in oklab,
+    var(--foreground-muted) 22%,
+    transparent
+  );
+  --zen-bg-sq-stroke: color-mix(
+    in oklab,
+    var(--foreground-muted) 40%,
+    transparent
+  );
+  fill: var(--zen-bg-sq-fill);
+  stroke: var(--zen-bg-sq-stroke);
+}
+
+/* Grid pattern animated square fills */
+.zen-bg-grid-anim-default,
+.zen-bg-grid-anim-primary {
+  --zen-bg-anim-fill: color-mix(in oklab, var(--primary) 38%, transparent);
+  fill: var(--zen-bg-anim-fill);
+}
+
+.zen-bg-grid-anim-subtle {
+  --zen-bg-anim-fill: color-mix(in oklab, var(--control) 28%, transparent);
+  fill: var(--zen-bg-anim-fill);
+}
+
+.zen-bg-grid-anim-secondary {
+  --zen-bg-anim-fill: color-mix(in oklab, var(--secondary) 38%, transparent);
+  fill: var(--zen-bg-anim-fill);
+}
+
+.zen-bg-grid-anim-muted {
+  --zen-bg-anim-fill: color-mix(
+    in oklab,
+    var(--foreground-muted) 25%,
+    transparent
+  );
+  fill: var(--zen-bg-anim-fill);
+}
+
+.zen-bg-grid-anim-cyan {
+  --zen-bg-anim-fill: color-mix(in oklab, var(--cyan) 38%, transparent);
+  fill: var(--zen-bg-anim-fill);
+}
+
+.zen-bg-grid-anim-violet {
+  --zen-bg-anim-fill: color-mix(in oklab, var(--violet) 38%, transparent);
+  fill: var(--zen-bg-anim-fill);
+}
+
+/* Interactive grid hover illumination */
+.zen-bg-grid-hover-default:hover,
+.zen-bg-grid-hover-primary:hover {
+  --zen-bg-hover-fill: color-mix(in oklab, var(--primary) 30%, transparent);
+  --zen-bg-hover-stroke: color-mix(in oklab, var(--primary) 55%, transparent);
+  fill: var(--zen-bg-hover-fill);
+  stroke: var(--zen-bg-hover-stroke);
+}
+
+.zen-bg-grid-hover-subtle:hover {
+  --zen-bg-hover-fill: color-mix(in oklab, var(--control) 24%, transparent);
+  --zen-bg-hover-stroke: color-mix(in oklab, var(--control) 45%, transparent);
+  fill: var(--zen-bg-hover-fill);
+  stroke: var(--zen-bg-hover-stroke);
+}
+
+.zen-bg-grid-hover-secondary:hover {
+  --zen-bg-hover-fill: color-mix(in oklab, var(--secondary) 32%, transparent);
+  --zen-bg-hover-stroke: color-mix(in oklab, var(--secondary) 58%, transparent);
+  fill: var(--zen-bg-hover-fill);
+  stroke: var(--zen-bg-hover-stroke);
+}
+
+.zen-bg-grid-hover-muted:hover {
+  --zen-bg-hover-fill: color-mix(
+    in oklab,
+    var(--foreground-muted) 22%,
+    transparent
+  );
+  --zen-bg-hover-stroke: color-mix(
+    in oklab,
+    var(--foreground-muted) 40%,
+    transparent
+  );
+  fill: var(--zen-bg-hover-fill);
+  stroke: var(--zen-bg-hover-stroke);
+}
+
+.zen-bg-grid-hover-cyan:hover {
+  --zen-bg-hover-fill: color-mix(in oklab, var(--cyan) 30%, transparent);
+  --zen-bg-hover-stroke: color-mix(in oklab, var(--cyan) 55%, transparent);
+  fill: var(--zen-bg-hover-fill);
+  stroke: var(--zen-bg-hover-stroke);
+}
+
+.zen-bg-grid-hover-violet:hover {
+  --zen-bg-hover-fill: color-mix(in oklab, var(--violet) 30%, transparent);
+  --zen-bg-hover-stroke: color-mix(in oklab, var(--violet) 55%, transparent);
+  fill: var(--zen-bg-hover-fill);
+  stroke: var(--zen-bg-hover-stroke);
+}
+
+/* Dot pattern colors */
+.zen-bg-dot-default {
+  --zen-bg-dot-color: color-mix(in oklab, var(--control) 58%, transparent);
+  color: var(--zen-bg-dot-color);
+}
+
+.zen-bg-dot-subtle {
+  --zen-bg-dot-color: color-mix(in oklab, var(--line) 70%, transparent);
+  color: var(--zen-bg-dot-color);
+}
+
+.zen-bg-dot-primary {
+  --zen-bg-dot-color: color-mix(in oklab, var(--primary) 58%, transparent);
+  color: var(--zen-bg-dot-color);
+}
+
+.zen-bg-dot-secondary {
+  --zen-bg-dot-color: color-mix(in oklab, var(--secondary) 60%, transparent);
+  color: var(--zen-bg-dot-color);
+}
+
+.zen-bg-dot-muted {
+  --zen-bg-dot-color: color-mix(
+    in oklab,
+    var(--foreground-muted) 40%,
+    transparent
+  );
+  color: var(--zen-bg-dot-color);
+}
+
+/* Striped pattern line stroke */
+.zen-bg-striped {
+  --zen-bg-stripe-color: color-mix(in oklab, var(--line) 45%, transparent);
+  color: var(--zen-bg-stripe-color);
+}
+
+/* Acoustic ripple ring variants */
+.zen-bg-ripple-primary {
+  --zen-bg-ring-bg: color-mix(in oklab, var(--primary) 18%, transparent);
+  --zen-bg-ring-border: color-mix(in oklab, var(--primary) 48%, transparent);
+  background-color: var(--zen-bg-ring-bg);
+  border-color: var(--zen-bg-ring-border);
+}
+
+.zen-bg-ripple-secondary {
+  --zen-bg-ring-bg: color-mix(in oklab, var(--secondary) 20%, transparent);
+  --zen-bg-ring-border: color-mix(in oklab, var(--secondary) 52%, transparent);
+  background-color: var(--zen-bg-ring-bg);
+  border-color: var(--zen-bg-ring-border);
+}
+
+.zen-bg-ripple-subtle {
+  --zen-bg-ring-bg: color-mix(in oklab, var(--control) 16%, transparent);
+  --zen-bg-ring-border: color-mix(in oklab, var(--control) 38%, transparent);
+  background-color: var(--zen-bg-ring-bg);
+  border-color: var(--zen-bg-ring-border);
+}
+
+.zen-bg-ripple-foreground {
+  --zen-bg-ring-bg: color-mix(
+    in oklab,
+    var(--foreground-emphasis) 14%,
+    transparent
+  );
+  --zen-bg-ring-border: color-mix(
+    in oklab,
+    var(--foreground-emphasis) 32%,
+    transparent
+  );
+  background-color: var(--zen-bg-ring-bg);
+  border-color: var(--zen-bg-ring-border);
+}
+
+/* Liquid glass fallback surface tints */
+.zen-bg-liquid-glass-simple {
+  --zen-bg-glass-tint: color-mix(in oklab, var(--card) 72%, transparent);
+  background-color: var(--zen-bg-glass-tint);
+}
+
+.zen-bg-liquid-glass-opaque {
+  background-color: var(--card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zen-bg-cell-ripple,
+  .zen-bg-ripple-ring,
+  .zen-bg-retro-fallback {
+    animation: none;
+  }
+
+  .zen-bg-retro-fallback {
+    transform: translateY(-50%);
+  }
+}
