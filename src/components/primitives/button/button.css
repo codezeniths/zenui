@@ -49,3 +49,199 @@
   --button-border: color-mix(in oklab, var(--button-accent) 45%, transparent);
   border-color: var(--button-border);
 }
+
+/* Optional drop-in button effect animations (token-driven, reduced-motion safe). */
+
+:root {
+  --zen-button-speed: 3s;
+  --zen-button-shimmer-direction: alternate;
+  --zen-button-spin-direction: normal;
+  --zen-button-shimmer-highlight-color: color-mix(
+    in oklab,
+    var(--primary) 18%,
+    transparent
+  );
+  --zen-button-duration: 600ms;
+  --zen-button-ripple-opacity: 0.45;
+  --zen-button-pulse-color: var(--primary);
+  --zen-button-pulse-duration: 1.5s;
+  --zen-button-pulse-distance: 10px;
+  --zen-button-hover-color: var(--primary);
+}
+
+@property --zen-button-pulse-spread {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes zen-button-shimmer-slide {
+  to {
+    transform: translate(calc(100cqw - 100%), 0);
+  }
+}
+
+@keyframes zen-button-spin-around {
+  0% {
+    transform: translateZ(0) rotate(0deg);
+  }
+  15%,
+  35% {
+    transform: translateZ(0) rotate(90deg);
+  }
+  65%,
+  85% {
+    transform: translateZ(0) rotate(270deg);
+  }
+  100% {
+    transform: translateZ(0) rotate(360deg);
+  }
+}
+
+@keyframes zen-button-rippling {
+  0% {
+    opacity: var(--zen-button-ripple-opacity, 0.45);
+    transform: scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+@keyframes zen-button-pulse-aura {
+  0% {
+    --zen-button-pulse-spread: 0px;
+    opacity: 0.85;
+  }
+  50% {
+    --zen-button-pulse-spread: var(--zen-button-pulse-distance, 10px);
+    opacity: 0.3;
+  }
+  100% {
+    --zen-button-pulse-spread: var(--zen-button-pulse-distance, 10px);
+    opacity: 0;
+  }
+}
+
+@keyframes zen-button-pulse-ripple {
+  0% {
+    transform: scale(1);
+    --zen-button-pulse-spread: 0px;
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.08);
+    --zen-button-pulse-spread: var(--zen-button-pulse-distance, 12px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    --zen-button-pulse-spread: 0px;
+    opacity: 0;
+  }
+}
+
+.zen-button-shimmer-slide {
+  animation: zen-button-shimmer-slide var(--zen-button-speed, 3s) ease-in-out
+    infinite alternate;
+  animation-direction: var(--zen-button-shimmer-direction, alternate);
+}
+
+.zen-button-spin-around {
+  animation: zen-button-spin-around calc(var(--zen-button-speed, 3s) * 2)
+    infinite linear;
+  animation-direction: var(--zen-button-spin-direction, normal);
+}
+
+.zen-button-rippling {
+  animation: zen-button-rippling var(--zen-button-duration, 600ms)
+    cubic-bezier(0.1, 0.5, 0.2, 1) forwards;
+}
+
+.zen-button-pulse-aura {
+  --zen-button-pulse-ring: 0 0 0 var(--zen-button-pulse-spread, 0px)
+    var(--zen-button-pulse-color, var(--primary));
+  box-shadow: var(--zen-button-pulse-ring);
+  animation: zen-button-pulse-aura var(--zen-button-pulse-duration, 1.5s)
+    ease-out infinite;
+}
+
+.zen-button-pulse-ripple {
+  --zen-button-pulse-ring: 0 0 0 var(--zen-button-pulse-spread, 0px)
+    var(--zen-button-pulse-color, var(--primary));
+  box-shadow: var(--zen-button-pulse-ring);
+  animation: zen-button-pulse-ripple var(--zen-button-pulse-duration, 1.5s)
+    cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+.zen-button-hover-flood {
+  background-color: var(--zen-button-hover-color, var(--primary));
+  clip-path: circle(0% at 1.25rem 50%);
+  transition: clip-path 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-slot="button"][data-effect="shimmer"]:not(:disabled):not(
+    [aria-disabled="true"]
+  ):hover
+  .zen-button-shimmer-highlight {
+  --zen-button-shimmer-shadow: inset 0 -6px 12px
+    var(--zen-button-shimmer-highlight-color);
+  box-shadow: var(--zen-button-shimmer-shadow);
+}
+
+[data-slot="button"][data-effect="interactive-hover"]:not(:disabled):not(
+    [aria-disabled="true"]
+  ):hover
+  .zen-button-hover-flood,
+[data-slot="button"][data-effect="interactive-hover"]:not(:disabled):not(
+    [aria-disabled="true"]
+  ):focus-visible
+  .zen-button-hover-flood {
+  clip-path: circle(150% at 1.25rem 50%);
+}
+
+[data-slot="button"][data-effect="interactive-hover"]:not(:disabled):not(
+    [aria-disabled="true"]
+  ):hover
+  .zen-button-hover-resting,
+[data-slot="button"][data-effect="interactive-hover"]:not(:disabled):not(
+    [aria-disabled="true"]
+  ):focus-visible
+  .zen-button-hover-resting {
+  transform: translateX(3rem);
+  opacity: 0;
+}
+
+[data-slot="button"][data-effect="interactive-hover"]:not(:disabled):not(
+    [aria-disabled="true"]
+  ):hover
+  .zen-button-hover-active,
+[data-slot="button"][data-effect="interactive-hover"]:not(:disabled):not(
+    [aria-disabled="true"]
+  ):focus-visible
+  .zen-button-hover-active {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zen-button-shimmer-slide,
+  .zen-button-spin-around,
+  .zen-button-rippling,
+  .zen-button-pulse-aura,
+  .zen-button-pulse-ripple {
+    animation: none;
+  }
+
+  .zen-button-pulse-aura,
+  .zen-button-pulse-ripple {
+    opacity: 0;
+  }
+
+  .zen-button-hover-flood,
+  .zen-button-hover-resting,
+  .zen-button-hover-active {
+    transition: none;
+  }
+}
