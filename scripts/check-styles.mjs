@@ -295,13 +295,12 @@ function getComponentVars(compDir) {
       const normalized = slash(file);
       if (
         normalized.includes("/stories/") ||
-        normalized.includes("/__tests__/")
+        normalized.includes("/__tests__/") ||
+        normalized.includes("/_shared/")
       )
         continue;
-      for (const m of read(file).matchAll(
-        /(?:["'](--[\w-]+)["']|(--[\w-]+))\s*:/g,
-      )) {
-        cached.add(m[1] ?? m[2]);
+      for (const m of read(file).matchAll(/["'](--[\w-]+)["']\s*:/g)) {
+        cached.add(m[1]);
       }
     }
   }
@@ -320,9 +319,11 @@ export function audit(path, text) {
   const ownClasses = new Set(
     [...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
   );
-  if (css) {
-    const match = normalizedPath.match(/^(src\/components\/[^/]+\/[^/]+)\//);
-    if (match && !/\/_shared(?:\/|$)/.test(match[1])) {
+  if (css && !normalizedPath.includes("/_shared/")) {
+    const match = normalizedPath.match(
+      /^(src\/components\/[a-z0-9-]+\/[a-z0-9-]+)\//,
+    );
+    if (match) {
       for (const v of getComponentVars(match[1])) ownClasses.add(v);
     }
   }

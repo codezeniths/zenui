@@ -195,4 +195,11 @@ assert.deepEqual(
     "src/components/feedback/spinner/spinner.css unknown token --typo-missing-var",
   ],
 );
+assert.deepEqual(
+  audit(
+    "src/components/feedback/../_shared/x.css",
+    ".x { animation: a var(--spinner-speed, 1s); }",
+  ),
+  ["src/components/feedback/../_shared/x.css unknown token --spinner-speed"],
+);
 console.log("Comment pollution and legacy pattern tests passed");
