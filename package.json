@@ -35,6 +35,8 @@
     "./datetime-picker": "./src/components/controls/datetime-picker/index.ts",
     "./radio": "./src/components/controls/radio/index.ts",
     "./rating": "./src/components/controls/rating/index.ts",
+    "./rating/widgets/helpful-rating": "./src/components/controls/rating/widgets/helpful-rating.tsx",
+    "./controls/rating/widgets/helpful-rating": "./src/components/controls/rating/widgets/helpful-rating.tsx",
     "./select": "./src/components/controls/select/index.ts",
     "./slider": "./src/components/controls/slider/index.ts",
     "./switch": "./src/components/controls/switch/index.ts",
