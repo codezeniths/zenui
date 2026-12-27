@@ -105,7 +105,7 @@ Use widgets/<name>.tsx and a ComponentName or clear standalone export. Document 
 
 ### 9.1 Titles
 
-Use the generated domain/component pairs and the shared helper. Spread its metadata so Storybook can statically index the file. Example using the repo preview factory:
+Use the generated domain/component pairs and the shared helper. Spread its metadata so Storybook can statically index the file. Pass the optional 4th `subname` parameter for per-effect and per-widget story files (`title("primitives", "button", "Effects", "shimmer-button")` produces `Primitives/Button/Effects/Shimmer Button`). Example using the repo preview factory:
 
 ```tsx
 import preview from "#.storybook/preview";
@@ -120,11 +120,11 @@ export default meta;
 export const Playground = meta.story({});
 ```
 
-Never type a title by hand. Keep stories under their own family. The indexer derives the matching Domain/Component/Kind from disk. Capitalize kebab-case words. Order domains as in section 3, then components alphabetically, then Base, Effects, Widgets, Showcase.
+Never type a title by hand. Keep stories under their own family. The indexer derives the matching `Domain/Component/Kind` (or `Domain/Component/Kind/Subname` for nested `stories/{effects,widgets}/<kebab>.stories.tsx`) from disk. Capitalize kebab-case words. Order domains as in section 3, then components alphabetically, then Base, Effects, Widgets, Showcase.
 
 ### 9.2 Files
 
-One default export per kind. Export each section separately. No giant combined story.
+One default export per file. Top-level `stories/base.stories.tsx` and `stories/showcase.stories.tsx` hold the Base and Showcase stories; top-level `stories/effects.stories.tsx` and `stories/widgets.stories.tsx` hold the `Gallery` overview pages; each individual effect and widget gets its own `stories/effects/<kebab>.stories.tsx` or `stories/widgets/<kebab>.stories.tsx` file with one default export (`Playground` + multi-stage `Showcase`). Export each section separately. No giant combined story.
 
 ### 9.3 Base
 

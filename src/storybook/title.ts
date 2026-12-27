@@ -10,8 +10,11 @@ export function title<D extends Domain>(
   domain: D,
   component: (typeof catalog)[NoInfer<D>][number],
   kind: Kind,
+  subname?: string,
 ) {
-  return { title: [display(domain), display(component), kind].join("/") };
+  const parts: string[] = [display(domain), display(component), kind];
+  if (subname) parts.push(display(subname));
+  return { title: parts.join("/") };
 }
 
 export function sceneTitle(slug: string) {

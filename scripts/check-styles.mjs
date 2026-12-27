@@ -412,10 +412,19 @@ export function audit(path, text) {
   const parts = normalizedPath.split("/");
   let titled = false;
   let hasHelper = false;
+  const topLevelStory =
+    /\/stories\/(base|effects|widgets|showcase)\.stories\.tsx$/.test(
+      normalizedPath,
+    );
+  const nestedStory =
+    /\/stories\/(effects|widgets)\/[a-z0-9-]+\.stories\.tsx$/.test(
+      normalizedPath,
+    );
   if (
     story &&
     /\.stories\./.test(normalizedPath) &&
-    !/\/(base|effects|widgets|showcase)\.stories\.tsx$/.test(normalizedPath)
+    !topLevelStory &&
+    !nestedStory
   )
     report("invalid story file name");
 
@@ -488,6 +497,7 @@ export function audit(path, text) {
           (p.expression.kind === ts.SyntaxKind.ImportKeyword ||
             p.expression.getText(source) === "require"))
       ) {
+        if (!node.text.startsWith(".") && !node.text.startsWith("#")) return;
         const target = slash(
           relative(
             ".",
@@ -567,14 +577,29 @@ export function audit(path, text) {
       node.expression.getText(source) === "title" &&
       ts.isSpreadAssignment(node.parent)
     ) {
-      const [d, c, k] = node.arguments.map((arg) =>
+      const args = node.arguments.map((arg) =>
         ts.isStringLiteral(arg) ? arg.text : "",
       );
-      const kind = parts.at(-1).split(".")[0];
-      titled =
-        d === parts[2] &&
-        c === parts[3] &&
-        k === kind[0].toUpperCase() + kind.slice(1);
+      if (nestedStory) {
+        const [d, c, k, s] = args;
+        const folder = parts.at(-2);
+        const expectedKind = folder === "effects" ? "Effects" : "Widgets";
+        const stem = parts.at(-1).replace(/\.stories\.tsx$/, "");
+        titled =
+          args.length === 4 &&
+          d === parts[2] &&
+          c === parts[3] &&
+          k === expectedKind &&
+          s === stem;
+      } else if (topLevelStory) {
+        const [d, c, k] = args;
+        const kind = parts.at(-1).split(".")[0];
+        titled =
+          args.length === 3 &&
+          d === parts[2] &&
+          c === parts[3] &&
+          k === kind[0].toUpperCase() + kind.slice(1);
+      }
     }
     ts.forEachChild(node, visit);
   }

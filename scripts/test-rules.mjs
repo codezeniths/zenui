@@ -35,14 +35,61 @@ for (const [path, source] of [
   [base, '<div style={{color:"red"}}/>'],
   [base, "<div>Codezeniths</div>"],
   [base.replace("button.tsx", "effects/a.tsx"), 'import "./b"'],
+  [base.replace("button.tsx", "effects/a.tsx"), 'import "../widgets/w"'],
   [base.replace(".tsx", ".css"), ".example{background:#123}"],
   [story, 'export default {title:"Primitives/Button/Base"}'],
 ])
   assert(audit(path, source).length, source);
+assert.deepEqual(
+  audit(
+    base.replace("button.tsx", "effects/a.tsx"),
+    'import { useState } from "react"; import { motion } from "motion/react"; import { Sparkles } from "lucide-react"; import { Button } from "../button"; export const A = () => <Button />;',
+  ),
+  [],
+);
 const meta =
   'import {title} from "../../../../storybook/title"; export default {...title("primitives","button","Base")}';
 assert.deepEqual(audit(story, meta), []);
 assert(audit(story, meta.replace("button", "avatar")).length);
+
+const nestedEffectStory =
+  "src/components/primitives/button/stories/effects/shimmer-button.stories.tsx";
+const nestedWidgetStory =
+  "src/components/primitives/button/stories/widgets/hold-button.stories.tsx";
+const nestedEffectMeta =
+  'import {title} from "../../../../../storybook/title"; export default {...title("primitives","button","Effects","shimmer-button")}';
+const nestedWidgetMeta =
+  'import {title} from "../../../../../storybook/title"; export default {...title("primitives","button","Widgets","hold-button")}';
+assert.deepEqual(audit(nestedEffectStory, nestedEffectMeta), []);
+assert.deepEqual(audit(nestedWidgetStory, nestedWidgetMeta), []);
+assert(
+  audit(
+    nestedEffectStory,
+    'import {title} from "../../../../../storybook/title"; export default {...title("primitives","button","Effects")}',
+  ).length,
+);
+assert(
+  audit(
+    nestedEffectStory,
+    nestedEffectMeta.replace("shimmer-button", "wrong-name"),
+  ).length,
+);
+assert(
+  audit(nestedEffectStory, nestedEffectMeta.replace('"Effects"', '"Base"'))
+    .length,
+);
+assert(
+  audit(
+    "src/components/primitives/button/stories/effects/Bad_Name.stories.tsx",
+    nestedEffectMeta,
+  ).length,
+);
+assert(
+  audit(
+    nestedEffectStory,
+    `${nestedEffectMeta}; export const S = () => <button>x</button>;`,
+  ).length,
+);
 console.log("Component rule regression tests passed");
 
 assert(
