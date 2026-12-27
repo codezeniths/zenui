@@ -403,7 +403,7 @@ export function audit(path, text) {
   }
   const scene = normalizedPath.startsWith("src/storybook/scenes/");
   const story = normalizedPath.includes("/stories/");
-  const effect = /\/effects\/[^/]+$/.test(normalizedPath);
+  const effect = !story && /\/effects\/[^/]+$/.test(normalizedPath);
   const base = /src\/components\/[^/]+\/[^/]+\/[^/]+$/.test(normalizedPath);
   const componentFile = normalizedPath.startsWith("src/components/");
   const isStageFile =

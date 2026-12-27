@@ -62,6 +62,27 @@ const nestedWidgetMeta =
   'import {title} from "../../../../../storybook/title"; export default {...title("primitives","button","Widgets","hold-button")}';
 assert.deepEqual(audit(nestedEffectStory, nestedEffectMeta), []);
 assert.deepEqual(audit(nestedWidgetStory, nestedWidgetMeta), []);
+assert.deepEqual(
+  audit(
+    nestedEffectStory,
+    `import { ShimmerButton } from "../../effects/shimmer-button"; ${nestedEffectMeta}`,
+  ),
+  [],
+);
+assert.deepEqual(
+  audit(
+    nestedEffectStory,
+    `import { ShimmerButton } from "#components/primitives/button/effects/shimmer-button"; ${nestedEffectMeta}`,
+  ),
+  [],
+);
+assert.deepEqual(
+  audit(
+    nestedWidgetStory,
+    `import { HoldButton } from "../../widgets/hold-button"; ${nestedWidgetMeta}`,
+  ),
+  [],
+);
 assert(
   audit(
     nestedEffectStory,
