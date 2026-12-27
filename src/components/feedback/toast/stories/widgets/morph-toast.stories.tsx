@@ -17,7 +17,7 @@ import {
   Terminal,
   Zap,
 } from "lucide-react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   type ReactNode,
   useCallback,
@@ -1107,6 +1107,8 @@ export const Showcase = meta.story({
     ).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole("button", { name: "glass" }));
-    await expect(status).toHaveAttribute("data-variant", "glass");
+    await waitFor(async () => {
+      await expect(status).toHaveAttribute("data-variant", "glass");
+    });
   },
 });

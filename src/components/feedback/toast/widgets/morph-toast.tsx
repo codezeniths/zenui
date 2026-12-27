@@ -588,20 +588,17 @@ export const MorphToast = memo(function MorphToast({
   );
 
   const [swappedState, setSwappedState] = useState<{
-    key: string | undefined;
+    key: MorphToastProps["refreshKey"];
     view: MorphView;
-  } | null>(null);
+  }>(() => ({ key: refreshKey, view: nextView }));
   const [isExpanded, setIsExpanded] = useState(false);
   const [ready, setReady] = useState(false);
   const [pillWidth, setPillWidth] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
   const [detectedPos, setDetectedPos] = useState<ToastPosition>("top-right");
 
-  const view =
-    refreshKey !== undefined && swappedState !== null
-      ? swappedState.view
-      : nextView;
-  const applied = refreshKey !== undefined ? swappedState?.key : undefined;
+  const view = refreshKey !== undefined ? swappedState.view : nextView;
+  const applied = refreshKey !== undefined ? swappedState.key : undefined;
 
   const resolvedPosition = position ?? detectedPos;
   const pillAlign = getMorphPillAlign(resolvedPosition);
@@ -631,9 +628,11 @@ export const MorphToast = memo(function MorphToast({
   const headerPadRef = useRef<number | null>(null);
   const autoExpandRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoCollapseRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const swapCollapseRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const swapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastRefreshKeyRef = useRef(refreshKey);
   const isHoveredRef = useRef(false);
+  const hoverExpandTimeRef = useRef(0);
   const openRef = useRef(false);
   const pendingRef = useRef<{
     key?: string | undefined;
@@ -760,6 +759,10 @@ export const MorphToast = memo(function MorphToast({
     if (lastRefreshKeyRef.current === refreshKey) return;
     lastRefreshKeyRef.current = refreshKey;
 
+    if (swapCollapseRef.current) {
+      clearTimeout(swapCollapseRef.current);
+      swapCollapseRef.current = null;
+    }
     if (swapTimerRef.current) {
       clearTimeout(swapTimerRef.current);
       swapTimerRef.current = null;
@@ -767,6 +770,10 @@ export const MorphToast = memo(function MorphToast({
 
     if (openRef.current) {
       pendingRef.current = { key: refreshKey, payload: nextView };
+      swapCollapseRef.current = setTimeout(() => {
+        swapCollapseRef.current = null;
+        setIsExpanded(false);
+      }, 0);
       swapTimerRef.current = setTimeout(() => {
         swapTimerRef.current = null;
         const pending = pendingRef.current;
@@ -786,6 +793,10 @@ export const MorphToast = memo(function MorphToast({
     }
 
     return () => {
+      if (swapCollapseRef.current) {
+        clearTimeout(swapCollapseRef.current);
+        swapCollapseRef.current = null;
+      }
       if (swapTimerRef.current) {
         clearTimeout(swapTimerRef.current);
         swapTimerRef.current = null;
@@ -952,16 +963,27 @@ export const MorphToast = memo(function MorphToast({
       clearTimeout(autoCollapseRef.current);
       autoCollapseRef.current = null;
     }
-    if (hasDesc && !isLoading) setIsExpanded(true);
+    if (hasDesc && !isLoading) {
+      if (!openRef.current) {
+        hoverExpandTimeRef.current = Date.now();
+      }
+      setIsExpanded(true);
+    }
   }, [hasDesc, isLoading]);
 
   const handleMouseLeave = useCallback(() => {
     isHoveredRef.current = false;
+    hoverExpandTimeRef.current = 0;
     setIsExpanded(false);
   }, []);
 
   const handleToggleExpand = useCallback(() => {
     if (!hasDesc || isLoading) return;
+    if (Date.now() - hoverExpandTimeRef.current < 300) {
+      hoverExpandTimeRef.current = 0;
+      setIsExpanded(true);
+      return;
+    }
     setIsExpanded((prev) => !prev);
   }, [hasDesc, isLoading]);
 
