@@ -285,6 +285,29 @@ function insideCva(node, source) {
 
 const failures = [];
 const slash = (p) => p.replaceAll("\\", "/");
+const componentVarsCache = new Map();
+function getComponentVars(compDir) {
+  let cached = componentVarsCache.get(compDir);
+  if (cached) return cached;
+  cached = new Set();
+  if (existsSync(compDir)) {
+    for (const file of globSync(`${compDir}/**/*.{ts,tsx}`)) {
+      const normalized = slash(file);
+      if (
+        normalized.includes("/stories/") ||
+        normalized.includes("/__tests__/")
+      )
+        continue;
+      for (const m of read(file).matchAll(
+        /(?:["'](--[\w-]+)["']|(--[\w-]+))\s*:/g,
+      )) {
+        cached.add(m[1] ?? m[2]);
+      }
+    }
+  }
+  componentVarsCache.set(compDir, cached);
+  return cached;
+}
 const role =
   /^(?:bg|text|border|ring|outline|fill|stroke|from|via|to|placeholder|accent|caret|decoration)-/;
 const raw =
@@ -297,6 +320,12 @@ export function audit(path, text) {
   const ownClasses = new Set(
     [...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
   );
+  if (css) {
+    const match = normalizedPath.match(/^(src\/components\/[^/]+\/[^/]+)\//);
+    if (match && !/\/_shared(?:\/|$)/.test(match[1])) {
+      for (const v of getComponentVars(match[1])) ownClasses.add(v);
+    }
+  }
   const literal = (value) => {
     if (raw.test(value) || banned.test(value) || /data-theme/.test(value))
       report("forbidden literal " + value.slice(0, 90));

@@ -179,4 +179,20 @@ assert.deepEqual(
   ),
   [],
 );
+assert.deepEqual(
+  audit(
+    "src/components/feedback/spinner/spinner.css",
+    ".x { animation: a var(--spinner-speed, 1s); }",
+  ),
+  [],
+);
+assert.deepEqual(
+  audit(
+    "src/components/feedback/spinner/spinner.css",
+    ".x { color: var(--typo-missing-var, currentColor); }",
+  ),
+  [
+    "src/components/feedback/spinner/spinner.css unknown token --typo-missing-var",
+  ],
+);
 console.log("Comment pollution and legacy pattern tests passed");
