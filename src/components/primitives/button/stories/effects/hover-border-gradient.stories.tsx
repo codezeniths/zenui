@@ -70,6 +70,11 @@ function makeSurfaceBackground(color: HoverBorderColor): string {
   return `color-mix(in oklab, ${COLOR_TOKEN[color]} 14%, var(--card))`;
 }
 
+function makeSurfaceGradient(color: HoverBorderColor): string {
+  const token = COLOR_TOKEN[color];
+  return `linear-gradient(135deg, color-mix(in oklab, ${token} 24%, var(--card)) 0%, color-mix(in oklab, ${token} 8%, var(--card)) 100%)`;
+}
+
 const DEFAULT_COLOR: HoverBorderColor = HOVER_BORDER_COLORS[0];
 
 const meta = preview.meta({
@@ -253,39 +258,77 @@ export const Showcase = meta.story({
 
       <Stage
         category="Surfaces"
-        subtitle="Tinted interiors"
-        title="Tinted Interiors + Matching Rim Spotlights"
-        description="Pair each role's subtle surface tint with its matching orbiting rim highlight."
-        specs={["17 roles", "color-mix tint", "matching rim"]}
+        subtitle="Tinted & gradient interiors"
+        title="Tinted & Gradient Interiors + Matching Rim Spotlights"
+        description="Pair each role's subtle solid tint or linear-gradient surface fill with its matching orbiting rim highlight."
+        specs={["17 roles", "color-mix tint", "gradient background"]}
         surface="flat"
         align="stretch"
         height="fit"
       >
-        <Card className="mx-auto w-full max-w-5xl">
-          <CardContent className="flex flex-wrap items-center justify-center gap-4 py-6">
-            {HOVER_BORDER_COLORS.map((color) => (
-              <div key={color} className="flex flex-col items-center gap-2">
-                <HoverBorderGradient
-                  color={color}
-                  background={makeSurfaceBackground(color)}
-                  className={ROLE_INK_CLASS[color]}
-                  size="sm"
-                  leftIcon={
-                    <Sparkles aria-hidden="true" className="size-3.5" />
-                  }
-                >
-                  {color}
-                </HoverBorderGradient>
-                <Typography
-                  as="span"
-                  className="text-foreground-subtle font-mono text-xs"
-                >
-                  {color}
-                </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        <div className="mx-auto grid w-full max-w-5xl gap-5">
+          <Card>
+            <CardHeader>
+              <CardTitle>Tinted Interiors</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-wrap items-center justify-center gap-4 py-6">
+              {HOVER_BORDER_COLORS.map((color) => (
+                <div key={color} className="flex flex-col items-center gap-2">
+                  <HoverBorderGradient
+                    color={color}
+                    background={makeSurfaceBackground(color)}
+                    className={ROLE_INK_CLASS[color]}
+                    size="sm"
+                    leftIcon={
+                      <Sparkles aria-hidden="true" className="size-3.5" />
+                    }
+                  >
+                    {color}
+                  </HoverBorderGradient>
+                  <Typography
+                    as="span"
+                    className="text-foreground-subtle font-mono text-xs"
+                  >
+                    {color}
+                  </Typography>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Gradient Interiors</CardTitle>
+              <CardDescription>
+                The background prop uses the CSS background shorthand so
+                linear-gradient surfaces apply directly inside the 1px rim.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-wrap items-center justify-center gap-4 py-6">
+              {HOVER_BORDER_COLORS.map((color) => (
+                <div key={color} className="flex flex-col items-center gap-2">
+                  <HoverBorderGradient
+                    color={color}
+                    background={makeSurfaceGradient(color)}
+                    className={ROLE_INK_CLASS[color]}
+                    size="sm"
+                    leftIcon={
+                      <Sparkles aria-hidden="true" className="size-3.5" />
+                    }
+                  >
+                    {color}
+                  </HoverBorderGradient>
+                  <Typography
+                    as="span"
+                    className="text-foreground-subtle font-mono text-xs"
+                  >
+                    {color}
+                  </Typography>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
       </Stage>
 
       <Stage

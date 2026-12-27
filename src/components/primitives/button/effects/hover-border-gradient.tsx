@@ -211,7 +211,7 @@ export function HoverBorderGradient({
       style={
         asChild
           ? {
-              backgroundColor: background,
+              background,
               borderColor: resolvedHighlight,
               color: textColor,
               ...style,
@@ -225,8 +225,9 @@ export function HoverBorderGradient({
       ) : (
         <>
           <div
+            data-hover-border-layer="interior"
             style={{
-              backgroundColor: background,
+              background,
               borderRadius: "inherit",
               color: textColor,
             }}

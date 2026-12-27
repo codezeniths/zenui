@@ -330,4 +330,35 @@ describe("Button effect-specific behavior", () => {
     expect(textLayer?.getAttribute("style")).toContain("var(--x)");
     expect(borderLayer?.getAttribute("style")).toContain("mask:");
   });
+
+  it("supports CSS gradient background values on HoverBorderGradient and ShimmerButton asChild", () => {
+    const gradient = "linear-gradient(135deg, var(--primary), var(--violet))";
+    const { container, rerender } = render(
+      <HoverBorderGradient background={gradient}>Gradient</HoverBorderGradient>,
+    );
+
+    const interior = container.querySelector<HTMLElement>(
+      '[data-hover-border-layer="interior"]',
+    );
+    expect(interior).not.toBeNull();
+    expect(interior?.style.background).toContain("linear-gradient");
+
+    rerender(
+      <HoverBorderGradient asChild background={gradient}>
+        <a href="#gradient">Gradient link</a>
+      </HoverBorderGradient>,
+    );
+    expect(
+      screen.getByRole("link", { name: "Gradient link" }).style.background,
+    ).toContain("linear-gradient");
+
+    rerender(
+      <ShimmerButton asChild background={gradient}>
+        <a href="#shimmer">Shimmer link</a>
+      </ShimmerButton>,
+    );
+    expect(
+      screen.getByRole("link", { name: "Shimmer link" }).style.background,
+    ).toContain("linear-gradient");
+  });
 });

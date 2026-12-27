@@ -183,7 +183,7 @@ export function ShimmerButton({
           "--zen-button-shimmer-highlight-color": resolvedHighlightColor,
           borderRadius:
             radius && radius !== "default" ? undefined : borderRadius,
-          backgroundColor: asChild ? background : undefined,
+          background: asChild ? background : undefined,
           color: textColor,
           ...style,
         } as React.CSSProperties
