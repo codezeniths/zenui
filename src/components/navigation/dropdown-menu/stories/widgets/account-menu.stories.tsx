@@ -78,7 +78,10 @@ function AccountSwitcherShowcase() {
     SAMPLE_ACCOUNTS.find((a) => a.id === currentId) ?? SAMPLE_ACCOUNTS[0];
 
   return (
-    <div className="border-line bg-section flex w-full flex-col items-center justify-center gap-4 rounded-xl border p-6">
+    <div
+      data-flow="switcher"
+      className="border-line bg-section flex w-full flex-col items-center justify-center gap-4 rounded-xl border p-6"
+    >
       <AccountMenu
         accounts={SAMPLE_ACCOUNTS}
         currentAccountId={currentId}
@@ -212,7 +215,11 @@ export const Showcase = meta.story({
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+    const flowRoot = canvasElement.querySelector('[data-flow="switcher"]');
+    if (!(flowRoot instanceof HTMLElement)) {
+      throw new Error("Expected switcher showcase root");
+    }
+    const canvas = within(flowRoot);
 
     const trigger = canvas.getByRole("button", {
       name: new RegExp(fixtures.person.name, "i"),
@@ -233,9 +240,11 @@ export const Showcase = meta.story({
       ).toBeInTheDocument();
     });
 
-    const updatedTrigger = canvas.getByRole("button", {
-      name: /Editorial Group/i,
-    });
+    const updatedTrigger = await waitFor(() =>
+      canvas.getByRole("button", {
+        name: /Editorial Group/i,
+      }),
+    );
     await userEvent.click(updatedTrigger);
     await waitFor(async () => {
       await expect(
