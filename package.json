@@ -88,6 +88,8 @@
     "./spinner/widgets/status-spinner": "./src/components/feedback/spinner/widgets/status-spinner.tsx",
     "./feedback/spinner/widgets/status-spinner": "./src/components/feedback/spinner/widgets/status-spinner.tsx",
     "./toast": "./src/components/feedback/toast/index.ts",
+    "./toast/widgets/morph-toast": "./src/components/feedback/toast/widgets/morph-toast.tsx",
+    "./feedback/toast/widgets/morph-toast": "./src/components/feedback/toast/widgets/morph-toast.tsx",
     "./field": "./src/components/fields/field/index.ts",
     "./form": "./src/components/fields/form/index.ts",
     "./input-group": "./src/components/fields/input-group/index.ts",
