@@ -137,7 +137,7 @@ function MorphicInteractiveStage() {
   );
 }
 
-const meta = preview.meta({
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   ...title("navigation", "nav", "Widgets", "morphic-nav"),
   component: MorphicNav,
   tags: ["autodocs"],
@@ -161,8 +161,7 @@ const meta = preview.meta({
 export default meta;
 
 export const Playground = meta.story({
-  render: (rawArgs) => {
-    const args = rawArgs as unknown as PlaygroundArgs;
+  render: (args) => {
     const key = `${args.defaultPath}-${args.compact ? "compact" : "full"}`;
     return (
       <Stage

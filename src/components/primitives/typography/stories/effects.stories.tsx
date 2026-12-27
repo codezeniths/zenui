@@ -43,7 +43,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>AnimatedGradientText</CardTitle>
-                <Badge variant="subtle" color="primary" size="sm">
+                <Badge variant="tint" color="primary" size="sm">
                   17 presets
                 </Badge>
               </div>
@@ -63,7 +63,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>AnimatedShinyText</CardTitle>
-                <Badge variant="subtle" color="info" size="sm">
+                <Badge variant="tint" color="info" size="sm">
                   shimmer
                 </Badge>
               </div>
@@ -87,7 +87,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>AuroraText</CardTitle>
-                <Badge variant="subtle" color="violet" size="sm">
+                <Badge variant="tint" color="violet" size="sm">
                   17 presets
                 </Badge>
               </div>
@@ -107,7 +107,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>DiaTextReveal</CardTitle>
-                <Badge variant="subtle" color="emerald" size="sm">
+                <Badge variant="tint" color="emerald" size="sm">
                   17 presets
                 </Badge>
               </div>
@@ -132,7 +132,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>TextAnimate</CardTitle>
-                <Badge variant="subtle" color="amber" size="sm">
+                <Badge variant="tint" color="amber" size="sm">
                   10 presets
                 </Badge>
               </div>

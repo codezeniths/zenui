@@ -10,7 +10,10 @@ import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
-import { CARD_EFFECT_TONES } from "../../effects/_shared/tone-utils";
+import {
+  CARD_EFFECT_TONES,
+  isCardEffectTone,
+} from "../../effects/_shared/tone-utils";
 import { Interactive3DCard } from "../../effects/interactive-3d-card";
 
 const DEPTHS = [6, 15, 25] as const;
@@ -56,7 +59,11 @@ export const Playground = meta.story({
         <CardHeader>
           <div className="flex items-start justify-between gap-2">
             <CardTitle>Static-stage 3D tilt</CardTitle>
-            <Badge variant="tint" color={args.tone} size="sm">
+            <Badge
+              variant="tint"
+              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+              size="sm"
+            >
               {args.rotateDepth}°
             </Badge>
           </div>

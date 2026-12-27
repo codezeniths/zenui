@@ -83,6 +83,10 @@ const meta = preview.meta({
 export default meta;
 
 export const Playground = meta.story({
+  args: {
+    children: null,
+  },
+  parameters: { controls: { exclude: ["children"] } },
   render: (args) => (
     <Stage
       category="Widgets"
@@ -148,7 +152,7 @@ export const Showcase = meta.story({
         height="fit"
       >
         <div className="mx-auto w-full max-w-5xl">
-          <Matrix columns={5}>
+          <Matrix columns={4}>
             {MARK_TYPES.map((type) => (
               <Card key={type} className="h-full">
                 <CardHeader>
@@ -183,7 +187,7 @@ export const Showcase = meta.story({
             {ROLES.map((role) => (
               <Card key={role} className="h-full">
                 <CardContent className="flex flex-col items-start gap-2 py-5">
-                  <Badge variant="subtle" color={role} size="xs">
+                  <Badge variant="tint" color={role} size="xs">
                     {role}
                   </Badge>
                   <MarkerText show>

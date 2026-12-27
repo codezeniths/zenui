@@ -157,7 +157,7 @@ export const Showcase = meta.story({
             {AURORA_TEXT_PRESETS.map((preset) => (
               <Card key={preset} className="h-full">
                 <CardContent className="flex flex-col items-start gap-2 py-5">
-                  <Badge variant="subtle" color={preset} size="xs">
+                  <Badge variant="tint" color={preset} size="xs">
                     {preset}
                   </Badge>
                   <AuroraText variant="h5" weight="bold" preset={preset}>

@@ -89,6 +89,10 @@ const meta = preview.meta({
 export default meta;
 
 export const Playground = meta.story({
+  args: {
+    items: DOCK_ITEMS,
+  },
+  parameters: { controls: { exclude: ["items"] } },
   render: (args) => (
     <Stage
       category="Widgets"
@@ -101,7 +105,7 @@ export const Playground = meta.story({
     >
       <div className="flex min-h-48 w-full items-center justify-center p-6">
         <FloatingDock
-          items={DOCK_ITEMS}
+          items={args.items}
           orientation={args.orientation}
           tooltipSide={args.tooltipSide}
           align={args.align}

@@ -10,7 +10,10 @@ import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
-import { CARD_EFFECT_TONES } from "../../effects/_shared/tone-utils";
+import {
+  CARD_EFFECT_TONES,
+  isCardEffectTone,
+} from "../../effects/_shared/tone-utils";
 import { GradientHoverCard } from "../../effects/gradient-hover-border";
 
 const BORDER_WIDTHS = [1, 1.5, 2.5] as const;
@@ -74,7 +77,11 @@ export const Playground = meta.story({
         <CardHeader>
           <div className="flex items-start justify-between gap-2">
             <CardTitle>Cursor-tracking border</CardTitle>
-            <Badge variant="tint" color={args.tone} size="sm">
+            <Badge
+              variant="tint"
+              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+              size="sm"
+            >
               Hover edge
             </Badge>
           </div>

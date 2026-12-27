@@ -422,7 +422,7 @@ function InteractiveStatusStage() {
 
 const DEFAULT_GLOW_COLOR: GlowStepperColor = "primary";
 
-const meta = preview.meta({
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   ...title("navigation", "stepper", "Effects", "glow-stepper"),
   component: GlowStepper,
   tags: ["autodocs"],
@@ -469,8 +469,12 @@ const meta = preview.meta({
 export default meta;
 
 export const Playground = meta.story({
-  render: (rawArgs) => {
-    const args = rawArgs as unknown as PlaygroundArgs;
+  args: {
+    steps: STEPS,
+    children: null,
+  },
+  parameters: { controls: { exclude: ["steps", "children"] } },
+  render: (args) => {
     const key = `${args.activeStep}-${args.linear ? "linear" : "free"}-${args.orientation}`;
     return (
       <Stage

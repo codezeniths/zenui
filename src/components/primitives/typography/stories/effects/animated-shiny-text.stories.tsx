@@ -156,7 +156,7 @@ export const Showcase = meta.story({
             {ROLES.map((role) => (
               <Card key={role} className="h-full">
                 <CardContent className="flex flex-col items-start gap-2 py-5">
-                  <Badge variant="subtle" color={role} size="xs">
+                  <Badge variant="tint" color={role} size="xs">
                     {role}
                   </Badge>
                   <AnimatedShinyText

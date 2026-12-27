@@ -47,7 +47,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>AddToCartButton</CardTitle>
-                <Badge variant="subtle" color="primary" size="sm">
+                <Badge variant="tint" color="primary" size="sm">
                   stepper
                 </Badge>
               </div>
@@ -64,7 +64,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>BellButton</CardTitle>
-                <Badge variant="subtle" color="info" size="sm">
+                <Badge variant="tint" color="info" size="sm">
                   physics
                 </Badge>
               </div>
@@ -81,7 +81,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>HoldButton</CardTitle>
-                <Badge variant="subtle" color="destructive" size="sm">
+                <Badge variant="tint" color="destructive" size="sm">
                   hold
                 </Badge>
               </div>
@@ -98,7 +98,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>MorphPopover</CardTitle>
-                <Badge variant="subtle" color="violet" size="sm">
+                <Badge variant="tint" color="violet" size="sm">
                   morph
                 </Badge>
               </div>
@@ -115,7 +115,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>SaveButton</CardTitle>
-                <Badge variant="subtle" color="emerald" size="sm">
+                <Badge variant="tint" color="emerald" size="sm">
                   collections
                 </Badge>
               </div>
@@ -132,7 +132,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>StatusButton</CardTitle>
-                <Badge variant="subtle" color="success" size="sm">
+                <Badge variant="tint" color="success" size="sm">
                   async
                 </Badge>
               </div>
@@ -152,7 +152,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>SlideToConfirm</CardTitle>
-                <Badge variant="subtle" color="warning" size="sm">
+                <Badge variant="tint" color="warning" size="sm">
                   drag / Enter
                 </Badge>
               </div>
@@ -169,7 +169,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>UndoButton</CardTitle>
-                <Badge variant="subtle" color="amber" size="sm">
+                <Badge variant="tint" color="amber" size="sm">
                   countdown
                 </Badge>
               </div>
@@ -186,7 +186,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>TearButton</CardTitle>
-                <Badge variant="subtle" color="rose" size="sm">
+                <Badge variant="tint" color="rose" size="sm">
                   gesture
                 </Badge>
               </div>

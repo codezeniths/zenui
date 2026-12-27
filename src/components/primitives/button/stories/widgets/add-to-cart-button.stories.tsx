@@ -29,7 +29,7 @@ function ControlledDemo() {
         label="Add item"
         onQuantityChange={setQuantity}
       />
-      <Badge variant="subtle" color="primary" size="sm">
+      <Badge variant="tint" color="primary" size="sm">
         Controlled qty: {quantity} / 5
       </Badge>
     </div>

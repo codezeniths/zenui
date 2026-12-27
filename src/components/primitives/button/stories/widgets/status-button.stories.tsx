@@ -52,7 +52,7 @@ function InteractiveCycle() {
         >
           Deploy service
         </StatusButton>
-        <Badge variant="subtle" color="primary" size="sm">
+        <Badge variant="tint" color="primary" size="sm">
           {status}
         </Badge>
       </div>

@@ -47,7 +47,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>MarkerText</CardTitle>
-                <Badge variant="subtle" color="warning" size="sm">
+                <Badge variant="tint" color="warning" size="sm">
                   5 marks
                 </Badge>
               </div>
@@ -69,7 +69,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>SpoilerText</CardTitle>
-                <Badge variant="subtle" color="primary" size="sm">
+                <Badge variant="tint" color="primary" size="sm">
                   interactive
                 </Badge>
               </div>
@@ -89,7 +89,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>TextHoverEffect</CardTitle>
-                <Badge variant="subtle" color="indigo" size="sm">
+                <Badge variant="tint" color="indigo" size="sm">
                   17 presets
                 </Badge>
               </div>
@@ -107,7 +107,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>TypingAnimation</CardTitle>
-                <Badge variant="subtle" color="emerald" size="sm">
+                <Badge variant="tint" color="emerald" size="sm">
                   3 cursors
                 </Badge>
               </div>
@@ -131,7 +131,7 @@ export const Gallery = meta.story({
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle>VideoText</CardTitle>
-                <Badge variant="subtle" color="cyan" size="sm">
+                <Badge variant="tint" color="cyan" size="sm">
                   SVG mask
                 </Badge>
               </div>

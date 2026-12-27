@@ -10,8 +10,11 @@ import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
+import {
+  CARD_EFFECT_TONES,
+  isCardEffectTone,
+} from "../../effects/_shared/tone-utils";
 import { BorderBeamCard } from "../../effects/border-beam";
-import { CARD_EFFECT_TONES } from "../../effects/_shared/tone-utils";
 
 const DURATIONS = [3, 6, 10, 14] as const;
 const BEAM_SIZES = [60, 110, 160] as const;
@@ -69,7 +72,11 @@ export const Playground = meta.story({
         <CardHeader>
           <div className="flex items-start justify-between gap-2">
             <CardTitle>Traveling border beam</CardTitle>
-            <Badge variant="tint" color={args.tone} size="sm">
+            <Badge
+              variant="tint"
+              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+              size="sm"
+            >
               {args.reverse ? "Reverse" : "Forward"}
             </Badge>
           </div>

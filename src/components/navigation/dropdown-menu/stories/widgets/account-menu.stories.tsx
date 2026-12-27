@@ -33,7 +33,7 @@ const SAMPLE_ACCOUNTS: AccountItem[] = [
 ];
 
 interface PlaygroundArgs {
-  currentAccountId: string;
+  currentAccountId?: string | undefined;
   menuLabel: string;
   manageLabel: string;
   signOutLabel: string;
@@ -41,11 +41,12 @@ interface PlaygroundArgs {
 }
 
 function PlaygroundPreview(args: PlaygroundArgs) {
-  const [selectedId, setSelectedId] = useState(args.currentAccountId);
+  const resolvedAccountId = args.currentAccountId ?? "personal";
+  const [selectedId, setSelectedId] = useState(resolvedAccountId);
   const [eventLog, setEventLog] = useState("Idle");
   const activeId = SAMPLE_ACCOUNTS.some((a) => a.id === selectedId)
     ? selectedId
-    : args.currentAccountId;
+    : resolvedAccountId;
 
   return (
     <div className="flex flex-col items-center gap-4 py-6">
@@ -134,7 +135,7 @@ function CustomLabelsShowcase() {
   );
 }
 
-const meta = preview.meta({
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   ...title("navigation", "dropdown-menu", "Widgets", "account-menu"),
   component: AccountMenu,
   tags: ["autodocs"],
@@ -160,6 +161,10 @@ const meta = preview.meta({
 export default meta;
 
 export const Playground = meta.story({
+  args: {
+    accounts: SAMPLE_ACCOUNTS,
+  },
+  parameters: { controls: { exclude: ["accounts"] } },
   render: (args) => (
     <Stage
       category="Widgets"

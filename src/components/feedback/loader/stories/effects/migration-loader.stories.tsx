@@ -133,7 +133,7 @@ export const Showcase = meta.story({
               <CardContent className="flex items-center gap-3 py-4">
                 <MigrationLoader mode="inline" label="Schema lock active" />
                 <div className="flex flex-col gap-0.5">
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     Schema locks
                   </Typography>
                   <Typography variant="caption" color="muted">
@@ -150,7 +150,7 @@ export const Showcase = meta.story({
                   label="Backfill running"
                 />
                 <div className="flex flex-col gap-0.5">
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     Data backfill
                   </Typography>
                   <Typography variant="caption" color="muted">
@@ -167,7 +167,7 @@ export const Showcase = meta.story({
                   label="Integrity audit"
                 />
                 <div className="flex flex-col gap-0.5">
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     Integrity audit
                   </Typography>
                   <Typography variant="caption" color="muted">

@@ -2,15 +2,15 @@
 
 ## Phase Status Overview
 
-| Phase         | Scope                                                                                                                   | Status             |
-| :------------ | :---------------------------------------------------------------------------------------------------------------------- | :----------------- |
-| **Phase 0**   | Dependencies, guardrails (`check-tokens`, `check-styles` AST + semantic HTML + comment hygiene), `cn()`                 | **Done**           |
-| **Phase 0.5** | Full Wave 1–7 semantic audit across all 69 reference families (`semantic-analysis.md`, `decisions-needed.md`)           | **Done**           |
-| **Phase 1**   | Port all remaining 67 Base components + variants + unit/`vitest-axe` tests in strict topological order (W1–W7)          | **Done (69 / 69)** |
-| **Phase 2**   | Author & refine `stories/base.stories.tsx` across all 69 families inside `Stage` + `Matrix` using real ZenUI primitives | **Done (69 / 69)** |
-| **Phase 3**   | Port `effects/` & `widgets/` (including `button/actions` relocation) + contract & behavior tests                        | Pending            |
-| **Phase 4**   | Author `stories/effects.stories.tsx` & `stories/widgets.stories.tsx`                                                    | Pending            |
-| **Phase 5**   | Showcase scenes (`showcase.stories.tsx` + `src/storybook/scenes/`) + 17-theme contrast & consumer audit                 | Pending            |
+| Phase         | Scope                                                                                                                   | Status                                                                                      |
+| :------------ | :---------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
+| **Phase 0**   | Dependencies, guardrails (`check-tokens`, `check-styles` AST + semantic HTML + comment hygiene), `cn()`                 | **Done**                                                                                    |
+| **Phase 0.5** | Full Wave 1–7 semantic audit across all 69 reference families (`semantic-analysis.md`, `decisions-needed.md`)           | **Done**                                                                                    |
+| **Phase 1**   | Port all remaining 67 Base components + variants + unit/`vitest-axe` tests in strict topological order (W1–W7)          | **Done (69 / 69)**                                                                          |
+| **Phase 2**   | Author & refine `stories/base.stories.tsx` across all 69 families inside `Stage` + `Matrix` using real ZenUI primitives | **Done (69 / 69)**                                                                          |
+| **Phase 3**   | Port `effects/` & `widgets/` (including `button/actions` relocation) + contract & behavior tests                        | **Done (19 / 19 active families — 100% parity + Option B per-effect & per-widget stories)** |
+| **Phase 4**   | Author `stories/effects.stories.tsx` & `stories/widgets.stories.tsx`                                                    | **Done (19 / 19 active families — 100% parity + Option B per-effect & per-widget stories)** |
+| **Phase 5**   | Showcase scenes (`showcase.stories.tsx` + `src/storybook/scenes/`) + 17-theme contrast & consumer audit                 | Pending                                                                                     |
 
 ---
 

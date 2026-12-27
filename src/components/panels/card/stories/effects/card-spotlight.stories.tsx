@@ -10,7 +10,10 @@ import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
-import { CARD_EFFECT_TONES } from "../../effects/_shared/tone-utils";
+import {
+  CARD_EFFECT_TONES,
+  isCardEffectTone,
+} from "../../effects/_shared/tone-utils";
 import { CardSpotlight } from "../../effects/card-spotlight";
 
 const SPEEDS = [1.5, 4, 7] as const;
@@ -65,7 +68,11 @@ export const Playground = meta.story({
         <CardHeader>
           <div className="flex items-start justify-between gap-2">
             <CardTitle>Spotlight dot matrix</CardTitle>
-            <Badge variant="tint" color={args.tone} size="sm">
+            <Badge
+              variant="tint"
+              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+              size="sm"
+            >
               Hover me
             </Badge>
           </div>

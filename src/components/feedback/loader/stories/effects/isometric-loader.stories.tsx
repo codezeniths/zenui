@@ -133,7 +133,7 @@ export const Showcase = meta.story({
                   className="flex flex-col items-center gap-2 text-center"
                 >
                   <IsometricLoader size={size} label={label} />
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     {label}
                   </Typography>
                   <Typography variant="caption" color="muted">
@@ -154,7 +154,7 @@ export const Showcase = meta.story({
                     duration={duration}
                     label={label}
                   />
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     {label}
                   </Typography>
                 </CardContent>

@@ -131,7 +131,7 @@ export const Showcase = meta.story({
               <CardContent className="flex items-center gap-3 py-4">
                 <DestructiveLoader mode="inline" label="Deleting workspace" />
                 <div className="flex flex-col gap-0.5">
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     Workspace erasure
                   </Typography>
                   <Typography variant="caption" color="muted">
@@ -148,7 +148,7 @@ export const Showcase = meta.story({
                   label="Revoking keys"
                 />
                 <div className="flex flex-col gap-0.5">
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     Token revocation
                   </Typography>
                   <Typography variant="caption" color="muted">
@@ -165,7 +165,7 @@ export const Showcase = meta.story({
                   label="Clearing caches"
                 />
                 <div className="flex flex-col gap-0.5">
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     Cache wipe
                   </Typography>
                   <Typography variant="caption" color="muted">

@@ -28,6 +28,16 @@ export type CardEffectTone = (typeof CARD_EFFECT_TONES)[number];
  */
 export type CardEffectColor = CardEffectTone | (string & {});
 
+/**
+ * Type guard narrowing a `CardEffectColor` string to a known semantic or
+ * categorical `CardEffectTone`.
+ */
+export function isCardEffectTone(
+  tone?: CardEffectColor,
+): tone is CardEffectTone {
+  return Boolean(tone && tone in TONE_CSS_VAR_MAP);
+}
+
 const TONE_CSS_VAR_MAP: Record<CardEffectTone, string> = {
   primary: "var(--primary)",
   secondary: "var(--secondary)",

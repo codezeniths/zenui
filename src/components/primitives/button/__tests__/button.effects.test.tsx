@@ -28,7 +28,7 @@ import { ShinyButton } from "../effects/shiny-button";
 interface EffectEntry {
   name: string;
   effectAttr: string;
-  Component: React.ComponentType<ButtonProps>;
+  Component: React.ComponentType<Omit<ButtonProps, "color">>;
 }
 
 const EFFECTS: ReadonlyArray<EffectEntry> = [

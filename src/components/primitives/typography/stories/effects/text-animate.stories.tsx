@@ -156,7 +156,7 @@ export const Showcase = meta.story({
         height="fit"
       >
         <div className="mx-auto w-full max-w-5xl">
-          <Matrix columns={5}>
+          <Matrix columns={4}>
             {ANIMATIONS.map((animation) => (
               <Card key={animation} className="h-full">
                 <CardContent className="flex flex-col items-start gap-2 py-5">

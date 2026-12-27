@@ -226,7 +226,7 @@ function EmptyAndCustomChildrenShowcase() {
   );
 }
 
-const meta = preview.meta({
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   ...title("navigation", "command-menu", "Widgets", "command-palette"),
   component: CommandPalette,
   tags: ["autodocs"],
@@ -251,6 +251,11 @@ const meta = preview.meta({
 export default meta;
 
 export const Playground = meta.story({
+  args: {
+    open: false,
+    onOpenChange: () => {},
+  },
+  parameters: { controls: { exclude: ["open", "onOpenChange", "items"] } },
   render: (args) => (
     <Stage
       category="Widgets"

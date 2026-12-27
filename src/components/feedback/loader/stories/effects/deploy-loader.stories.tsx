@@ -131,7 +131,7 @@ export const Showcase = meta.story({
               <CardContent className="flex items-center gap-3 py-4">
                 <DeployLoader mode="inline" label="Canary deploy" />
                 <div className="flex flex-col gap-0.5">
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     Inline indicator
                   </Typography>
                   <Typography variant="caption" color="muted">
@@ -148,7 +148,7 @@ export const Showcase = meta.story({
                   label="Edge propagation"
                 />
                 <div className="flex flex-col gap-0.5">
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     Edge sync
                   </Typography>
                   <Typography variant="caption" color="muted">
@@ -165,7 +165,7 @@ export const Showcase = meta.story({
                   label="Finalizing checks"
                 />
                 <div className="flex flex-col gap-0.5">
-                  <Typography variant="label" color="emphasis">
+                  <Typography variant="label" color="heading">
                     Health probe
                   </Typography>
                   <Typography variant="caption" color="muted">

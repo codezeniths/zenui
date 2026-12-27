@@ -16,7 +16,10 @@ import {
   type AmbientGlowPreset,
   type AmbientGlowSize,
 } from "../../effects/ambient-glow";
-import { CARD_EFFECT_TONES } from "../../effects/_shared/tone-utils";
+import {
+  CARD_EFFECT_TONES,
+  isCardEffectTone,
+} from "../../effects/_shared/tone-utils";
 
 const PRESETS: readonly AmbientGlowPreset[] = [
   "top-right",
@@ -84,7 +87,11 @@ export const Playground = meta.story({
         <CardHeader>
           <div className="flex items-start justify-between gap-2">
             <CardTitle>Ambient aura surface</CardTitle>
-            <Badge variant="tint" color={args.tone} size="sm">
+            <Badge
+              variant="tint"
+              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+              size="sm"
+            >
               {args.glowPreset}
             </Badge>
           </div>

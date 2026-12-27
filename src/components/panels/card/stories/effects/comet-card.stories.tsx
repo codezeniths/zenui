@@ -10,7 +10,10 @@ import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
-import { CARD_EFFECT_TONES } from "../../effects/_shared/tone-utils";
+import {
+  CARD_EFFECT_TONES,
+  isCardEffectTone,
+} from "../../effects/_shared/tone-utils";
 import { CometCard } from "../../effects/comet-card";
 
 const SHADOW_DEPTHS = ["none", "subtle", "medium", "deep"] as const;
@@ -67,7 +70,11 @@ export const Playground = meta.story({
         <CardHeader>
           <div className="flex items-start justify-between gap-2">
             <CardTitle>Gyroscopic tilt card</CardTitle>
-            <Badge variant="tint" color={args.tone} size="sm">
+            <Badge
+              variant="tint"
+              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+              size="sm"
+            >
               {args.shadowDepth}
             </Badge>
           </div>

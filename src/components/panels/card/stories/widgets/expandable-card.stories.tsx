@@ -43,6 +43,10 @@ const meta = preview.meta({
 export default meta;
 
 export const Playground = meta.story({
+  args: {
+    children: null,
+  },
+  parameters: { controls: { exclude: ["children"] } },
   render: (args) => (
     <Stage
       category="Widgets"
@@ -84,7 +88,7 @@ export const Playground = meta.story({
               </Typography>
               <ExpandableContent className="mt-3">
                 <div className="border-line bg-card-inset space-y-1.5 rounded-md border p-3">
-                  <Typography variant="caption" color="emphasis">
+                  <Typography variant="caption" color="heading">
                     Detailed breakdown
                   </Typography>
                   <Typography variant="fineprint" color="muted">

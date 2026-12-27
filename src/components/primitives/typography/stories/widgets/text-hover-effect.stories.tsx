@@ -140,7 +140,7 @@ export const Showcase = meta.story({
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2">
                     <CardTitle>{item.label}</CardTitle>
-                    <Badge variant="subtle" color={item.preset} size="xs">
+                    <Badge variant="tint" color={item.preset} size="xs">
                       {item.family}
                     </Badge>
                   </div>
