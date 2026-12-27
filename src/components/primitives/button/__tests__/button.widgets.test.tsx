@@ -484,6 +484,63 @@ describe("StatusButton", () => {
     expect(idleDisabledBtn.className).toContain("disabled:opacity-50");
   });
 
+  it("resets countdown cleanly across external error -> idle -> error transitions", () => {
+    vi.useFakeTimers();
+    const onReset = vi.fn();
+
+    const { rerender } = renderWithMotion(
+      <StatusButton
+        status="error"
+        statusText={{ error: "Retry" }}
+        autoResetDelay={1000}
+        onReset={onReset}
+      >
+        Save
+      </StatusButton>,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(onReset).not.toHaveBeenCalled();
+
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <StatusButton
+          status="idle"
+          statusText={{ error: "Retry" }}
+          autoResetDelay={1000}
+          onReset={onReset}
+        >
+          Save
+        </StatusButton>
+      </MotionConfig>,
+    );
+
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <StatusButton
+          status="error"
+          statusText={{ error: "Retry" }}
+          autoResetDelay={1000}
+          onReset={onReset}
+        >
+          Save
+        </StatusButton>
+      </MotionConfig>,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(onReset).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(550);
+    });
+    expect(onReset).toHaveBeenCalledTimes(1);
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = renderWithMotion(
       <StatusButton status="idle">Save</StatusButton>,

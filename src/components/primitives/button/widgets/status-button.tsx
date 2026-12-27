@@ -101,6 +101,7 @@ export function StatusButton({
   if (status !== prevStatus) {
     setPrevStatus(status);
     setInternalStatus(status);
+    setCountdown(null);
   }
 
   const onResetRef = useRef(onReset);

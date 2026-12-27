@@ -9,7 +9,6 @@ import {
   useReducedMotion,
 } from "motion/react";
 import {
-  type FormEvent,
   type KeyboardEvent,
   type ReactNode,
   useCallback,
@@ -185,24 +184,20 @@ export function MorphPopover({
     return () => document.removeEventListener("pointerdown", close);
   }, [phase]);
 
-  const submit = useCallback(
-    async (event?: FormEvent) => {
-      event?.preventDefault();
-      const text = value.trim();
-      if (!text || phase !== "open") return;
-      setPhase("sending");
-      try {
-        await onSubmit?.(text);
-        if (!mountedRef.current) return;
-        setValue("");
-        setPhase("sent");
-      } catch {
-        if (!mountedRef.current) return;
-        setPhase("open");
-      }
-    },
-    [onSubmit, phase, value],
-  );
+  const submit = useCallback(async () => {
+    const text = value.trim();
+    if (!text || phase !== "open") return;
+    setPhase("sending");
+    try {
+      await onSubmit?.(text);
+      if (!mountedRef.current) return;
+      setValue("");
+      setPhase("sent");
+    } catch {
+      if (!mountedRef.current) return;
+      setPhase("open");
+    }
+  }, [onSubmit, phase, value]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -308,16 +303,14 @@ export function MorphPopover({
               ) : null}
 
               {expanded ? (
-                <motion.form
+                <motion.div
                   animate={{ opacity: 1 }}
                   aria-label={label}
                   className="flex flex-col"
                   exit={{ opacity: 0, transition: { duration: 0.1 } }}
                   initial={{ opacity: 0 }}
                   key="open"
-                  onSubmit={(event) => {
-                    void submit(event);
-                  }}
+                  role="dialog"
                   style={{ width: width - 2 }}
                   transition={fadeTransition}
                 >
@@ -371,9 +364,12 @@ export function MorphPopover({
                         </Typography>
                       </div>
                       <Button
-                        type="submit"
+                        type="button"
                         variant="unstyled"
                         size="unstyled"
+                        onClick={() => {
+                          void submit();
+                        }}
                         className="bg-primary text-primary-foreground hover:bg-primary-emphasis disabled:bg-primary disabled:text-primary-foreground flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:border-0 disabled:opacity-50 disabled:shadow-none"
                         disabled={!value.trim() || phase === "sending"}
                       >
@@ -382,7 +378,7 @@ export function MorphPopover({
                       </Button>
                     </div>
                   </motion.div>
-                </motion.form>
+                </motion.div>
               ) : null}
 
               {phase === "sent" ? (

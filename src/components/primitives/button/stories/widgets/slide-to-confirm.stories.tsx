@@ -51,63 +51,83 @@ export const Playground = meta.story({
 export const Showcase = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
-    <Stage
-      category="States & Flows"
-      subtitle="Interactive, custom & disabled"
-      title="Slide Track Variations"
-      description="Test keyboard confirmation with Enter, inspect async settlement with resetAfter={null}, and verify the disabled state."
-      specs={["idle", "confirming", "done", "disabled"]}
-      surface="flat"
-      align="stretch"
-      height="fit"
-    >
-      <Card className="mx-auto w-full max-w-4xl">
-        <CardContent className="py-6">
-          <Matrix columns={2}>
-            <Section
-              title="Interactive (stays done)"
-              description="Focus the thumb and press Enter or drag across."
-            >
-              <div data-flow="slide-enter">
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Workflow"
+        subtitle="Drag or press Enter"
+        title="Interactive Slide Confirmation"
+        description="Test keyboard confirmation with Enter or drag the handle past the commit threshold. Compare persistent completion with automatic rewind."
+        specs={["idle", "confirming", "done", "resetAfter"]}
+        surface="ambient"
+        align="stretch"
+        height="fit"
+      >
+        <Card className="mx-auto w-full max-w-4xl">
+          <CardContent className="py-6">
+            <Matrix columns={2}>
+              <Section
+                title="Interactive (stays done)"
+                description="Focus the thumb and press Enter or drag across."
+              >
+                <div data-flow="slide-enter">
+                  <SlideToConfirm
+                    label="Slide to deploy"
+                    confirmingLabel="Deploying"
+                    doneLabel="Deployed"
+                    resetAfter={null}
+                    onConfirm={() =>
+                      new Promise<void>((resolve) => setTimeout(resolve, 120))
+                    }
+                  />
+                </div>
+              </Section>
+              <Section
+                title="Auto-reset track"
+                description="Rewinds back to idle after completion."
+              >
                 <SlideToConfirm
-                  label="Slide to deploy"
-                  confirmingLabel="Deploying"
-                  doneLabel="Deployed"
-                  resetAfter={null}
-                  onConfirm={() =>
-                    new Promise<void>((resolve) => setTimeout(resolve, 120))
-                  }
+                  label="Slide to confirm action"
+                  resetAfter={2200}
                 />
-              </div>
-            </Section>
-            <Section
-              title="Auto-reset track"
-              description="Rewinds back to idle after completion."
-            >
-              <SlideToConfirm
-                label="Slide to confirm action"
-                resetAfter={2200}
-              />
-            </Section>
-            <Section
-              title="Disabled"
-              description="Blocks pointer drags and keyboard activation."
-            >
-              <SlideToConfirm label="Disabled track" disabled />
-            </Section>
-            <Section
-              title="Simulated failure"
-              description="A rejected promise snaps the handle back to idle."
-            >
-              <SlideToConfirm
-                label="Slide to retry transfer"
-                onConfirm={() => Promise.reject(new Error("Network error"))}
-              />
-            </Section>
-          </Matrix>
-        </CardContent>
-      </Card>
-    </Stage>
+              </Section>
+            </Matrix>
+          </CardContent>
+        </Card>
+      </Stage>
+
+      <Stage
+        category="States"
+        subtitle="Disabled & failure rollback"
+        title="Disabled Track & Rejected Promise Rollback"
+        description="Disabled tracks block pointer drags and keyboard activation. A rejected onConfirm promise springs the handle back to idle."
+        specs={["disabled", "error rollback"]}
+        surface="flat"
+        align="stretch"
+        height="fit"
+      >
+        <Card className="mx-auto w-full max-w-4xl">
+          <CardContent className="py-6">
+            <Matrix columns={2}>
+              <Section
+                title="Disabled"
+                description="Blocks pointer drags and keyboard activation."
+              >
+                <SlideToConfirm label="Disabled track" disabled />
+              </Section>
+              <Section
+                title="Simulated failure"
+                description="A rejected promise snaps the handle back to idle."
+              >
+                <SlideToConfirm
+                  label="Slide to retry transfer"
+                  onConfirm={() => Promise.reject(new Error("Network error"))}
+                />
+              </Section>
+            </Matrix>
+          </CardContent>
+        </Card>
+      </Stage>
+    </div>
   ),
   play: async ({ canvasElement }) => {
     const scope = canvasElement.querySelector<HTMLElement>(

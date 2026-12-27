@@ -52,47 +52,68 @@ export const Playground = meta.story({
 export const Showcase = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
-    <Stage
-      category="Workflow"
-      subtitle="Resting, saved & picker"
-      title="Bookmark & Collection Switcher"
-      description="Click Save to fill the ribbon and reveal the status strip. Use Change to move between collections or add a new collection inline."
-      specs={["aria-pressed", "move collection", "create collection"]}
-      surface="ambient"
-      align="stretch"
-      height="fit"
-    >
-      <Card className="mx-auto w-full max-w-4xl">
-        <CardContent className="py-8">
-          <Matrix columns={2}>
-            <Section
-              title="Interactive flow"
-              description="Click Save, open Change, and pick a collection."
-            >
-              <div
-                data-flow="save-interactive"
-                className="flex min-h-60 items-start justify-center pt-2"
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Workflow"
+        subtitle="Resting, saved & picker"
+        title="Bookmark & Collection Switcher"
+        description="Click Save to fill the ribbon and reveal the status strip. Use Change to move between collections or add a new collection inline."
+        specs={["aria-pressed", "move collection", "create collection"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <div
+          data-flow="save-interactive"
+          className="flex min-h-60 items-start justify-center pt-4"
+        >
+          <SaveButton />
+        </div>
+      </Stage>
+
+      <Stage
+        category="States & Copy"
+        subtitle="Initially saved & custom labels"
+        title="Pre-Selected Collections & Custom Copy"
+        description="Initialize the widget in a saved state inside any collection ID and customize the resting and saved button labels."
+        specs={["defaultSaved", "defaultCollection", "custom labels"]}
+        surface="flat"
+        align="stretch"
+        height="fit"
+      >
+        <Card className="mx-auto w-full max-w-4xl">
+          <CardContent className="py-8">
+            <Matrix columns={2}>
+              <Section
+                title="Initially saved (Reading List)"
+                description="Starts bookmarked with custom bookmark wording."
               >
-                <SaveButton />
-              </div>
-            </Section>
-            <Section
-              title="Initially saved"
-              description="Starts bookmarked in a custom default collection."
-            >
-              <div className="flex min-h-60 items-start justify-center pt-2">
-                <SaveButton
-                  defaultSaved
-                  defaultCollection="reading"
-                  label="Bookmark"
-                  savedLabel="Bookmarked"
-                />
-              </div>
-            </Section>
-          </Matrix>
-        </CardContent>
-      </Card>
-    </Stage>
+                <div className="flex min-h-44 items-start justify-center pt-2">
+                  <SaveButton
+                    defaultSaved
+                    defaultCollection="reading"
+                    label="Bookmark"
+                    savedLabel="Bookmarked"
+                  />
+                </div>
+              </Section>
+              <Section
+                title="Custom action wording"
+                description="Targets the Architecture collection by default."
+              >
+                <div className="flex min-h-44 items-start justify-center pt-2">
+                  <SaveButton
+                    defaultCollection="archive"
+                    label="Pin item"
+                    savedLabel="Pinned"
+                  />
+                </div>
+              </Section>
+            </Matrix>
+          </CardContent>
+        </Card>
+      </Stage>
+    </div>
   ),
   play: async ({ canvasElement }) => {
     const scope = canvasElement.querySelector<HTMLElement>(

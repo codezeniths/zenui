@@ -61,48 +61,74 @@ export const Playground = meta.story({
 export const Showcase = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
-    <Stage
-      category="Gestures & Sizing"
-      subtitle="Default & custom ticket stubs"
-      title="Perforated Ticket Stub Variations"
-      description="Uses neutral demo fixture codes with accessible keyboard tearing and reduced-motion angle suppression."
-      specs={["pointer drag", "Enter / Space", "custom widths"]}
-      surface="flat"
-      align="stretch"
-      height="fit"
-    >
-      <Card className="mx-auto w-full max-w-4xl">
-        <CardContent className="py-6">
-          <Matrix columns={2}>
-            <Section
-              title="Default ticket"
-              description="Focus the stub and press Enter, or drag downward."
-            >
-              <div
-                data-flow="tear-default"
-                className="flex justify-center py-2"
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Gesture"
+        subtitle="Default perforated ticket"
+        title="Drag or Keyboard Tear Interaction"
+        description="Uses neutral demo fixture copy (`SAVE20-DEMO`) with accessible Enter/Space tearing and reduced-motion rotation suppression."
+        specs={["pointer drag", "Enter / Space", "SAVE20-DEMO"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <div
+          data-flow="tear-default"
+          className="flex flex-col items-center gap-3"
+        >
+          <TearButton />
+          <Typography variant="fineprint" color="subtle">
+            Focus the stub and press Enter, or drag downward to tear.
+          </Typography>
+        </div>
+      </Stage>
+
+      <Stage
+        category="Sizing & Copy"
+        subtitle="Compact & wide variations"
+        title="Custom Ticket Widths & Voucher Copy"
+        description="Adjust bodyWidth, stubWidth, stubLabel, and couponCode to match different voucher layouts."
+        specs={["bodyWidth", "stubWidth", "custom codes"]}
+        surface="flat"
+        align="stretch"
+        height="fit"
+      >
+        <Card className="mx-auto w-full max-w-4xl">
+          <CardContent className="py-6">
+            <Matrix columns={2}>
+              <Section
+                title="Compact voucher"
+                description="Narrower body and stub width with custom label."
               >
-                <TearButton />
-              </div>
-            </Section>
-            <Section
-              title="Compact voucher"
-              description="Custom bodyWidth, stubLabel, and demo code."
-            >
-              <div className="flex justify-center py-2">
-                <TearButton
-                  label="WORKSHOP PASS"
-                  stubLabel="RIP"
-                  couponCode="PASS-15-DEMO"
-                  bodyWidth={200}
-                  stubWidth={64}
-                />
-              </div>
-            </Section>
-          </Matrix>
-        </CardContent>
-      </Card>
-    </Stage>
+                <div className="flex justify-center py-2">
+                  <TearButton
+                    label="WORKSHOP PASS"
+                    stubLabel="RIP"
+                    couponCode="PASS-15-DEMO"
+                    bodyWidth={200}
+                    stubWidth={64}
+                  />
+                </div>
+              </Section>
+              <Section
+                title="Wide bundle pass"
+                description="Expanded body for longer promotional labels."
+              >
+                <div className="flex justify-center py-2">
+                  <TearButton
+                    label="TEAM BUNDLE • 30% OFF"
+                    stubLabel="OPEN"
+                    couponCode="BUNDLE-30-DEMO"
+                    bodyWidth={270}
+                    stubWidth={80}
+                  />
+                </div>
+              </Section>
+            </Matrix>
+          </CardContent>
+        </Card>
+      </Stage>
+    </div>
   ),
   play: async ({ canvasElement }) => {
     const scope = canvasElement.querySelector<HTMLElement>(
