@@ -1,7 +1,21 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { MotionConfig, MotionGlobalConfig } from "motion/react";
 import { axe } from "vitest-axe";
-import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
 
@@ -30,6 +44,20 @@ const ITEMS = [
 ];
 
 const originalScrollY = window.scrollY;
+let prevSkipAnimations: boolean | undefined;
+
+beforeAll(() => {
+  prevSkipAnimations = MotionGlobalConfig.skipAnimations;
+  MotionGlobalConfig.skipAnimations = true;
+});
+
+afterAll(() => {
+  if (prevSkipAnimations === undefined) {
+    delete MotionGlobalConfig.skipAnimations;
+  } else {
+    MotionGlobalConfig.skipAnimations = prevSkipAnimations;
+  }
+});
 
 function setScrollY(value: number) {
   Object.defineProperty(window, "scrollY", {
@@ -40,6 +68,12 @@ function setScrollY(value: number) {
 }
 
 afterEach(() => {
+  cleanup();
+  if (typeof document.getAnimations === "function") {
+    for (const animation of document.getAnimations()) {
+      animation.cancel();
+    }
+  }
   mockReducedMotion = false;
   setScrollY(originalScrollY);
   vi.restoreAllMocks();
