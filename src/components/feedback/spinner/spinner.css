@@ -57,33 +57,105 @@
 }
 
 .zen-spinner-circle {
-  --spinner-speed: 1s;
-  animation: zen-spinner-spin var(--spinner-speed) linear infinite;
+  animation: zen-spinner-spin var(--spinner-speed, 1s) linear infinite;
 }
 
 .zen-spinner-pinwheel {
-  --spinner-speed: 1s;
-  animation: zen-spinner-spin var(--spinner-speed) ease-in-out infinite;
+  animation: zen-spinner-spin var(--spinner-speed, 1s) ease-in-out infinite;
 }
 
 .zen-spinner-pulse {
-  --spinner-speed: 1.4s;
-  animation: zen-spinner-pulse var(--spinner-speed) ease-out infinite;
+  animation: zen-spinner-pulse var(--spinner-speed, 1.4s) ease-out infinite;
 }
 
 .zen-spinner-bar {
-  --spinner-speed: 1s;
-  animation: zen-spinner-bar var(--spinner-speed) ease-in-out infinite;
+  animation: zen-spinner-bar var(--spinner-speed, 1s) ease-in-out infinite;
 }
 
 .zen-spinner-dot-wave {
-  --spinner-speed: 1s;
-  animation: zen-spinner-dot-wave var(--spinner-speed) ease-in-out infinite;
+  animation: zen-spinner-dot-wave var(--spinner-speed, 1s) ease-in-out infinite;
 }
 
 .zen-spinner-dot-shimmer {
-  --spinner-speed: 1s;
-  animation: zen-spinner-dot-shimmer var(--spinner-speed) ease-in-out infinite;
+  animation: zen-spinner-dot-shimmer var(--spinner-speed, 1s) ease-in-out
+    infinite;
+}
+
+/* Flaring petal spark spinner */
+@keyframes zen-spinner-spark-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes zen-spinner-spark-flare {
+  0%,
+  100% {
+    transform: scaleY(0.707);
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  25% {
+    transform: scaleY(1.414);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+}
+
+@keyframes zen-spinner-spark-breathe {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.zen-spinner-spark {
+  --u: calc(var(--spinner-size, 24px) / 24);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--spinner-size, 24px);
+  height: var(--spinner-size, 24px);
+}
+
+.zen-spinner-spark-turn {
+  position: absolute;
+  inset: 0;
+  animation: zen-spinner-spark-turn calc(var(--spinner-speed, 1.4s) * 4) linear
+    infinite;
+  animation-play-state: var(--spinner-play-state, running);
+}
+
+.zen-spinner-spark-arm {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(calc(var(--arm-index, 0) * 45deg));
+}
+
+.zen-spinner-spark-petal {
+  position: absolute;
+  left: calc(var(--u) * -1);
+  bottom: calc(var(--u) * 3);
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * var(--length, 4));
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: 50% 100%;
+  animation:
+    zen-spinner-spark-flare var(--spinner-speed, 1.4s) infinite,
+    zen-spinner-spark-breathe var(--spinner-speed, 1.4s) ease-in-out infinite
+      alternate;
+  animation-delay: calc(var(--spinner-speed, 1.4s) * var(--arm-index, 0) / -8);
+  animation-play-state: var(--spinner-play-state, running);
+}
+
+.zen-status-spinner-timer {
+  transition: stroke-dashoffset 75ms linear;
+}
+
+.zen-spinner-morph-path {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -92,7 +164,13 @@
   .zen-spinner-pulse,
   .zen-spinner-bar,
   .zen-spinner-dot-wave,
-  .zen-spinner-dot-shimmer {
+  .zen-spinner-dot-shimmer,
+  .zen-spinner-spark-turn,
+  .zen-spinner-spark-petal {
     animation: none;
+  }
+
+  .zen-status-spinner-timer {
+    transition: none;
   }
 }
