@@ -184,11 +184,17 @@
 .zen-button-hover-resting {
   transform: translateX(0);
   opacity: 1;
+  transition:
+    transform 300ms ease,
+    opacity 300ms ease;
 }
 
 .zen-button-hover-active {
   transform: translateX(3rem);
   opacity: 0;
+  transition:
+    transform 300ms ease,
+    opacity 300ms ease;
 }
 
 .zen-button-hold-fill {

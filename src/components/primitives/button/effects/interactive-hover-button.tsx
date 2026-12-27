@@ -153,7 +153,7 @@ export function InteractiveHoverButton({
             />
           ) : null}
 
-          <div className="zen-button-hover-resting z-raised relative inline-flex items-center justify-center gap-2 transition-all duration-300">
+          <div className="zen-button-hover-resting z-raised relative inline-flex items-center justify-center gap-2">
             {isLoading ? (
               <>
                 {spinner ?? (
@@ -200,7 +200,7 @@ export function InteractiveHoverButton({
           {!isLoading ? (
             <div
               aria-hidden="true"
-              className="zen-button-hover-active z-surface pointer-events-none absolute inset-0 flex size-full items-center justify-center gap-2 px-4 whitespace-nowrap transition-all duration-300"
+              className="zen-button-hover-active z-surface pointer-events-none absolute inset-0 flex size-full items-center justify-center gap-2 px-4 whitespace-nowrap"
               style={{ color: resolvedHoverTextColor }}
             >
               <Typography as="span" color="inherit">
