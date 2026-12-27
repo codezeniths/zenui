@@ -82,8 +82,9 @@ describe("FluidThemeToggle", () => {
     expect(onThemeToggle).toHaveBeenLastCalledWith(false);
   });
 
-  it("honors prefers-reduced-motion with a static fallback", async () => {
+  it("honors prefers-reduced-motion with a static fallback and skips WebGL", async () => {
     const restore = mockMatchMedia(true);
+    const getContextSpy = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
     try {
       const user = userEvent.setup();
       const onThemeToggle = vi.fn();
@@ -94,6 +95,11 @@ describe("FluidThemeToggle", () => {
       const toggle = screen.getByRole("switch", { name: "Toggle theme" });
       expect(toggle).toHaveAttribute("data-reduced-motion", "true");
       expect(container.querySelector("animateTransform")).toBeNull();
+      expect(getContextSpy).not.toHaveBeenCalledWith(
+        "webgl",
+        expect.anything(),
+      );
+      expect(getContextSpy).not.toHaveBeenCalledWith("webgl");
       expect(await axe(container)).toHaveNoViolations();
 
       await user.click(toggle);
@@ -102,6 +108,7 @@ describe("FluidThemeToggle", () => {
 
       expect(() => unmount()).not.toThrow();
     } finally {
+      getContextSpy.mockRestore();
       restore();
     }
   });

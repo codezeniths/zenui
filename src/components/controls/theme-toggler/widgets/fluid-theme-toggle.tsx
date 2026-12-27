@@ -109,6 +109,8 @@ export function FluidThemeToggle({
 
   // WebGL Fluid Simulation Lifecycle
   useEffect(() => {
+    if (prefersReducedMotion) return;
+
     const canvas = canvasRef.current;
     const btn = btnRef.current;
     if (!canvas || !btn) return;
@@ -131,7 +133,6 @@ export function FluidThemeToggle({
         : null;
     themeObserver?.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class", "style"],
     });
 
     // Cache layout geometry outside the animation frame loop
@@ -167,21 +168,6 @@ export function FluidThemeToggle({
         ? new ResizeObserver(() => updateGeometry())
         : null;
     ro?.observe(btn);
-
-    if (prefersReducedMotion) {
-      const { gl } = pipeline;
-      if (!gl.isContextLost()) {
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-      }
-      return () => {
-        themeObserver?.disconnect();
-        ro?.disconnect();
-        pipeline.dispose();
-        pipelineRef.current = null;
-        simRef.current = null;
-      };
-    }
 
     let rafId = 0;
     let contextLost = false;

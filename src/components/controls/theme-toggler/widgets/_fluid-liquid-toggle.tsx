@@ -457,7 +457,6 @@ export function FluidLiquidToggle({
     const observer = new MutationObserver(refreshColors);
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class", "style"],
     });
     return () => observer.disconnect();
   }, [

@@ -261,7 +261,7 @@ export const Showcase = meta.story({
       >
         <div className="flex flex-col gap-6">
           <div className="border-line bg-section overflow-hidden rounded-xl border">
-            <header className="border-line bg-card flex items-center justify-between border-b px-6 py-3">
+            <div className="border-line bg-card flex items-center justify-between border-b px-6 py-3">
               <div className="flex items-center gap-3">
                 <div className="bg-primary-subtle text-primary-ink border-line flex size-8 items-center justify-center rounded-lg border">
                   <Sparkles aria-hidden="true" className="size-4" />
@@ -291,7 +291,7 @@ export const Showcase = meta.story({
                   />
                 </div>
               </div>
-            </header>
+            </div>
             <div className="flex items-center justify-between p-6">
               <div className="flex flex-col gap-1">
                 <Typography variant="h5" color="heading">
