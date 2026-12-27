@@ -574,13 +574,18 @@ export function audit(path, text) {
           report("invalid dependency " + node.text);
       } else {
         literal(node.text);
+        const isTitleArg =
+          story &&
+          ts.isCallExpression(p) &&
+          p.expression.getText(source) === "title";
         const explicit =
           (ts.isJsxAttribute(p) && p.name.getText(source) === "className") ||
           (ts.isCallExpression(p) &&
             ["cn", "clsx", "cva"].includes(p.expression.getText(source))) ||
           (ts.isJsxExpression(p) &&
             p.parent?.name?.getText(source) === "className");
-        if (!ts.isJsxAttribute(p) || explicit) classes(node.text, explicit);
+        if (!isTitleArg && (!ts.isJsxAttribute(p) || explicit))
+          classes(node.text, explicit);
       }
     }
     if (ts.isJsxText(node)) literal(node.text);
