@@ -7,7 +7,6 @@ import {
 import preview from "#.storybook/preview";
 import { Stage } from "#storybook/kit";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
 
 import { InteractiveHoverButton } from "../../effects/interactive-hover-button";
 
@@ -125,63 +124,40 @@ export const Showcase = meta.story({
       </Stage>
 
       <Stage
-        category="States & Sizes"
-        subtitle="Scale & radii"
-        title="Sizes & Border Radii"
-        description="Full support for base Button size steps (xs–xl) and radius tokens."
-        specs={["xs–xl", "full / default / sm / xs / none"]}
+        category="States"
+        subtitle="Radii & lifecycle"
+        title="Border Radii & Lifecycle States"
+        description="Full support for base Button radius tokens plus loading and disabled states."
+        specs={["full / default / sm / xs / none", "isLoading", "disabled"]}
         surface="ambient"
         align="stretch"
         height="fit"
       >
-        <div className="mx-auto grid w-full max-w-5xl gap-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Size Ladder</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-end justify-center gap-4 py-5">
-              {SIZES.map((size) => (
-                <div key={size} className="flex flex-col items-center gap-2">
-                  <InteractiveHoverButton size={size}>
-                    Action
-                  </InteractiveHoverButton>
-                  <Typography
-                    as="span"
-                    className="text-foreground-muted font-mono text-xs uppercase"
-                  >
-                    {size}
-                  </Typography>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Radius Options & Lifecycle States</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
-              {RADII.map((radius) => (
-                <InteractiveHoverButton
-                  key={radius}
-                  variant="outline"
-                  radius={radius}
-                  size="sm"
-                >
-                  {radius}
-                </InteractiveHoverButton>
-              ))}
+        <Card className="mx-auto w-full max-w-5xl">
+          <CardHeader>
+            <CardTitle>Radius Options & Lifecycle States</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
+            {RADII.map((radius) => (
               <InteractiveHoverButton
-                isLoading
-                loadingText="Sending..."
+                key={radius}
+                variant="outline"
+                radius={radius}
                 size="sm"
-              />
-              <InteractiveHoverButton disabled size="sm">
-                Disabled
+              >
+                {radius}
               </InteractiveHoverButton>
-            </CardContent>
-          </Card>
-        </div>
+            ))}
+            <InteractiveHoverButton
+              isLoading
+              loadingText="Sending..."
+              size="sm"
+            />
+            <InteractiveHoverButton disabled size="sm">
+              Disabled
+            </InteractiveHoverButton>
+          </CardContent>
+        </Card>
       </Stage>
     </div>
   ),

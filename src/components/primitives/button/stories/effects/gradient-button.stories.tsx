@@ -187,72 +187,49 @@ export const Showcase = meta.story({
       </Stage>
 
       <Stage
-        category="States & Sizes"
-        subtitle="Scale, radii & lifecycle"
-        title="Sizes, Radii, Icons, Loading & Disabled"
-        description="Scales proportionally across xs–xl with rounded-full, rounded-xl, or rounded-md frames plus icons, loading, and disabled states."
-        specs={["xs–xl", "radii", "isLoading", "disabled"]}
+        category="States"
+        subtitle="Radii & lifecycle"
+        title="Radii, Icons, Loading & Disabled"
+        description="Supports rounded-full, rounded-xl, or rounded-md frames plus icons, loading, and disabled states."
+        specs={["radii", "isLoading", "disabled"]}
         surface="flat"
         align="stretch"
         height="fit"
       >
-        <div className="mx-auto grid w-full max-w-5xl gap-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Size Ladder</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-end justify-center gap-4 py-5">
-              {SIZES.map((size) => (
-                <div key={size} className="flex flex-col items-center gap-2">
-                  <GradientButton palette="violet" size={size}>
-                    Action
-                  </GradientButton>
-                  <Typography
-                    as="span"
-                    className="text-foreground-muted font-mono text-xs uppercase"
-                  >
-                    {size}
-                  </Typography>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Radii, Icons & Lifecycle States</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
-              {RADII.map((item) => (
-                <GradientButton
-                  key={item.value}
-                  palette="teal"
-                  borderRadius={item.value}
-                  size="sm"
-                >
-                  {item.label}
-                </GradientButton>
-              ))}
+        <Card className="mx-auto w-full max-w-5xl">
+          <CardHeader>
+            <CardTitle>Radii, Icons & Lifecycle States</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
+            {RADII.map((item) => (
               <GradientButton
-                palette="amber"
-                leftIcon={<Sparkles aria-hidden="true" className="size-4" />}
-                rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}
+                key={item.value}
+                palette="teal"
+                borderRadius={item.value}
                 size="sm"
               >
-                With icons
+                {item.label}
               </GradientButton>
-              <GradientButton
-                palette="emerald"
-                isLoading
-                loadingText="Saving..."
-                size="sm"
-              />
-              <GradientButton palette="primary" disabled size="sm">
-                Disabled
-              </GradientButton>
-            </CardContent>
-          </Card>
-        </div>
+            ))}
+            <GradientButton
+              palette="amber"
+              leftIcon={<Sparkles aria-hidden="true" className="size-4" />}
+              rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}
+              size="sm"
+            >
+              With icons
+            </GradientButton>
+            <GradientButton
+              palette="emerald"
+              isLoading
+              loadingText="Saving..."
+              size="sm"
+            />
+            <GradientButton palette="primary" disabled size="sm">
+              Disabled
+            </GradientButton>
+          </CardContent>
+        </Card>
       </Stage>
     </div>
   ),

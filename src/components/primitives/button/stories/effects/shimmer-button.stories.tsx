@@ -320,72 +320,49 @@ export const Showcase = meta.story({
       </Stage>
 
       <Stage
-        category="States & Sizes"
-        subtitle="Scale, radii & lifecycle"
-        title="Sizes, Radii, Icons, Loading & Disabled"
-        description="Scales proportionally from xs to xl, supports custom borderRadius values, keeps the orbiting beam alive during isLoading, and dims cleanly when disabled."
-        specs={["xs–xl", "9999px / 12px / 6px", "isLoading", "disabled"]}
+        category="States"
+        subtitle="Radii & lifecycle"
+        title="Radii, Icons, Loading & Disabled"
+        description="Supports custom borderRadius values, keeps the orbiting beam alive during isLoading, and dims cleanly when disabled."
+        specs={["9999px / 12px / 6px", "isLoading", "disabled"]}
         surface="ambient"
         align="stretch"
         height="fit"
       >
-        <div className="mx-auto grid w-full max-w-5xl gap-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Size Ladder</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-end justify-center gap-4 py-5">
-              {SIZES.map((size) => (
-                <div key={size} className="flex flex-col items-center gap-2">
-                  <ShimmerButton tone="primary" size={size}>
-                    Action
-                  </ShimmerButton>
-                  <Typography
-                    as="span"
-                    className="text-foreground-muted font-mono text-xs uppercase"
-                  >
-                    {size}
-                  </Typography>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Radii & Lifecycle States</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
-              {RADII.map((item) => (
-                <ShimmerButton
-                  key={item.value}
-                  tone="cyan"
-                  borderRadius={item.value}
-                  size="sm"
-                >
-                  {item.label}
-                </ShimmerButton>
-              ))}
+        <Card className="mx-auto w-full max-w-5xl">
+          <CardHeader>
+            <CardTitle>Radii & Lifecycle States</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
+            {RADII.map((item) => (
               <ShimmerButton
-                tone="amber"
-                leftIcon={<Zap aria-hidden="true" className="size-4" />}
-                rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}
+                key={item.value}
+                tone="cyan"
+                borderRadius={item.value}
                 size="sm"
               >
-                With icons
+                {item.label}
               </ShimmerButton>
-              <ShimmerButton
-                tone="emerald"
-                isLoading
-                loadingText="Deploying..."
-                size="sm"
-              />
-              <ShimmerButton tone="primary" disabled size="sm">
-                Disabled
-              </ShimmerButton>
-            </CardContent>
-          </Card>
-        </div>
+            ))}
+            <ShimmerButton
+              tone="amber"
+              leftIcon={<Zap aria-hidden="true" className="size-4" />}
+              rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}
+              size="sm"
+            >
+              With icons
+            </ShimmerButton>
+            <ShimmerButton
+              tone="emerald"
+              isLoading
+              loadingText="Deploying..."
+              size="sm"
+            />
+            <ShimmerButton tone="primary" disabled size="sm">
+              Disabled
+            </ShimmerButton>
+          </CardContent>
+        </Card>
       </Stage>
     </div>
   ),

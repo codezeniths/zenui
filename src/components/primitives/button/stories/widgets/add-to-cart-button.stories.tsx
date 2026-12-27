@@ -11,7 +11,6 @@ import { Matrix, Section, Stage } from "#storybook/kit";
 import { Badge } from "#components/primitives/badge";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
 
 import { AddToCartButton } from "../../widgets/add-to-cart-button";
 
@@ -72,7 +71,7 @@ export const Playground = meta.story({
       subtitle="AddToCartButton"
       title="Interactive Playground"
       description="Morphs from a resting primary button into a bounded quantity stepper with decrement/remove and increment controls."
-      specs={["controlled & uncontrolled", "max clamp", "xs–xl"]}
+      specs={["controlled & uncontrolled", "max clamp"]}
       surface="ambient"
       align="center"
       height="fit"
@@ -125,53 +124,31 @@ export const Showcase = meta.story({
       </Stage>
 
       <Stage
-        category="Sizes & Radii"
-        subtitle="Scale & optical corners"
-        title="Size Ladder & Border Radii"
-        description="Stepper container height, icon size, and counter width scale proportionally across xs–xl and three border radii."
-        specs={["xs–xl", "rounded-full", "rounded-sm", "rounded-xs"]}
+        category="Radii & Control"
+        subtitle="Optical corners & controlled state"
+        title="Border Radii & Controlled Mode"
+        description="Supports three optical border radii plus fully controlled quantity state."
+        specs={["rounded-full", "rounded-sm", "rounded-xs"]}
         surface="flat"
         align="stretch"
         height="fit"
       >
-        <div className="mx-auto grid w-full max-w-4xl gap-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Size Ladder</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-end justify-center gap-4 py-6">
-              {SIZES.map((size) => (
-                <div key={size} className="flex flex-col items-center gap-2">
-                  <AddToCartButton size={size} defaultQuantity={1} max={5} />
-                  <Typography
-                    as="span"
-                    color="subtle"
-                    className="font-mono text-xs uppercase"
-                  >
-                    {size}
-                  </Typography>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Border Radii & Controlled Mode</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-center gap-6 py-6">
-              {RADII.map((radius) => (
-                <AddToCartButton
-                  key={radius}
-                  borderRadius={radius}
-                  defaultQuantity={2}
-                  max={5}
-                />
-              ))}
-              <ControlledDemo />
-            </CardContent>
-          </Card>
-        </div>
+        <Card className="mx-auto w-full max-w-4xl">
+          <CardHeader>
+            <CardTitle>Border Radii & Controlled Mode</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-center gap-6 py-6">
+            {RADII.map((radius) => (
+              <AddToCartButton
+                key={radius}
+                borderRadius={radius}
+                defaultQuantity={2}
+                max={5}
+              />
+            ))}
+            <ControlledDemo />
+          </CardContent>
+        </Card>
       </Stage>
     </div>
   ),

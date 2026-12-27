@@ -1,5 +1,5 @@
-import { expect, userEvent, within } from "storybook/test";
-import { useState } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
   Card,
@@ -13,8 +13,8 @@ import { Badge } from "#components/primitives/badge";
 import { Button } from "../../button";
 import { fixtures } from "#storybook/fixtures";
 import preview from "#.storybook/preview";
+import type { StatusSpinnerVariant } from "../../../../feedback/spinner/widgets/status-spinner";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
 
 import {
   StatusButton,
@@ -28,11 +28,170 @@ const STATES: readonly StatusButtonState[] = [
   "error",
   "warning",
 ];
-const SPINNER_VARIANTS = ["morph", "scale", "blur", "flip", "fade"] as const;
+const SPINNER_VARIANTS: readonly StatusSpinnerVariant[] = [
+  "morph",
+  "pathDraw",
+  "elasticPop",
+  "flipStamp",
+];
 const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
+
+const TRANSITION_DELAY_MS = 800;
+
+function usePendingTimeout() {
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearPending = useCallback(() => {
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const schedule = useCallback(
+    (callback: () => void, delayMs: number) => {
+      clearPending();
+      timerRef.current = setTimeout(() => {
+        timerRef.current = null;
+        callback();
+      }, delayMs);
+    },
+    [clearPending],
+  );
+
+  useEffect(() => clearPending, [clearPending]);
+
+  return { clearPending, schedule };
+}
+
+function OutcomeDemos() {
+  const [successStatus, setSuccessStatus] = useState<StatusButtonState>("idle");
+  const [warningStatus, setWarningStatus] = useState<StatusButtonState>("idle");
+  const [errorStatus, setErrorStatus] = useState<StatusButtonState>("idle");
+
+  const successTimer = usePendingTimeout();
+  const warningTimer = usePendingTimeout();
+  const errorTimer = usePendingTimeout();
+
+  const runSuccess = () => {
+    setSuccessStatus("loading");
+    successTimer.schedule(
+      () => setSuccessStatus("success"),
+      TRANSITION_DELAY_MS,
+    );
+  };
+
+  const resetSuccess = () => {
+    successTimer.clearPending();
+    setSuccessStatus("idle");
+  };
+
+  const runWarning = () => {
+    setWarningStatus("loading");
+    warningTimer.schedule(
+      () => setWarningStatus("warning"),
+      TRANSITION_DELAY_MS,
+    );
+  };
+
+  const runError = () => {
+    setErrorStatus("loading");
+    errorTimer.schedule(() => setErrorStatus("error"), TRANSITION_DELAY_MS);
+  };
+
+  return (
+    <Matrix columns={3}>
+      <Section
+        title="Success flow"
+        description="Click to run loading then settle on success with a morphing checkmark."
+      >
+        <div
+          data-flow="status-success-demo"
+          className="flex flex-wrap items-center gap-2"
+        >
+          <StatusButton
+            status={successStatus}
+            statusText={{
+              loading: "Saving...",
+              success: "Saved",
+            }}
+            autoResetDelay={false}
+            onClick={runSuccess}
+          >
+            Save changes
+          </StatusButton>
+          <Button
+            size="xs"
+            variant="ghost"
+            disabled={successStatus === "idle"}
+            onClick={resetSuccess}
+          >
+            Reset
+          </Button>
+        </div>
+      </Section>
+
+      <Section
+        title="Warning flow"
+        description="Settles on warning with a draining countdown ring back to idle, or click to acknowledge."
+      >
+        <StatusButton
+          status={warningStatus}
+          statusText={{
+            loading: "Checking...",
+            warning: "Review — Dismiss",
+          }}
+          onClick={runWarning}
+          onRetry={() => {
+            warningTimer.clearPending();
+            setWarningStatus("idle");
+          }}
+          onReset={() => {
+            warningTimer.clearPending();
+            setWarningStatus("idle");
+          }}
+        >
+          Publish draft
+        </StatusButton>
+      </Section>
+
+      <Section
+        title="Error flow"
+        description="Settles on error with a draining countdown ring back to idle, or click to retry."
+      >
+        <StatusButton
+          status={errorStatus}
+          statusText={{
+            loading: "Syncing...",
+            error: "Failed — Retry",
+          }}
+          onClick={runError}
+          onRetry={runError}
+          onReset={() => {
+            errorTimer.clearPending();
+            setErrorStatus("idle");
+          }}
+        >
+          Sync records
+        </StatusButton>
+      </Section>
+    </Matrix>
+  );
+}
 
 function InteractiveCycle() {
   const [status, setStatus] = useState<StatusButtonState>("idle");
+  const { clearPending, schedule } = usePendingTimeout();
+
+  const triggerDeploy = () => {
+    setStatus("loading");
+    schedule(() => setStatus("success"), TRANSITION_DELAY_MS);
+  };
+
+  const jumpToState = (next: StatusButtonState) => {
+    clearPending();
+    setStatus(next);
+  };
 
   return (
     <div data-flow="status-cycle" className="flex flex-col items-center gap-6">
@@ -46,9 +205,9 @@ function InteractiveCycle() {
             warning: "Warning — Dismiss",
           }}
           autoResetDelay={false}
-          onClick={() => setStatus("loading")}
-          onRetry={() => setStatus("loading")}
-          onReset={() => setStatus("idle")}
+          onClick={triggerDeploy}
+          onRetry={triggerDeploy}
+          onReset={() => jumpToState("idle")}
         >
           Deploy service
         </StatusButton>
@@ -63,7 +222,7 @@ function InteractiveCycle() {
             key={next}
             size="xs"
             variant={status === next ? "secondary" : "outline"}
-            onClick={() => setStatus(next)}
+            onClick={() => jumpToState(next)}
           >
             {next}
           </Button>
@@ -146,12 +305,29 @@ export const Showcase = meta.story({
   render: () => (
     <div className="flex flex-col gap-6">
       <Stage
-        category="Lifecycle"
-        subtitle="All 5 states + interactive cycle"
-        title="Async Lifecycle & Retry Controls"
-        description="Switch between states to inspect StatusSpinner morphing, disabled locking on loading/success, and interactive retry on error/warning."
-        specs={["autoResetDelay", "onRetry", "aria-live"]}
+        category="Flows"
+        subtitle="Click-to-animate outcomes"
+        title="Click-to-Animate Outcome Demos"
+        description="Click any button directly to run an 800ms loading transition into success, warning, or error with semantic tinting and radial countdown rings."
+        specs={["success", "warning", "error", "800ms loading"]}
         surface="ambient"
+        align="stretch"
+        height="fit"
+      >
+        <Card className="mx-auto w-full max-w-4xl">
+          <CardContent className="py-6">
+            <OutcomeDemos />
+          </CardContent>
+        </Card>
+      </Stage>
+
+      <Stage
+        category="Lifecycle"
+        subtitle="Interactive state cycle"
+        title="Manual State Controls & Live Async Cycle"
+        description="Click the main button to run loading → success, or use the state buttons below to jump straight to any state immediately."
+        specs={["autoResetDelay", "onRetry", "aria-live"]}
+        surface="flat"
         align="stretch"
         height="fit"
       >
@@ -159,7 +335,8 @@ export const Showcase = meta.story({
           <CardHeader>
             <CardTitle>Interactive State Cycle</CardTitle>
             <CardDescription>
-              Use the controls below to cycle every status state live.
+              Inspect StatusSpinner morphing, disabled locking on
+              loading/success, and interactive retry on error/warning.
             </CardDescription>
           </CardHeader>
           <CardContent className="py-6">
@@ -169,102 +346,89 @@ export const Showcase = meta.story({
       </Stage>
 
       <Stage
-        category="Matrix"
-        subtitle="Static snapshots & sizes"
-        title="States, Disabled & Size Ladder"
-        description="Notice loading and success remain vibrant while an explicitly disabled idle button dims to indicate unavailability."
-        specs={["xs–xl", "disabled idle", "tint variants"]}
-        surface="flat"
+        category="Snapshots"
+        subtitle="All 5 states + disabled"
+        title="Side-by-Side State Comparison"
+        description="Notice loading, success, warning, and error stay vibrant while an explicitly disabled idle button dims to indicate unavailability."
+        specs={["idle", "loading", "success", "error", "warning", "disabled"]}
+        surface="ambient"
         align="stretch"
         height="fit"
       >
         <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="py-6">
-            <Matrix columns={2}>
-              <Section
-                title="All outcome states"
-                description="Snapshot of every state with auto-reset disabled."
-              >
-                <div className="flex flex-wrap items-center gap-3">
-                  <StatusButton status="idle">Save</StatusButton>
-                  <StatusButton
-                    status="loading"
-                    statusText={{ loading: "Saving..." }}
-                  >
-                    Save
-                  </StatusButton>
-                  <StatusButton
-                    status="success"
-                    statusText={{ success: "Saved" }}
-                  >
-                    Save
-                  </StatusButton>
-                  <StatusButton
-                    status="error"
-                    autoResetDelay={false}
-                    statusText={{ error: "Retry" }}
-                  >
-                    Save
-                  </StatusButton>
-                  <StatusButton
-                    status="warning"
-                    autoResetDelay={false}
-                    statusText={{ warning: "Check" }}
-                  >
-                    Save
-                  </StatusButton>
-                  <StatusButton status="idle" disabled>
-                    Disabled
-                  </StatusButton>
-                </div>
-              </Section>
-              <Section
-                title="Size ladder"
-                description="Spinner diameter scales cleanly from xs to xl."
-              >
-                <div className="flex flex-wrap items-end gap-3">
-                  {SIZES.map((size) => (
-                    <div
-                      key={size}
-                      className="flex flex-col items-center gap-1.5"
-                    >
-                      <StatusButton
-                        size={size}
-                        status="success"
-                        statusText={{ success: "Done" }}
-                      >
-                        Save
-                      </StatusButton>
-                      <Typography
-                        as="span"
-                        color="subtle"
-                        className="font-mono text-xs uppercase"
-                      >
-                        {size}
-                      </Typography>
-                    </div>
-                  ))}
-                </div>
-              </Section>
-            </Matrix>
+          <CardHeader>
+            <CardTitle>All Outcome States</CardTitle>
+            <CardDescription>
+              Static snapshot of every state with auto-reset disabled alongside
+              an explicitly disabled idle button.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-center gap-3 py-6">
+            <StatusButton status="idle">Save</StatusButton>
+            <StatusButton
+              status="loading"
+              statusText={{ loading: "Saving..." }}
+            >
+              Save
+            </StatusButton>
+            <StatusButton status="success" statusText={{ success: "Saved" }}>
+              Save
+            </StatusButton>
+            <StatusButton
+              status="error"
+              autoResetDelay={false}
+              statusText={{ error: "Retry" }}
+            >
+              Save
+            </StatusButton>
+            <StatusButton
+              status="warning"
+              autoResetDelay={false}
+              statusText={{ warning: "Check" }}
+            >
+              Save
+            </StatusButton>
+            <StatusButton status="idle" disabled>
+              Disabled
+            </StatusButton>
           </CardContent>
         </Card>
       </Stage>
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const scope = canvasElement.querySelector<HTMLElement>(
+    const cycleScope = canvasElement.querySelector<HTMLElement>(
       '[data-flow="status-cycle"]',
     );
-    await expect(scope).not.toBeNull();
-    const region = within(scope as HTMLElement);
-    await userEvent.click(region.getByRole("button", { name: "success" }));
-    await expect(
-      region.getByRole("button", { name: "Deployed" }),
-    ).toBeDisabled();
-    await userEvent.click(region.getByRole("button", { name: "error" }));
-    await expect(
-      region.getByRole("button", { name: "Failed — Retry" }),
-    ).toBeEnabled();
+    await expect(cycleScope).not.toBeNull();
+    const cycleRegion = within(cycleScope as HTMLElement);
+    await userEvent.click(cycleRegion.getByRole("button", { name: "success" }));
+    const deployed = await cycleRegion.findByRole("button", {
+      name: "Deployed",
+    });
+    await expect(deployed).toBeDisabled();
+    await userEvent.click(cycleRegion.getByRole("button", { name: "error" }));
+    const retry = await cycleRegion.findByRole("button", {
+      name: "Failed — Retry",
+    });
+    await expect(retry).toBeEnabled();
+
+    const successScope = canvasElement.querySelector<HTMLElement>(
+      '[data-flow="status-success-demo"]',
+    );
+    await expect(successScope).not.toBeNull();
+    const successRegion = within(successScope as HTMLElement);
+    const trigger = successRegion.getByRole("button", { name: "Save changes" });
+    await userEvent.click(trigger);
+    await waitFor(async () => {
+      await expect(trigger).toHaveAttribute("data-status", "loading");
+    });
+    await waitFor(
+      async () => {
+        await expect(trigger).toHaveAttribute("data-status", "success");
+        await expect(trigger).toBeDisabled();
+      },
+      { timeout: 2500 },
+    );
   },
 });

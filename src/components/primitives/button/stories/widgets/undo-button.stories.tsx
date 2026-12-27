@@ -4,7 +4,6 @@ import { Card, CardContent } from "#components/panels/card";
 import { Matrix, Section, Stage } from "#storybook/kit";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
 
 import { UndoButton } from "../../widgets/undo-button";
 
@@ -102,34 +101,6 @@ export const Showcase = meta.story({
                 />
               </Section>
             </Matrix>
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Sizes"
-        subtitle="Trigger scale"
-        title="Button Size Ladder"
-        description="The idle trigger scales cleanly across xs–xl before morphing into the compact countdown pill."
-        specs={["xs–xl"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-wrap items-end justify-center gap-4 py-6">
-            {SIZES.map((size) => (
-              <div key={size} className="flex flex-col items-center gap-2">
-                <UndoButton size={size} label="Archive" />
-                <Typography
-                  as="span"
-                  color="subtle"
-                  className="font-mono text-xs uppercase"
-                >
-                  {size}
-                </Typography>
-              </div>
-            ))}
           </CardContent>
         </Card>
       </Stage>

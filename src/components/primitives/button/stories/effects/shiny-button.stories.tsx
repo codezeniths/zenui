@@ -316,70 +316,49 @@ export const Showcase = meta.story({
       </Stage>
 
       <Stage
-        category="States & Sizes"
-        subtitle="Scale, radii & lifecycle"
-        title="Sizes, Radii, Icons, Loading & Disabled"
-        description="Full support for xs–xl size tiers, optical radius classes, leading/trailing icons, loading spinners, and disabled states."
-        specs={["xs–xl", "rounded-full / xl / xs", "isLoading", "disabled"]}
+        category="States"
+        subtitle="Radii & lifecycle"
+        title="Radii, Icons, Loading & Disabled"
+        description="Full support for optical radius classes, leading/trailing icons, loading spinners, and disabled states."
+        specs={["rounded-full / xl / xs", "isLoading", "disabled"]}
         surface="ambient"
         align="stretch"
         height="fit"
       >
-        <div className="mx-auto grid w-full max-w-5xl gap-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Size Ladder</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-end justify-center gap-4 py-5">
-              {SIZES.map((size) => (
-                <div key={size} className="flex flex-col items-center gap-2">
-                  <ShinyButton size={size}>Action</ShinyButton>
-                  <Typography
-                    as="span"
-                    className="text-foreground-muted font-mono text-xs uppercase"
-                  >
-                    {size}
-                  </Typography>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Radii & Lifecycle States</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
-              {RADII.map((item) => (
-                <ShinyButton
-                  key={item.value}
-                  borderRadius={item.value}
-                  shineColor="var(--cyan)"
-                  size="sm"
-                >
-                  {item.label}
-                </ShinyButton>
-              ))}
+        <Card className="mx-auto w-full max-w-5xl">
+          <CardHeader>
+            <CardTitle>Radii & Lifecycle States</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
+            {RADII.map((item) => (
               <ShinyButton
-                leftIcon={<Sparkles aria-hidden="true" className="size-4" />}
-                rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}
-                shineColor="var(--amber)"
+                key={item.value}
+                borderRadius={item.value}
+                shineColor="var(--cyan)"
                 size="sm"
               >
-                With icons
+                {item.label}
               </ShinyButton>
-              <ShinyButton
-                shineColor="var(--emerald)"
-                isLoading
-                loadingText="Building..."
-                size="sm"
-              />
-              <ShinyButton disabled size="sm">
-                Disabled
-              </ShinyButton>
-            </CardContent>
-          </Card>
-        </div>
+            ))}
+            <ShinyButton
+              leftIcon={<Sparkles aria-hidden="true" className="size-4" />}
+              rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}
+              shineColor="var(--amber)"
+              size="sm"
+            >
+              With icons
+            </ShinyButton>
+            <ShinyButton
+              shineColor="var(--emerald)"
+              isLoading
+              loadingText="Building..."
+              size="sm"
+            />
+            <ShinyButton disabled size="sm">
+              Disabled
+            </ShinyButton>
+          </CardContent>
+        </Card>
       </Stage>
     </div>
   ),

@@ -270,22 +270,17 @@ export const Showcase = meta.story({
       </Stage>
 
       <Stage
-        category="States & Sizes"
-        subtitle="Scale & lifecycle"
-        title="Sizes, Loading & Disabled"
-        description="Scales proportionally from xs to xl and ignores clicks while loading or disabled."
-        specs={["xs–xl", "isLoading", "disabled"]}
+        category="States"
+        subtitle="Lifecycle"
+        title="Loading & Disabled"
+        description="Ignores pointer clicks cleanly while loading or disabled."
+        specs={["isLoading", "disabled"]}
         surface="ambient"
         align="stretch"
         height="fit"
       >
         <Card className="mx-auto w-full max-w-5xl">
           <CardContent className="flex flex-wrap items-center justify-center gap-4 py-6">
-            {SIZES.map((size) => (
-              <RippleButton key={size} size={size}>
-                {size.toUpperCase()}
-              </RippleButton>
-            ))}
             <RippleButton isLoading loadingText="Running..." size="sm" />
             <RippleButton disabled size="sm">
               Disabled

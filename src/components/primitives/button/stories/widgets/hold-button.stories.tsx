@@ -1,15 +1,9 @@
 import { expect, fireEvent, waitFor, within } from "storybook/test";
 
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
+import { Card, CardContent } from "#components/panels/card";
 import { Matrix, Section, Stage } from "#storybook/kit";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
 
 import { HoldButton, type HoldButtonVariant } from "../../widgets/hold-button";
 
@@ -100,81 +94,54 @@ export const Showcase = meta.story({
       </Stage>
 
       <Stage
-        category="Sizes & States"
-        subtitle="Scale, radii & disabled"
-        title="Sizes, Border Radii & Disabled State"
-        description="Scales across xs–xl and supports optical radii and disabled guards that block pointer and keyboard activation."
-        specs={["xs–xl", "radii", "disabled"]}
+        category="States"
+        subtitle="Radii & disabled"
+        title="Border Radii & Disabled State"
+        description="Supports optical radii and disabled guards that block pointer and keyboard activation."
+        specs={["radii", "disabled"]}
         surface="flat"
         align="stretch"
         height="fit"
       >
-        <div className="mx-auto grid w-full max-w-4xl gap-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Size Ladder</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-end justify-center gap-4 py-6">
-              {SIZES.map((size) => (
-                <div key={size} className="flex flex-col items-center gap-2">
-                  <HoldButton
-                    variant="primary"
-                    size={size}
-                    holdDuration={800}
-                    label="Hold"
-                  />
-                  <Typography
-                    as="span"
-                    color="subtle"
-                    className="font-mono text-xs uppercase"
-                  >
-                    {size}
-                  </Typography>
+        <Card className="mx-auto w-full max-w-4xl">
+          <CardContent className="py-6">
+            <Matrix columns={2}>
+              <Section
+                title="Radii"
+                description="Pill, small, and extra-small corner treatments."
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  {RADII.map((radius) => (
+                    <HoldButton
+                      key={radius}
+                      variant="success"
+                      borderRadius={radius}
+                      size="sm"
+                      label="Hold"
+                    />
+                  ))}
                 </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="py-6">
-              <Matrix columns={2}>
-                <Section
-                  title="Radii"
-                  description="Pill, small, and extra-small corner treatments."
-                >
-                  <div className="flex flex-wrap items-center gap-3">
-                    {RADII.map((radius) => (
-                      <HoldButton
-                        key={radius}
-                        variant="success"
-                        borderRadius={radius}
-                        size="sm"
-                        label="Hold"
-                      />
-                    ))}
+              </Section>
+              <Section
+                title="Disabled & Fast Hold"
+                description="Disabled blocks input; fast hold commits quickly."
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <HoldButton disabled variant="destructive" size="sm" />
+                  <div data-flow="hold-fast">
+                    <HoldButton
+                      variant="primary"
+                      holdDuration={180}
+                      label="Quick hold"
+                      completeLabel="Done"
+                      size="sm"
+                    />
                   </div>
-                </Section>
-                <Section
-                  title="Disabled & Fast Hold"
-                  description="Disabled blocks input; fast hold commits quickly."
-                >
-                  <div className="flex flex-wrap items-center gap-3">
-                    <HoldButton disabled variant="destructive" size="sm" />
-                    <div data-flow="hold-fast">
-                      <HoldButton
-                        variant="primary"
-                        holdDuration={180}
-                        label="Quick hold"
-                        completeLabel="Done"
-                        size="sm"
-                      />
-                    </div>
-                  </div>
-                </Section>
-              </Matrix>
-            </CardContent>
-          </Card>
-        </div>
+                </div>
+              </Section>
+            </Matrix>
+          </CardContent>
+        </Card>
       </Stage>
     </div>
   ),
@@ -193,6 +160,8 @@ export const Showcase = meta.story({
       { timeout: 1000 },
     );
     await fireEvent.pointerUp(button);
-    await expect(button).toHaveTextContent("Done");
+    await waitFor(async () => {
+      await expect(button).toHaveTextContent("Done");
+    });
   },
 });

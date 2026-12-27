@@ -332,64 +332,41 @@ export const Showcase = meta.story({
       </Stage>
 
       <Stage
-        category="States & Sizes"
-        subtitle="Scale, radii & lifecycle"
-        title="Sizes, Radii, Loading & Disabled"
-        description="Proportional sizing from xs to xl, custom borderRadius classes, loading spinner, and disabled state."
-        specs={["xs–xl", "radii", "isLoading", "disabled"]}
+        category="States"
+        subtitle="Radii & lifecycle"
+        title="Radii, Loading & Disabled"
+        description="Custom borderRadius classes, loading spinner, and disabled state."
+        specs={["radii", "isLoading", "disabled"]}
         surface="ambient"
         align="stretch"
         height="fit"
       >
-        <div className="mx-auto grid w-full max-w-5xl gap-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Size Ladder</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-end justify-center gap-4 py-5">
-              {SIZES.map((size) => (
-                <div key={size} className="flex flex-col items-center gap-2">
-                  <HoverBorderGradient color="primary" size={size}>
-                    Action
-                  </HoverBorderGradient>
-                  <Typography
-                    as="span"
-                    className="text-foreground-muted font-mono text-xs uppercase"
-                  >
-                    {size}
-                  </Typography>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Radii & Lifecycle States</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
-              {RADII.map((item) => (
-                <HoverBorderGradient
-                  key={item.value}
-                  color="cyan"
-                  borderRadius={item.value}
-                  size="sm"
-                >
-                  {item.label}
-                </HoverBorderGradient>
-              ))}
+        <Card className="mx-auto w-full max-w-5xl">
+          <CardHeader>
+            <CardTitle>Radii & Lifecycle States</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
+            {RADII.map((item) => (
               <HoverBorderGradient
-                color="emerald"
-                isLoading
-                loadingText="Syncing..."
+                key={item.value}
+                color="cyan"
+                borderRadius={item.value}
                 size="sm"
-              />
-              <HoverBorderGradient disabled size="sm">
-                Disabled
+              >
+                {item.label}
               </HoverBorderGradient>
-            </CardContent>
-          </Card>
-        </div>
+            ))}
+            <HoverBorderGradient
+              color="emerald"
+              isLoading
+              loadingText="Syncing..."
+              size="sm"
+            />
+            <HoverBorderGradient disabled size="sm">
+              Disabled
+            </HoverBorderGradient>
+          </CardContent>
+        </Card>
       </Stage>
     </div>
   ),
