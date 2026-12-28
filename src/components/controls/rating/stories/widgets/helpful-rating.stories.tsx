@@ -62,7 +62,7 @@ function FeedbackCaptureDemo() {
 const meta = preview.meta({
   ...title("controls", "rating", "Widgets", "helpful-rating"),
   component: HelpfulRating,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     question: "Was this page helpful?",
     successTitle: "Thanks, that helps",
@@ -88,121 +88,140 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Helpful Rating",
   render: (args) => (
-    <Stage
-      category="Widget"
-      subtitle="Interactive feedback flow"
-      title="HelpfulRating playground"
-      description="An expressive 5-level sentiment rating card with animated SVG facial feedback, contextual reason chips, an optional note textarea, and resettable confirmation."
-      specs={["5 levels", "reason chips", "optional note", "reduced motion"]}
-      surface="ambient"
-      height="medium"
-    >
-      <HelpfulRating {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Stage
-        category="Stage 1"
-        subtitle="Selection → reasons → submission"
-        title="Default prompt & interactive capture"
-        description="Pick any sentiment level from Awful to Love it, toggle tailored reason chips, enter an optional note, submit to preview the structured payload, and reset to answer again."
-        specs={["radiogroup", "chip toggles", "payload preview", "reset flow"]}
+        category="Widget"
+        subtitle="Interactive feedback flow"
+        title="HelpfulRating playground"
+        description="An expressive 5-level sentiment rating card with animated SVG facial feedback, contextual reason chips, an optional note textarea, and resettable confirmation."
+        specs={["5 levels", "reason chips", "optional note", "reduced motion"]}
         surface="ambient"
-        align="stretch"
-        height="fit"
+        height="medium"
       >
-        <FeedbackCaptureDemo />
+        <HelpfulRating {...args} />
       </Stage>
 
-      <Stage
-        category="Stage 2"
-        subtitle="Low & high sentiment branches"
-        title="Contextual feedback expansion & confirmation"
-        description="Ratings below Okay reveal troubleshooting reasons ('What went wrong?'), while Okay and above reveal positive highlights ('What helped most?'). Switching polarity clears stale chips automatically."
-        specs={["lowReasons", "highReasons", "note textarea", "confirmation"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Typography
-                variant="label"
-                className="text-foreground-emphasis font-semibold"
-              >
-                Troubleshooting Prompt
-              </Typography>
-              <HelpfulRating
-                question="Did this guide unblock you?"
-                subtext="Pick a face to share details"
-                lowReasons={[
-                  "Hard to follow",
-                  "Missing an example",
-                  "Out of date",
-                  "Code didn't work",
-                ]}
-                highReasons={["Clear steps", "Good examples", "Found it fast"]}
-              />
-            </CardContent>
-          </Card>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        <Stage
+          category="Stage 1"
+          subtitle="Selection → reasons → submission"
+          title="Default prompt & interactive capture"
+          description="Pick any sentiment level from Awful to Love it, toggle tailored reason chips, enter an optional note, submit to preview the structured payload, and reset to answer again."
+          specs={[
+            "radiogroup",
+            "chip toggles",
+            "payload preview",
+            "reset flow",
+          ]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <FeedbackCaptureDemo />
+        </Stage>
 
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Typography
-                variant="label"
-                className="text-foreground-emphasis font-semibold"
-              >
-                Compact Card Context
-              </Typography>
-              <HelpfulRating
-                question="Rate the API reference"
-                successTitle="Feedback received"
-                successSubtext="Thanks for helping us improve."
-                lowReasons={["Missing types", "Unclear params", "Broken link"]}
-                highReasons={["Accurate types", "Clear examples", "Easy scan"]}
-              />
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
+        <Stage
+          category="Stage 2"
+          subtitle="Low & high sentiment branches"
+          title="Contextual feedback expansion & confirmation"
+          description="Ratings below Okay reveal troubleshooting reasons ('What went wrong?'), while Okay and above reveal positive highlights ('What helped most?'). Switching polarity clears stale chips automatically."
+          specs={["lowReasons", "highReasons", "note textarea", "confirmation"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={2}>
+            <Card variant="default" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Typography
+                  variant="label"
+                  className="text-foreground-emphasis font-semibold"
+                >
+                  Troubleshooting Prompt
+                </Typography>
+                <HelpfulRating
+                  question="Did this guide unblock you?"
+                  subtext="Pick a face to share details"
+                  lowReasons={[
+                    "Hard to follow",
+                    "Missing an example",
+                    "Out of date",
+                    "Code didn't work",
+                  ]}
+                  highReasons={[
+                    "Clear steps",
+                    "Good examples",
+                    "Found it fast",
+                  ]}
+                />
+              </CardContent>
+            </Card>
 
-      <Stage
-        category="Stage 3"
-        subtitle="Domain-specific copy"
-        title="Custom question & reason sets"
-        description="Tailor the question, helper subtext, reason chip sets, and confirmation message for release pulse checks, support tickets, or onboarding surveys."
-        specs={["question", "subtext", "successTitle", "successSubtext"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto grid w-full max-w-4xl grid-cols-1 justify-items-center gap-6 md:grid-cols-2">
-          <HelpfulRating
-            question="How was this release?"
-            subtext="Share a quick pulse check"
-            lowReasons={["Regression", "Slow build", "Breaking change"]}
-            highReasons={["Faster startup", "Clean API", "Great docs"]}
-            successTitle="Pulse recorded"
-            successSubtext="Shared with the release team."
-          />
-          <HelpfulRating
-            question="Did this solve your issue?"
-            subtext="Rate your support experience"
-            lowReasons={["Still blocked", "Unclear steps", "Wrong topic"]}
-            highReasons={["Fixed immediately", "Helpful guide", "Clear answer"]}
-            successTitle="Thanks for rating"
-            successSubtext="Your note helps improve support."
-          />
-        </div>
-      </Stage>
+            <Card variant="default" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Typography
+                  variant="label"
+                  className="text-foreground-emphasis font-semibold"
+                >
+                  Compact Card Context
+                </Typography>
+                <HelpfulRating
+                  question="Rate the API reference"
+                  successTitle="Feedback received"
+                  successSubtext="Thanks for helping us improve."
+                  lowReasons={[
+                    "Missing types",
+                    "Unclear params",
+                    "Broken link",
+                  ]}
+                  highReasons={[
+                    "Accurate types",
+                    "Clear examples",
+                    "Easy scan",
+                  ]}
+                />
+              </CardContent>
+            </Card>
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 3"
+          subtitle="Domain-specific copy"
+          title="Custom question & reason sets"
+          description="Tailor the question, helper subtext, reason chip sets, and confirmation message for release pulse checks, support tickets, or onboarding surveys."
+          specs={["question", "subtext", "successTitle", "successSubtext"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div className="mx-auto grid w-full max-w-4xl grid-cols-1 justify-items-center gap-6 md:grid-cols-2">
+            <HelpfulRating
+              question="How was this release?"
+              subtext="Share a quick pulse check"
+              lowReasons={["Regression", "Slow build", "Breaking change"]}
+              highReasons={["Faster startup", "Clean API", "Great docs"]}
+              successTitle="Pulse recorded"
+              successSubtext="Shared with the release team."
+            />
+            <HelpfulRating
+              question="Did this solve your issue?"
+              subtext="Rate your support experience"
+              lowReasons={["Still blocked", "Unclear steps", "Wrong topic"]}
+              highReasons={[
+                "Fixed immediately",
+                "Helpful guide",
+                "Clear answer",
+              ]}
+              successTitle="Thanks for rating"
+              successSubtext="Your note helps improve support."
+            />
+          </div>
+        </Stage>
+      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {

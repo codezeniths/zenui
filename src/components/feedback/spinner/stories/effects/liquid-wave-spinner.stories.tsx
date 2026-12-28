@@ -50,7 +50,7 @@ const DEFAULT_COLOR: SpinnerEffectColor = COLORS[0] ?? "primary";
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "liquid-wave-spinner"),
   component: LiquidWaveSpinner,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     size: "md",
     color: DEFAULT_COLOR,
@@ -76,28 +76,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Liquid Wave Spinner",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="LiquidWaveSpinner"
-      title="Interactive Playground"
-      description="Circular fluid vessel with dual out-of-phase SVG wave paths and character-by-character status text morphing."
-      specs={["dual wave layers", "TextMorph", "17 colors"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <LiquidWaveSpinner {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="LiquidWaveSpinner"
+        title="Interactive Playground"
+        description="Circular fluid vessel with dual out-of-phase SVG wave paths and character-by-character status text morphing."
+        specs={["dual wave layers", "TextMorph", "17 colors"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <LiquidWaveSpinner {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default appearance"

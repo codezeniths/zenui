@@ -155,7 +155,7 @@ function SlideCard({
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "flip-carousel"),
   component: FlipCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     axis: "y",
     glare: true,
@@ -180,49 +180,44 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Flip Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="FlipCarousel"
-      title="Interactive Playground"
-      description="180-degree flipping card carousel with backface culling, dynamic Z-arc lift, semantic specular glare sheen, and floor shadow elevation."
-      specs={["data-effect=flip", "perspective: 1200px", "axis: y / x"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <div className="mx-auto w-full max-w-md pb-8">
-        <FlipCarousel
-          key={`${args.axis}-${String(args.glare)}-${args.maxGlare}-${args.lift}-${String(args.shadow)}-${String(args.opts?.loop)}`}
-          {...args}
-          aria-label="Flip carousel playground"
-        >
-          <CarouselContent>
-            {SLIDES.map((slide) => (
-              <CarouselItem key={slide.id}>
-                <SlideCard slide={slide} />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <div className="mt-7 flex w-full items-center justify-between gap-3">
-            <CarouselDots variant="fraction" />
-            <div className="flex items-center gap-2">
-              <CarouselPrevious placement="inline" size="icon-sm-full" />
-              <CarouselNext placement="inline" size="icon-sm-full" />
-            </div>
-          </div>
-        </FlipCarousel>
-      </div>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="FlipCarousel"
+        title="Interactive Playground"
+        description="180-degree flipping card carousel with backface culling, dynamic Z-arc lift, semantic specular glare sheen, and floor shadow elevation."
+        specs={["data-effect=flip", "perspective: 1200px", "axis: y / x"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <div className="mx-auto w-full max-w-md pb-8">
+          <FlipCarousel
+            key={`${args.axis}-${String(args.glare)}-${args.maxGlare}-${args.lift}-${String(args.shadow)}-${String(args.opts?.loop)}`}
+            {...args}
+            aria-label="Flip carousel playground"
+          >
+            <CarouselContent>
+              {SLIDES.map((slide) => (
+                <CarouselItem key={slide.id}>
+                  <SlideCard slide={slide} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <div className="mt-7 flex w-full items-center justify-between gap-3">
+              <CarouselDots variant="fraction" />
+              <div className="flex items-center gap-2">
+                <CarouselPrevious placement="inline" size="icon-sm-full" />
+                <CarouselNext placement="inline" size="icon-sm-full" />
+              </div>
+            </div>
+          </FlipCarousel>
+        </div>
+      </Stage>
+
       <Stage
         category="Axis"
         subtitle="Horizontal & vertical flip"

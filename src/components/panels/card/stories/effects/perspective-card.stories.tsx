@@ -21,7 +21,7 @@ const CARD_VARIANTS = ["default", "elevated", "outline"] as const;
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "perspective-card"),
   component: PerspectiveCard,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     className: "w-full max-w-md",
   },
@@ -33,66 +33,61 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Perspective Card",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="PerspectiveCard"
-      title="Interactive Playground"
-      description="Hover across the card to tilt the stage and lift individual CardItem children along separate Z planes."
-      specs={[
-        "zen-card-perspective-1000",
-        "zen-card-preserve-3d",
-        "Z-axis layers",
-      ]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <PerspectiveCard {...args} containerClassName="py-2 w-full">
-        <CardBody variant="elevated" className="w-full">
-          <PerspectiveCardHeader translateZ={30}>
-            <div className="flex w-full items-center justify-between gap-2">
-              <PerspectiveCardTitle translateZ={50}>
-                Floating layer card
-              </PerspectiveCardTitle>
-              <CardItem translateZ={40}>
-                <Badge variant="tint" color="primary" size="sm">
-                  3D Depth
-                </Badge>
-              </CardItem>
-            </div>
-            <PerspectiveCardDescription translateZ={60}>
-              Each child floats at its own translateZ offset on hover.
-            </PerspectiveCardDescription>
-          </PerspectiveCardHeader>
-          <PerspectiveCardContent translateZ={45}>
-            <div className="border-line bg-card-inset rounded-lg border p-4">
-              <Typography variant="subtext" color="muted">
-                Direct DOM transforms keep hover tracking snappy without React
-                re-renders on pointer move.
-              </Typography>
-            </div>
-          </PerspectiveCardContent>
-          <PerspectiveCardFooter translateZ={25}>
-            <Typography variant="fineprint" color="muted">
-              Reduced-motion flattens all offsets to 0.
-            </Typography>
-            <Badge variant="surface" size="xs">
-              Z: 25–60px
-            </Badge>
-          </PerspectiveCardFooter>
-        </CardBody>
-      </PerspectiveCard>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="PerspectiveCard"
+        title="Interactive Playground"
+        description="Hover across the card to tilt the stage and lift individual CardItem children along separate Z planes."
+        specs={[
+          "zen-card-perspective-1000",
+          "zen-card-preserve-3d",
+          "Z-axis layers",
+        ]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <PerspectiveCard {...args} containerClassName="py-2 w-full">
+          <CardBody variant="elevated" className="w-full">
+            <PerspectiveCardHeader translateZ={30}>
+              <div className="flex w-full items-center justify-between gap-2">
+                <PerspectiveCardTitle translateZ={50}>
+                  Floating layer card
+                </PerspectiveCardTitle>
+                <CardItem translateZ={40}>
+                  <Badge variant="tint" color="primary" size="sm">
+                    3D Depth
+                  </Badge>
+                </CardItem>
+              </div>
+              <PerspectiveCardDescription translateZ={60}>
+                Each child floats at its own translateZ offset on hover.
+              </PerspectiveCardDescription>
+            </PerspectiveCardHeader>
+            <PerspectiveCardContent translateZ={45}>
+              <div className="border-line bg-card-inset rounded-lg border p-4">
+                <Typography variant="subtext" color="muted">
+                  Direct DOM transforms keep hover tracking snappy without React
+                  re-renders on pointer move.
+                </Typography>
+              </div>
+            </PerspectiveCardContent>
+            <PerspectiveCardFooter translateZ={25}>
+              <Typography variant="fineprint" color="muted">
+                Reduced-motion flattens all offsets to 0.
+              </Typography>
+              <Badge variant="surface" size="xs">
+                Z: 25–60px
+              </Badge>
+            </PerspectiveCardFooter>
+          </CardBody>
+        </PerspectiveCard>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

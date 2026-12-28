@@ -11,7 +11,7 @@ import { TearButton } from "../../widgets/tear-button";
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "tear-button"),
   component: TearButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     label: "SUMMER PASS • 20% OFF",
     stubLabel: "TEAR",
@@ -36,32 +36,28 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Tear Button",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="TearButton"
-      title="Interactive Playground"
-      description="Drag the perforated stub downward—or focus it and press Enter/Space—to tear along the fibrous edge and reveal the hidden demo code."
-      specs={["torn-edge mask", "SAVE20-DEMO", "keyboard safe"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <div className="flex flex-col items-center gap-3">
-        <TearButton {...args} />
-        <Typography variant="fineprint" color="subtle">
-          Drag the stub down or focus it and press Enter.
-        </Typography>
-      </div>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="TearButton"
+        title="Interactive Playground"
+        description="Drag the perforated stub downward—or focus it and press Enter/Space—to tear along the fibrous edge and reveal the hidden demo code."
+        specs={["torn-edge mask", "SAVE20-DEMO", "keyboard safe"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <div className="flex flex-col items-center gap-3">
+          <TearButton {...args} />
+          <Typography variant="fineprint" color="subtle">
+            Drag the stub down or focus it and press Enter.
+          </Typography>
+        </div>
+      </Stage>
+
       <Stage
         category="Gesture"
         subtitle="Default perforated ticket"

@@ -118,7 +118,7 @@ function TickerCard({
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "marquee-carousel"),
   component: MarqueeCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     speed: 1.5,
     direction: "forward",
@@ -156,43 +156,38 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Marquee Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="MarqueeCarousel"
-      title="Interactive Playground"
-      description="Continuous linear marquee stream with C1-smooth momentum deceleration on hover or focus and seamless spin-up on leave."
-      specs={["data-effect=marquee", "stopOnHover", "direction"]}
-      surface="ambient"
-      align="stretch"
-      height="fit"
-    >
-      <MarqueeCarousel
-        key={`${args.speed}-${args.direction}-${String(args.playOnInit)}-${String(args.stopOnHover)}-${args.hoverStopDuration}-${args.hoverResumeDuration}-${String(args.stopOnFocusIn)}-${String(args.stopOnInteraction)}-${args.startDelay}`}
-        {...args}
-        aria-label="Marquee carousel playground"
-      >
-        <CarouselContent>
-          {TICKER_ITEMS.map((item) => (
-            <CarouselItem
-              key={item.id}
-              className="basis-1/2 sm:basis-1/3 lg:basis-1/4"
-            >
-              <TickerCard item={item} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-      </MarqueeCarousel>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="MarqueeCarousel"
+        title="Interactive Playground"
+        description="Continuous linear marquee stream with C1-smooth momentum deceleration on hover or focus and seamless spin-up on leave."
+        specs={["data-effect=marquee", "stopOnHover", "direction"]}
+        surface="ambient"
+        align="stretch"
+        height="fit"
+      >
+        <MarqueeCarousel
+          key={`${args.speed}-${args.direction}-${String(args.playOnInit)}-${String(args.stopOnHover)}-${args.hoverStopDuration}-${args.hoverResumeDuration}-${String(args.stopOnFocusIn)}-${String(args.stopOnInteraction)}-${args.startDelay}`}
+          {...args}
+          aria-label="Marquee carousel playground"
+        >
+          <CarouselContent>
+            {TICKER_ITEMS.map((item) => (
+              <CarouselItem
+                key={item.id}
+                className="basis-1/2 sm:basis-1/3 lg:basis-1/4"
+              >
+                <TickerCard item={item} />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </MarqueeCarousel>
+      </Stage>
+
       <Stage
         category="Direction"
         subtitle="Forward vs. backward streams"

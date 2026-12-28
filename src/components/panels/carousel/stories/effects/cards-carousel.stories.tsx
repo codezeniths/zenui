@@ -187,7 +187,7 @@ function SlideCard({
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "cards-carousel"),
   component: CardsCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     stackOffset: 12,
     scaleStep: 0.05,
@@ -208,49 +208,44 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Cards Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="CardsCarousel"
-      title="Interactive Playground"
-      description="Stacked card deck carousel where upcoming slides recede along the vertical and Z axes while dismissed slides rotate cleanly off the front."
-      specs={["data-effect=cards", "perspective: 1200px", "stackOffset"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <div className="mx-auto w-full max-w-md pt-6">
-        <CardsCarousel
-          key={`${args.orientation}-${args.stackOffset}-${args.scaleStep}-${args.maxVisible}-${String(args.opts?.loop)}`}
-          {...args}
-          aria-label="Cards carousel playground"
-        >
-          <CarouselContent>
-            {SLIDES.map((slide) => (
-              <CarouselItem key={slide.id}>
-                <SlideCard slide={slide} />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <CarouselDots variant="fraction" />
-            <div className="flex items-center gap-2">
-              <CarouselPrevious placement="inline" size="icon-sm-full" />
-              <CarouselNext placement="inline" size="icon-sm-full" />
-            </div>
-          </div>
-        </CardsCarousel>
-      </div>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="CardsCarousel"
+        title="Interactive Playground"
+        description="Stacked card deck carousel where upcoming slides recede along the vertical and Z axes while dismissed slides rotate cleanly off the front."
+        specs={["data-effect=cards", "perspective: 1200px", "stackOffset"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <div className="mx-auto w-full max-w-md pt-6">
+          <CardsCarousel
+            key={`${args.orientation}-${args.stackOffset}-${args.scaleStep}-${args.maxVisible}-${String(args.opts?.loop)}`}
+            {...args}
+            aria-label="Cards carousel playground"
+          >
+            <CarouselContent>
+              {SLIDES.map((slide) => (
+                <CarouselItem key={slide.id}>
+                  <SlideCard slide={slide} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <div className="mt-5 flex items-center justify-between gap-3">
+              <CarouselDots variant="fraction" />
+              <div className="flex items-center gap-2">
+                <CarouselPrevious placement="inline" size="icon-sm-full" />
+                <CarouselNext placement="inline" size="icon-sm-full" />
+              </div>
+            </div>
+          </CardsCarousel>
+        </div>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default horizontal deck"

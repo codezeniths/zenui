@@ -441,7 +441,7 @@ function DiaShowcase() {
 const meta = preview.meta({
   ...title("primitives", "typography", "Effects", "dia-text-reveal"),
   component: DiaTextReveal,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     text: "Revealed with clarity",
     preset: "primary",
@@ -473,25 +473,24 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Dia Text Reveal",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="DiaTextReveal"
-      title="Interactive Playground"
-      description="Tune the travelling gradient band across all 25 presets, base ink token, sweep duration, delay, cycling repeat behavior, and layout width lock."
-      specs={["17 role presets", "8 nav presets", "reduced-motion safe"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <DiaTextReveal {...args} weight="bold" />
-    </Stage>
-  ),
-});
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="DiaTextReveal"
+        title="Interactive Playground"
+        description="Tune the travelling gradient band across all 25 presets, base ink token, sweep duration, delay, cycling repeat behavior, and layout width lock."
+        specs={["17 role presets", "8 nav presets", "reduced-motion safe"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <DiaTextReveal {...args} weight="bold" />
+      </Stage>
 
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => <DiaShowcase />,
+      <DiaShowcase />
+    </div>
+  ),
 });

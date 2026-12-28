@@ -30,7 +30,7 @@ const TWO_TONE_PAIRS = [
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "gradient-hover-border"),
   component: GradientHoverCard,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     tone: "primary",
     gradientSize: 160,
@@ -57,54 +57,49 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Gradient Hover Border",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="GradientHoverCard"
-      title="Interactive Playground"
-      description="Move your pointer along the card perimeter to illuminate the masked hairline border beam."
-      specs={[
-        "zen-gradient-hover-border",
-        "mask-composite: exclude",
-        "17 tones",
-      ]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <GradientHoverCard {...args} className="w-full max-w-md">
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>Cursor-tracking border</CardTitle>
-            <Badge
-              variant="tint"
-              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-              size="sm"
-            >
-              Hover edge
-            </Badge>
-          </div>
-          <CardDescription>
-            Subtle hairline illumination that fades smoothly in place on exit.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Typography variant="subtext" color="muted">
-            Supports single-tone highlights or dual gradientFrom/gradientTo
-            sweeps.
-          </Typography>
-        </CardContent>
-      </GradientHoverCard>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="GradientHoverCard"
+        title="Interactive Playground"
+        description="Move your pointer along the card perimeter to illuminate the masked hairline border beam."
+        specs={[
+          "zen-gradient-hover-border",
+          "mask-composite: exclude",
+          "17 tones",
+        ]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <GradientHoverCard {...args} className="w-full max-w-md">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-2">
+              <CardTitle>Cursor-tracking border</CardTitle>
+              <Badge
+                variant="tint"
+                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+                size="sm"
+              >
+                Hover edge
+              </Badge>
+            </div>
+            <CardDescription>
+              Subtle hairline illumination that fades smoothly in place on exit.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Typography variant="subtext" color="muted">
+              Supports single-tone highlights or dual gradientFrom/gradientTo
+              sweeps.
+            </Typography>
+          </CardContent>
+        </GradientHoverCard>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

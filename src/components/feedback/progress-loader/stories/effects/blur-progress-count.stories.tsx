@@ -153,7 +153,7 @@ function BlurCountRampShowcase() {
 const meta = preview.meta({
   ...title("feedback", "progress-loader", "Effects", "blur-progress-count"),
   component: BlurProgressCount,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     value: 64,
     unit: "%",
@@ -174,32 +174,27 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Blur Progress Count",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="BlurProgressCount"
-      title="Interactive Playground"
-      description="Tune target value, unit suffix, optical velocity blur, semantic color tint, and accessibility flags."
-      specs={["motion/react spring", "velocity blur", "17 color roles"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <BlurProgressCount
-        {...args}
-        className="text-6xl"
-        unitClassName="text-2xl"
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="BlurProgressCount"
+        title="Interactive Playground"
+        description="Tune target value, unit suffix, optical velocity blur, semantic color tint, and accessibility flags."
+        specs={["motion/react spring", "velocity blur", "17 color roles"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <BlurProgressCount
+          {...args}
+          className="text-6xl"
+          unitClassName="text-2xl"
+        />
+      </Stage>
+
       <Stage
         category="Motion"
         subtitle="Smooth ramp controls"

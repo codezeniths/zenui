@@ -9,7 +9,7 @@ import { Typography } from "#components/primitives/typography";
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "canvas-reveal-effect"),
   component: CanvasRevealEffect,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     animationSpeed: 0.6,
     dotSize: 3,
@@ -31,34 +31,28 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
-  tags: ["!test"],
+export const Overview = meta.story({
+  name: "Canvas Reveal Effect",
   render: (args) => (
-    <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-      <CanvasRevealEffect {...args} />
-      <Card variant="elevated" className="relative max-w-md">
-        <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-          <Badge variant="tint" color="cyan" size="xs">
-            canvas-reveal-effect
-          </Badge>
-          <Typography variant="h4" color="heading">
-            Dot-matrix GLSL3 reveal
-          </Typography>
-          <Typography variant="subtext" color="muted">
-            Powered by React Three Fiber with custom shader blending and a
-            reduced-motion freeze frame.
-          </Typography>
-        </CardContent>
-      </Card>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
+        <CanvasRevealEffect {...args} />
+        <Card variant="elevated" className="relative max-w-md">
+          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
+            <Badge variant="tint" color="cyan" size="xs">
+              canvas-reveal-effect
+            </Badge>
+            <Typography variant="h4" color="heading">
+              Dot-matrix GLSL3 reveal
+            </Typography>
+            <Typography variant="subtext" color="muted">
+              Powered by React Three Fiber with custom shader blending and a
+              reduced-motion freeze frame.
+            </Typography>
+          </CardContent>
+        </Card>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="R3F shader backdrop"

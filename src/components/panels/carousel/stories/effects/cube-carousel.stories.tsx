@@ -155,7 +155,7 @@ function FaceCard({
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "cube-carousel"),
   component: CubeCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     shadow: true,
     brightnessModifier: 0.7,
@@ -176,49 +176,44 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Cube Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="CubeCarousel"
-      title="Interactive Playground"
-      description="Four-sided 3D rotating cube carousel with dynamic face shading and an optional semantic scrim floor shadow."
-      specs={["data-effect=cube", "perspective: 1200px", "floor shadow"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <div className="mx-auto w-full max-w-sm pb-8">
-        <CubeCarousel
-          key={`${String(args.shadow)}-${args.brightnessModifier}-${String(args.opts?.loop)}`}
-          {...args}
-          aria-label="Cube carousel playground"
-        >
-          <CarouselContent>
-            {FACES.map((face) => (
-              <CarouselItem key={face.id}>
-                <FaceCard face={face} />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <div className="mt-8 flex w-full items-center justify-between gap-3">
-            <CarouselDots variant="fraction" />
-            <div className="flex items-center gap-2">
-              <CarouselPrevious placement="inline" size="icon-sm-full" />
-              <CarouselNext placement="inline" size="icon-sm-full" />
-            </div>
-          </div>
-        </CubeCarousel>
-      </div>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="CubeCarousel"
+        title="Interactive Playground"
+        description="Four-sided 3D rotating cube carousel with dynamic face shading and an optional semantic scrim floor shadow."
+        specs={["data-effect=cube", "perspective: 1200px", "floor shadow"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <div className="mx-auto w-full max-w-sm pb-8">
+          <CubeCarousel
+            key={`${String(args.shadow)}-${args.brightnessModifier}-${String(args.opts?.loop)}`}
+            {...args}
+            aria-label="Cube carousel playground"
+          >
+            <CarouselContent>
+              {FACES.map((face) => (
+                <CarouselItem key={face.id}>
+                  <FaceCard face={face} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <div className="mt-8 flex w-full items-center justify-between gap-3">
+              <CarouselDots variant="fraction" />
+              <div className="flex items-center gap-2">
+                <CarouselPrevious placement="inline" size="icon-sm-full" />
+                <CarouselNext placement="inline" size="icon-sm-full" />
+              </div>
+            </div>
+          </CubeCarousel>
+        </div>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default cube prism"

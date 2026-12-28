@@ -235,7 +235,7 @@ function InteractiveCycle() {
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "status-button"),
   component: StatusButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: fixtures.actions.save,
     status: "idle",
@@ -275,35 +275,31 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Status Button",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="StatusButton"
-      title="Interactive Playground"
-      description="Composes StatusSpinner with semantic tint variants, radial countdown draining, and interactive retry flows."
-      specs={["idle", "loading", "success", "error", "warning"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <StatusButton
-        {...args}
-        statusText={{
-          loading: "Saving...",
-          success: fixtures.messages.saved,
-          error: fixtures.messages.error,
-          warning: "Review required",
-        }}
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="StatusButton"
+        title="Interactive Playground"
+        description="Composes StatusSpinner with semantic tint variants, radial countdown draining, and interactive retry flows."
+        specs={["idle", "loading", "success", "error", "warning"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <StatusButton
+          {...args}
+          statusText={{
+            loading: "Saving...",
+            success: fixtures.messages.saved,
+            error: fixtures.messages.error,
+            warning: "Review required",
+          }}
+        />
+      </Stage>
+
       <Stage
         category="Flows"
         subtitle="Click-to-animate outcomes"

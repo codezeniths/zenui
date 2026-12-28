@@ -46,7 +46,7 @@ const TAGS = [
 const meta = preview.meta({
   ...title("primitives", "typography", "Effects", "animated-shiny-text"),
   component: AnimatedShinyText,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Introducing design system release notes",
     preset: "primary",
@@ -69,32 +69,27 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Animated Shiny Text",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="AnimatedShinyText"
-      title="Interactive Playground"
-      description="Tune role preset, shimmer beam width, specular highlight override, cycle duration, and rendered element tag."
-      specs={["17 role presets", "--shiny-width", "reduced-motion safe"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <AnimatedShinyText
-        {...args}
-        shineColor={args.shineColor || undefined}
-        weight="semibold"
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="AnimatedShinyText"
+        title="Interactive Playground"
+        description="Tune role preset, shimmer beam width, specular highlight override, cycle duration, and rendered element tag."
+        specs={["17 role presets", "--shiny-width", "reduced-motion safe"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <AnimatedShinyText
+          {...args}
+          shineColor={args.shineColor || undefined}
+          weight="semibold"
+        />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Specular primary sweep"

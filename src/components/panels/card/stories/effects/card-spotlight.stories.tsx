@@ -24,7 +24,7 @@ const CARD_VARIANTS = ["default", "elevated", "outline"] as const;
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "card-spotlight"),
   component: CardSpotlight,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     tone: "primary",
     radius: 350,
@@ -52,50 +52,45 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Card Spotlight",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="CardSpotlight"
-      title="Interactive Playground"
-      description="Move your pointer across the card to reveal an animated semantic-tinted dot matrix beneath the cursor."
-      specs={["2D canvas matrix", "radial ripple pulse", "17 tones"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <CardSpotlight {...args} className="w-full max-w-md">
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>Spotlight dot matrix</CardTitle>
-            <Badge
-              variant="tint"
-              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-              size="sm"
-            >
-              Hover me
-            </Badge>
-          </div>
-          <CardDescription>
-            Zero-dependency canvas recreating the CanvasRevealEffect ripple.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Typography variant="subtext" color="muted">
-            Adjust spotlight radius, dot size, animation speed, and semantic
-            tone using Controls.
-          </Typography>
-        </CardContent>
-      </CardSpotlight>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="CardSpotlight"
+        title="Interactive Playground"
+        description="Move your pointer across the card to reveal an animated semantic-tinted dot matrix beneath the cursor."
+        specs={["2D canvas matrix", "radial ripple pulse", "17 tones"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <CardSpotlight {...args} className="w-full max-w-md">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-2">
+              <CardTitle>Spotlight dot matrix</CardTitle>
+              <Badge
+                variant="tint"
+                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+                size="sm"
+              >
+                Hover me
+              </Badge>
+            </div>
+            <CardDescription>
+              Zero-dependency canvas recreating the CanvasRevealEffect ripple.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Typography variant="subtext" color="muted">
+              Adjust spotlight radius, dot size, animation speed, and semantic
+              tone using Controls.
+            </Typography>
+          </CardContent>
+        </CardSpotlight>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

@@ -56,7 +56,7 @@ function InteractiveHoverStage() {
 const meta = preview.meta({
   ...title("primitives", "typography", "Widgets", "text-hover-effect"),
   component: TextHoverEffect,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     text: "ZEN",
     preset: "primary",
@@ -75,34 +75,30 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Text Hover Effect",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="TextHoverEffect"
-      title="Interactive Playground"
-      description="Move your pointer across the SVG lettering to illuminate the radial gradient mask."
-      specs={["SVG mask", "17 presets", "sr-only text"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <div className="border-line bg-card flex h-64 w-full max-w-3xl flex-col items-center justify-center gap-2 rounded-2xl border px-6 py-4">
-        <div className="flex w-full flex-1 items-center justify-center">
-          <TextHoverEffect {...args} />
-        </div>
-        <Typography variant="caption" color="subtle">
-          Move your cursor across the lettering
-        </Typography>
-      </div>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="TextHoverEffect"
+        title="Interactive Playground"
+        description="Move your pointer across the SVG lettering to illuminate the radial gradient mask."
+        specs={["SVG mask", "17 presets", "sr-only text"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <div className="border-line bg-card flex h-64 w-full max-w-3xl flex-col items-center justify-center gap-2 rounded-2xl border px-6 py-4">
+          <div className="flex w-full flex-1 items-center justify-center">
+            <TextHoverEffect {...args} />
+          </div>
+          <Typography variant="caption" color="subtle">
+            Move your cursor across the lettering
+          </Typography>
+        </div>
+      </Stage>
+
       <Stage
         category="Interactive"
         subtitle="17 role switcher"

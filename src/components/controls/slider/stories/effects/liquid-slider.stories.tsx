@@ -97,7 +97,7 @@ function ControlledPourDemo() {
 const meta = preview.meta({
   ...title("controls", "slider", "Effects", "liquid-slider"),
   component: LiquidSlider,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     value: 1250,
     min: 0,
@@ -130,215 +130,213 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Liquid Slider",
   render: ({ value, min, max, step, ...args }) => (
-    <Stage
-      category="Effects"
-      subtitle="LiquidSlider"
-      title="Interactive Playground"
-      description="Tune level, range, step, unit, label, semantic fluid tone, vessel finish, size, and error or locked states. Drag vertically inside the cylinder or use arrow keys."
-      specs={["1D wave physics", "rising bubbles", "17 tones", "keyboard"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <LiquidSlider
-        key={`${value}-${min}-${max}-${step}`}
-        defaultValue={value}
-        min={min}
-        max={max}
-        step={step}
-        {...args}
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Stage
-        category="Stage 1"
-        subtitle="Interactive pour & bubble physics"
-        title="Controlled pour with quick-pour presets"
-        description="Drag vertically inside the cylinder to stir the fluid surface or tap quick-pour presets to trigger spring-driven level rises and rising bubbles."
-        specs={[
-          "controlled value",
-          "1D wave physics + bubbles",
-          "keyboard accessible",
-        ]}
+        category="Effects"
+        subtitle="LiquidSlider"
+        title="Interactive Playground"
+        description="Tune level, range, step, unit, label, semantic fluid tone, vessel finish, size, and error or locked states. Drag vertically inside the cylinder or use arrow keys."
+        specs={["1D wave physics", "rising bubbles", "17 tones", "keyboard"]}
         surface="ambient"
-        align="stretch"
-        height="fit"
+        align="center"
+        height="medium"
       >
-        <Card variant="section" className="mx-auto w-full max-w-2xl">
-          <CardContent className="flex justify-center py-8">
-            <ControlledPourDemo />
-          </CardContent>
-        </Card>
+        <LiquidSlider
+          key={`${value}-${min}-${max}-${step}`}
+          defaultValue={value}
+          min={min}
+          max={max}
+          step={step}
+          {...args}
+        />
       </Stage>
 
-      <Stage
-        category="Stage 2"
-        subtitle="Full 17-role semantic & categorical palette"
-        title="All 17 fluid tones"
-        description="Fluid body, bright meniscus mix, and glass depth adapt automatically across every semantic and categorical palette token in both light and dark modes."
-        specs={["17 palette roles", "automatic meniscus mix"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={4}>
-          {LIQUID_SLIDER_TONES.map((tone, index) => (
-            <Card key={tone} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-3 p-4">
-                <LiquidSlider
-                  label={TONE_LABELS[tone]}
-                  defaultValue={35 + ((index * 13) % 55)}
-                  min={0}
-                  max={100}
-                  step={5}
-                  unit="%"
-                  tone={tone}
-                  size="sm"
-                />
-                <Badge
-                  variant="tint"
-                  color={tone}
-                  size="xs"
-                  className="font-mono"
-                >
-                  {tone}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        <Stage
+          category="Stage 1"
+          subtitle="Interactive pour & bubble physics"
+          title="Controlled pour with quick-pour presets"
+          description="Drag vertically inside the cylinder to stir the fluid surface or tap quick-pour presets to trigger spring-driven level rises and rising bubbles."
+          specs={[
+            "controlled value",
+            "1D wave physics + bubbles",
+            "keyboard accessible",
+          ]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <Card variant="section" className="mx-auto w-full max-w-2xl">
+            <CardContent className="flex justify-center py-8">
+              <ControlledPourDemo />
+            </CardContent>
+          </Card>
+        </Stage>
 
-      <Stage
-        category="Stage 3"
-        subtitle="Vessel finishes & dimensional ladder"
-        title="Vessel variants & sizes"
-        description="Compare default, surface, subtle, and glass vessel finishes alongside sm, md, and lg cylinder dimensions."
-        specs={["default / surface / subtle / glass", "sm / md / lg"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="flex flex-col gap-8">
+        <Stage
+          category="Stage 2"
+          subtitle="Full 17-role semantic & categorical palette"
+          title="All 17 fluid tones"
+          description="Fluid body, bright meniscus mix, and glass depth adapt automatically across every semantic and categorical palette token in both light and dark modes."
+          specs={["17 palette roles", "automatic meniscus mix"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
           <Matrix columns={4}>
-            {VESSEL_VARIANTS.map((variant) => (
-              <Card key={variant} variant="section" className="h-full">
+            {LIQUID_SLIDER_TONES.map((tone, index) => (
+              <Card key={tone} variant="default" className="h-full">
                 <CardContent className="flex flex-col items-center gap-3 p-4">
                   <LiquidSlider
-                    label={variant}
-                    defaultValue={60}
+                    label={TONE_LABELS[tone]}
+                    defaultValue={35 + ((index * 13) % 55)}
                     min={0}
                     max={100}
                     step={5}
                     unit="%"
-                    tone="cyan"
-                    variant={variant}
+                    tone={tone}
                     size="sm"
                   />
-                  <Typography variant="fineprint" family="mono" color="muted">
-                    variant=&quot;{variant}&quot;
-                  </Typography>
+                  <Badge
+                    variant="tint"
+                    color={tone}
+                    size="xs"
+                    className="font-mono"
+                  >
+                    {tone}
+                  </Badge>
                 </CardContent>
               </Card>
             ))}
           </Matrix>
+        </Stage>
 
-          <div className="flex flex-wrap items-end justify-center gap-6">
-            {VESSEL_SIZES.map((size) => (
-              <div key={size} className="flex flex-col items-center gap-2">
+        <Stage
+          category="Stage 3"
+          subtitle="Vessel finishes & dimensional ladder"
+          title="Vessel variants & sizes"
+          description="Compare default, surface, subtle, and glass vessel finishes alongside sm, md, and lg cylinder dimensions."
+          specs={["default / surface / subtle / glass", "sm / md / lg"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div className="flex flex-col gap-8">
+            <Matrix columns={4}>
+              {VESSEL_VARIANTS.map((variant) => (
+                <Card key={variant} variant="section" className="h-full">
+                  <CardContent className="flex flex-col items-center gap-3 p-4">
+                    <LiquidSlider
+                      label={variant}
+                      defaultValue={60}
+                      min={0}
+                      max={100}
+                      step={5}
+                      unit="%"
+                      tone="cyan"
+                      variant={variant}
+                      size="sm"
+                    />
+                    <Typography variant="fineprint" family="mono" color="muted">
+                      variant=&quot;{variant}&quot;
+                    </Typography>
+                  </CardContent>
+                </Card>
+              ))}
+            </Matrix>
+
+            <div className="flex flex-wrap items-end justify-center gap-6">
+              {VESSEL_SIZES.map((size) => (
+                <div key={size} className="flex flex-col items-center gap-2">
+                  <LiquidSlider
+                    label={`Size ${size}`}
+                    defaultValue={68}
+                    min={0}
+                    max={100}
+                    step={2}
+                    unit="%"
+                    tone="primary"
+                    size={size}
+                  />
+                  <Typography variant="fineprint" family="mono" color="muted">
+                    size=&quot;{size}&quot;
+                  </Typography>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Stage>
+
+        <Stage
+          category="Stage 4"
+          subtitle="Validation & locked states"
+          title="Error, read-only & disabled states"
+          description="Inspect critical threshold highlighting with isError alongside non-interactive readOnly telemetry and disabled vessel states."
+          specs={["isError", "readOnly", "disabled"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            <Card variant="default" className="h-full">
+              <CardContent className="flex flex-col items-center gap-3 p-5">
                 <LiquidSlider
-                  label={`Size ${size}`}
-                  defaultValue={68}
+                  label="Thermal load"
+                  defaultValue={92}
                   min={0}
                   max={100}
-                  step={2}
                   unit="%"
-                  tone="primary"
-                  size={size}
+                  tone="destructive"
+                  size="sm"
+                  isError
                 />
-                <Typography variant="fineprint" family="mono" color="muted">
-                  size=&quot;{size}&quot;
-                </Typography>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Stage>
+                <Badge variant="tint" color="destructive" size="xs">
+                  isError
+                </Badge>
+              </CardContent>
+            </Card>
 
-      <Stage
-        category="Stage 4"
-        subtitle="Validation & locked states"
-        title="Error, read-only & disabled states"
-        description="Inspect critical threshold highlighting with isError alongside non-interactive readOnly telemetry and disabled vessel states."
-        specs={["isError", "readOnly", "disabled"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col items-center gap-3 p-5">
-              <LiquidSlider
-                label="Thermal load"
-                defaultValue={92}
-                min={0}
-                max={100}
-                unit="%"
-                tone="destructive"
-                size="sm"
-                isError
-              />
-              <Badge variant="tint" color="destructive" size="xs">
-                isError
-              </Badge>
-            </CardContent>
-          </Card>
+            <Card variant="default" className="h-full">
+              <CardContent className="flex flex-col items-center gap-3 p-5">
+                <LiquidSlider
+                  label="Telemetry"
+                  defaultValue={42}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  tone="emerald"
+                  size="sm"
+                  readOnly
+                />
+                <Badge variant="tint" color="emerald" size="xs">
+                  readOnly
+                </Badge>
+              </CardContent>
+            </Card>
 
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col items-center gap-3 p-5">
-              <LiquidSlider
-                label="Telemetry"
-                defaultValue={42}
-                min={0}
-                max={100}
-                unit="%"
-                tone="emerald"
-                size="sm"
-                readOnly
-              />
-              <Badge variant="tint" color="emerald" size="xs">
-                readOnly
-              </Badge>
-            </CardContent>
-          </Card>
-
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col items-center gap-3 p-5">
-              <LiquidSlider
-                label="Locked level"
-                defaultValue={60}
-                min={0}
-                max={100}
-                unit="%"
-                tone="indigo"
-                size="sm"
-                disabled
-              />
-              <Badge variant="tint" color="neutral" size="xs">
-                disabled
-              </Badge>
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
+            <Card variant="default" className="h-full">
+              <CardContent className="flex flex-col items-center gap-3 p-5">
+                <LiquidSlider
+                  label="Locked level"
+                  defaultValue={60}
+                  min={0}
+                  max={100}
+                  unit="%"
+                  tone="indigo"
+                  size="sm"
+                  disabled
+                />
+                <Badge variant="tint" color="neutral" size="xs">
+                  disabled
+                </Badge>
+              </CardContent>
+            </Card>
+          </Matrix>
+        </Stage>
+      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {

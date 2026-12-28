@@ -10,7 +10,7 @@ import { SaveButton } from "../../widgets/save-button";
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "save-button"),
   component: SaveButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     label: "Save",
     savedLabel: "Saved",
@@ -30,29 +30,25 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Save Button",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="SaveButton"
-      title="Interactive Playground"
-      description="Bookmark button with spring-driven ribbon ink and an inline collection switcher that lets users move items or create new collections."
-      specs={["create collection", "aria-live updates", "Escape close"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <div className="flex min-h-48 items-start justify-center pt-4">
-        <SaveButton {...args} />
-      </div>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="SaveButton"
+        title="Interactive Playground"
+        description="Bookmark button with spring-driven ribbon ink and an inline collection switcher that lets users move items or create new collections."
+        specs={["create collection", "aria-live updates", "Escape close"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <div className="flex min-h-48 items-start justify-center pt-4">
+          <SaveButton {...args} />
+        </div>
+      </Stage>
+
       <Stage
         category="Workflow"
         subtitle="Resting, saved & picker"

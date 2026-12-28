@@ -187,7 +187,7 @@ const meta = preview.meta({
     "circular-progress-loader",
   ),
   component: CircularProgressLoader,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     value: 64,
     size: "lg",
@@ -214,27 +214,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Circular Progress Loader",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="CircularProgressLoader"
-      title="Interactive Playground"
-      description="Tune progress value, ring treatment, scale preset, semantic tint, leading tip glow, and indeterminate sweep."
-      specs={["default | glass | glow", "sm | md | lg | xl", "indeterminate"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <CircularProgressLoader {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="CircularProgressLoader"
+        title="Interactive Playground"
+        description="Tune progress value, ring treatment, scale preset, semantic tint, leading tip glow, and indeterminate sweep."
+        specs={["default | glass | glow", "sm | md | lg | xl", "indeterminate"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <CircularProgressLoader {...args} />
+      </Stage>
+
       <Stage
         category="Motion"
         subtitle="Interactive smooth ramp"

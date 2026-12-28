@@ -23,7 +23,7 @@ const CARD_VARIANTS = ["default", "elevated", "outline"] as const;
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "comet-card"),
   component: CometCard,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     tone: "primary",
     rotateDepth: 17.5,
@@ -54,49 +54,44 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Comet Card",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="CometCard"
-      title="Interactive Playground"
-      description="Tune angular tilt, translation drift, Z lift, hover scale, specular glare tone, and shadow depth."
-      specs={["spring physics", "specular glare", "17 tones"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <CometCard {...args} className="w-full max-w-md">
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>Gyroscopic tilt card</CardTitle>
-            <Badge
-              variant="tint"
-              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-              size="sm"
-            >
-              {args.shadowDepth}
-            </Badge>
-          </div>
-          <CardDescription>
-            Move your pointer across the surface for spring-damped motion.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Typography variant="subtext" color="muted">
-            Automatically settles flat under prefers-reduced-motion.
-          </Typography>
-        </CardContent>
-      </CometCard>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="CometCard"
+        title="Interactive Playground"
+        description="Tune angular tilt, translation drift, Z lift, hover scale, specular glare tone, and shadow depth."
+        specs={["spring physics", "specular glare", "17 tones"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <CometCard {...args} className="w-full max-w-md">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-2">
+              <CardTitle>Gyroscopic tilt card</CardTitle>
+              <Badge
+                variant="tint"
+                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+                size="sm"
+              >
+                {args.shadowDepth}
+              </Badge>
+            </div>
+            <CardDescription>
+              Move your pointer across the surface for spring-damped motion.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Typography variant="subtext" color="muted">
+              Automatically settles flat under prefers-reduced-motion.
+            </Typography>
+          </CardContent>
+        </CometCard>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

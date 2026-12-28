@@ -95,7 +95,7 @@ function InteractiveStatusCycle() {
 const meta = preview.meta({
   ...title("feedback", "spinner", "Widgets", "status-spinner"),
   component: StatusSpinner,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     status: "loading",
     variant: "morph",
@@ -115,27 +115,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Status Spinner",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="StatusSpinner"
-      title="Interactive Playground"
-      description="Switch reactive status, morph choreography variant, optical diameter, countdown ring progress, and accessible announcement."
-      specs={["4 states", "4 morph variants", "countdown ring"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <StatusSpinner {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="StatusSpinner"
+        title="Interactive Playground"
+        description="Switch reactive status, morph choreography variant, optical diameter, countdown ring progress, and accessible announcement."
+        specs={["4 states", "4 morph variants", "countdown ring"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <StatusSpinner {...args} />
+      </Stage>
+
       <Stage
         category="State machine"
         subtitle="Live transition cycle"

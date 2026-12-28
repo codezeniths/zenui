@@ -141,7 +141,7 @@ function CustomLabelsShowcase() {
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   ...title("navigation", "dropdown-menu", "Widgets", "account-menu"),
   component: AccountMenu,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     currentAccountId: "personal",
     menuLabel: "Switch Workspace",
@@ -163,55 +163,53 @@ const meta = preview.type<{ args: PlaygroundArgs }>().meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Account Menu",
   args: {
     accounts: SAMPLE_ACCOUNTS,
   },
   parameters: { controls: { exclude: ["accounts"] } },
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="Interactive preview"
-      title="AccountMenu playground"
-      description="Account and workspace switcher built on DropdownMenu, Avatar, and Button with checkmark selection, settings, and destructive sign-out actions."
-      specs={["data-slot=account-menu", "Avatar fallback", "onSelect"]}
-      surface="ambient"
-      height="medium"
-    >
-      <PlaygroundPreview {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <Stage
-        category="Showcase"
-        subtitle="Switch accounts & trigger actions"
-        title="Workspace switcher flow"
-        description="Open the menu to switch the active workspace, inspect role labels, open settings, or trigger the destructive sign-out action."
-        specs={["open/closed", "active checkmark", "action callbacks"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
+        category="Widgets"
+        subtitle="Interactive preview"
+        title="AccountMenu playground"
+        description="Account and workspace switcher built on DropdownMenu, Avatar, and Button with checkmark selection, settings, and destructive sign-out actions."
+        specs={["data-slot=account-menu", "Avatar fallback", "onSelect"]}
+        surface="ambient"
+        height="medium"
       >
-        <AccountSwitcherShowcase />
+        <PlaygroundPreview {...args} />
       </Stage>
 
-      <Stage
-        category="Showcase"
-        subtitle="Custom labels & controlled state"
-        title="Single profile and controlled menu toggle"
-        description="Supports single-account usage, custom menu/action labels, and controlled open state synced with external controls."
-        specs={["menuLabel", "manageLabel", "open/onOpenChange"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <CustomLabelsShowcase />
-      </Stage>
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+        <Stage
+          category="Showcase"
+          subtitle="Switch accounts & trigger actions"
+          title="Workspace switcher flow"
+          description="Open the menu to switch the active workspace, inspect role labels, open settings, or trigger the destructive sign-out action."
+          specs={["open/closed", "active checkmark", "action callbacks"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <AccountSwitcherShowcase />
+        </Stage>
+
+        <Stage
+          category="Showcase"
+          subtitle="Custom labels & controlled state"
+          title="Single profile and controlled menu toggle"
+          description="Supports single-account usage, custom menu/action labels, and controlled open state synced with external controls."
+          specs={["menuLabel", "manageLabel", "open/onOpenChange"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <CustomLabelsShowcase />
+        </Stage>
+      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {

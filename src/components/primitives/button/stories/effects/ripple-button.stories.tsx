@@ -75,7 +75,7 @@ const OPACITIES = [0.2, 0.45, 0.75] as const;
 const meta = preview.meta({
   ...title("primitives", "button", "Effects", "ripple-button"),
   component: RippleButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Click anywhere",
     variant: "primary",
@@ -107,31 +107,26 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Ripple Button",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="RippleButton"
-      title="Interactive Playground"
-      description="Click anywhere on the button surface to emit a radial wave originating from the pointer coordinates with automatic timeout cleanup on unmount."
-      specs={["click-origin", "--zen-button-duration", "timer cleanup"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <RippleButton
-        {...args}
-        leftIcon={<MousePointerClick aria-hidden="true" className="size-4" />}
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="RippleButton"
+        title="Interactive Playground"
+        description="Click anywhere on the button surface to emit a radial wave originating from the pointer coordinates with automatic timeout cleanup on unmount."
+        specs={["click-origin", "--zen-button-duration", "timer cleanup"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <RippleButton
+          {...args}
+          leftIcon={<MousePointerClick aria-hidden="true" className="size-4" />}
+        />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Tactile click origin"

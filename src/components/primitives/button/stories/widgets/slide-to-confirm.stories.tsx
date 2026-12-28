@@ -10,7 +10,7 @@ import { SlideToConfirm } from "../../widgets/slide-to-confirm";
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "slide-to-confirm"),
   component: SlideToConfirm,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     label: "Slide to confirm action",
     confirmingLabel: "Confirming",
@@ -31,27 +31,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Slide To Confirm",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="SlideToConfirm"
-      title="Interactive Playground"
-      description="Swipe the handle across the track—or focus it and press Enter—to trigger an async confirmation flow with automatic rollback on failure."
-      specs={["overdrag spring", "flick velocity", "keyboard Enter"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <SlideToConfirm {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="SlideToConfirm"
+        title="Interactive Playground"
+        description="Swipe the handle across the track—or focus it and press Enter—to trigger an async confirmation flow with automatic rollback on failure."
+        specs={["overdrag spring", "flick velocity", "keyboard Enter"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <SlideToConfirm {...args} />
+      </Stage>
+
       <Stage
         category="Workflow"
         subtitle="Drag or press Enter"

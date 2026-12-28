@@ -23,7 +23,7 @@ const STEP_INTERVALS = [
 const meta = preview.meta({
   ...title("feedback", "loader", "Effects", "migration-loader"),
   component: MigrationLoader,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     mode: "overlay",
     title: "Migrating Database",
@@ -49,28 +49,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Migration Loader",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="MigrationLoader"
-      title="Interactive Playground"
-      description="Tune mode, center icon, semantic color role, caution hint, step interval, headline, and accessible status label."
-      specs={["overlay / inline", "CSS radar sweep", "17 color roles"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <MigrationLoader {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="MigrationLoader"
+        title="Interactive Playground"
+        description="Tune mode, center icon, semantic color role, caution hint, step interval, headline, and accessible status label."
+        specs={["overlay / inline", "CSS radar sweep", "17 color roles"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <MigrationLoader {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

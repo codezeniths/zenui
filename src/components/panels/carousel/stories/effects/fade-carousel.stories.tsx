@@ -194,7 +194,7 @@ function AutoplayFadeShowcase() {
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "fade-carousel"),
   component: FadeCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     orientation: "horizontal",
     opts: { loop: true, duration: 30 },
@@ -209,49 +209,44 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Fade Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="FadeCarousel"
-      title="Interactive Playground"
-      description="Stack-pinned opacity crossfade carousel that transitions slides smoothly in place with zero lateral slide displacement."
-      specs={["data-effect=fade", "loop=true", "duration=30"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <div className="mx-auto w-full max-w-lg">
-        <FadeCarousel
-          key={`${args.orientation}-${args.opts?.duration}-${String(args.opts?.loop)}`}
-          {...args}
-          aria-label="Fade carousel playground"
-        >
-          <CarouselContent>
-            {SLIDES.map((slide) => (
-              <CarouselItem key={slide.id}>
-                <SlideCard slide={slide} />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <div className="mt-4 flex items-center justify-between gap-2">
-            <CarouselDots variant="bars" />
-            <div className="flex items-center gap-2">
-              <CarouselPrevious placement="inline" size="icon-sm-full" />
-              <CarouselNext placement="inline" size="icon-sm-full" />
-            </div>
-          </div>
-        </FadeCarousel>
-      </div>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="FadeCarousel"
+        title="Interactive Playground"
+        description="Stack-pinned opacity crossfade carousel that transitions slides smoothly in place with zero lateral slide displacement."
+        specs={["data-effect=fade", "loop=true", "duration=30"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <div className="mx-auto w-full max-w-lg">
+          <FadeCarousel
+            key={`${args.orientation}-${args.opts?.duration}-${String(args.opts?.loop)}`}
+            {...args}
+            aria-label="Fade carousel playground"
+          >
+            <CarouselContent>
+              {SLIDES.map((slide) => (
+                <CarouselItem key={slide.id}>
+                  <SlideCard slide={slide} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <div className="mt-4 flex items-center justify-between gap-2">
+              <CarouselDots variant="bars" />
+              <div className="flex items-center gap-2">
+                <CarouselPrevious placement="inline" size="icon-sm-full" />
+                <CarouselNext placement="inline" size="icon-sm-full" />
+              </div>
+            </div>
+          </FadeCarousel>
+        </div>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default crossfade"

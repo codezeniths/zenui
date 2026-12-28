@@ -169,7 +169,7 @@ const meta = preview.meta({
     "liquid-wave-progress-loader",
   ),
   component: LiquidWaveProgressLoader,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     value: 58,
     size: "lg",
@@ -196,32 +196,27 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Liquid Wave Progress Loader",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="LiquidWaveProgressLoader"
-      title="Interactive Playground"
-      description="Tune fill level, vessel geometry, frosted dome treatment, size, semantic tint, and rising bubbles."
-      specs={[
-        "dual Bezier waves",
-        "circle | rounded",
-        "liquid-glass | default",
-      ]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <LiquidWaveProgressLoader {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="LiquidWaveProgressLoader"
+        title="Interactive Playground"
+        description="Tune fill level, vessel geometry, frosted dome treatment, size, semantic tint, and rising bubbles."
+        specs={[
+          "dual Bezier waves",
+          "circle | rounded",
+          "liquid-glass | default",
+        ]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <LiquidWaveProgressLoader {...args} />
+      </Stage>
+
       <Stage
         category="Motion"
         subtitle="Interactive smooth ramp"

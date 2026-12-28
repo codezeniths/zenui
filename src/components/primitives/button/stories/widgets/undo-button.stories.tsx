@@ -12,7 +12,7 @@ const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "undo-button"),
   component: UndoButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     label: "Archive Project",
     doneLabel: "Archived",
@@ -36,27 +36,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Undo Button",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="UndoButton"
-      title="Interactive Playground"
-      description="Defers a state-changing action inside a draining radial countdown window with one-click reversal and clean unmount teardown."
-      specs={["radial countdown", "cancel / commit", "aria-live"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <UndoButton {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="UndoButton"
+        title="Interactive Playground"
+        description="Defers a state-changing action inside a draining radial countdown window with one-click reversal and clean unmount teardown."
+        specs={["radial countdown", "cancel / commit", "aria-live"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <UndoButton {...args} />
+      </Stage>
+
       <Stage
         category="Workflow"
         subtitle="Idle, pending & done"

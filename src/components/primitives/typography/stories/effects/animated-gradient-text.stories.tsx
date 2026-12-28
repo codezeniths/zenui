@@ -195,7 +195,7 @@ function HeroGradientSwitcher() {
 const meta = preview.meta({
   ...title("primitives", "typography", "Effects", "animated-gradient-text"),
   component: AnimatedGradientText,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Fluid semantic tokens",
     preset: "primary",
@@ -227,33 +227,28 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Animated Gradient Text",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="AnimatedGradientText"
-      title="Interactive Playground"
-      description="Tune gradient preset across all 25 options, custom color stops, sweep speed, and semantic element tag."
-      specs={["CSS keyframes", "17 role presets", "8 nav presets"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <AnimatedGradientText
-        {...args}
-        colorFrom={args.colorFrom || undefined}
-        colorTo={args.colorTo || undefined}
-        weight="bold"
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="AnimatedGradientText"
+        title="Interactive Playground"
+        description="Tune gradient preset across all 25 options, custom color stops, sweep speed, and semantic element tag."
+        specs={["CSS keyframes", "17 role presets", "8 nav presets"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <AnimatedGradientText
+          {...args}
+          colorFrom={args.colorFrom || undefined}
+          colorTo={args.colorTo || undefined}
+          weight="bold"
+        />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Interactive hero sweep"

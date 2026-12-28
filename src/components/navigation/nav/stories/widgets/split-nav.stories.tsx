@@ -121,7 +121,7 @@ function SplitInteractiveStage() {
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   ...title("navigation", "nav", "Widgets", "split-nav"),
   component: SplitNav,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     defaultPath: "#platform",
     compact: false,
@@ -141,36 +141,142 @@ const meta = preview.type<{ args: PlaygroundArgs }>().meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Split Nav",
   render: (args) => {
     const key = `${args.defaultPath}-${args.compact ? "compact" : "full"}`;
     return (
-      <Stage
-        category="Widgets"
-        subtitle="SplitNav"
-        title="Interactive Playground"
-        description="Toggle icon slots, initial active segment, scroll-triggered compact folding, and accessible navigation label."
-        specs={["pointer scrub", "split gap", "keyboard nav"]}
-        surface="ambient"
-        align="stretch"
-        height="medium"
-      >
-        <div className="mx-auto flex w-full max-w-3xl justify-center">
-          <SplitNav
-            key={key}
-            items={args.showIcons ? ICON_ITEMS : TEXT_ITEMS}
-            defaultPath={args.defaultPath}
-            compact={args.compact}
-            ariaLabel={args.ariaLabel}
-          />
+      <div className="flex flex-col gap-6">
+        <Stage
+          category="Widgets"
+          subtitle="SplitNav"
+          title="Interactive Playground"
+          description="Toggle icon slots, initial active segment, scroll-triggered compact folding, and accessible navigation label."
+          specs={["pointer scrub", "split gap", "keyboard nav"]}
+          surface="ambient"
+          align="stretch"
+          height="medium"
+        >
+          <div className="mx-auto flex w-full max-w-3xl justify-center">
+            <SplitNav
+              key={key}
+              items={args.showIcons ? ICON_ITEMS : TEXT_ITEMS}
+              defaultPath={args.defaultPath}
+              compact={args.compact}
+              ariaLabel={args.ariaLabel}
+            />
+          </div>
+        </Stage>
+
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+          <Stage
+            category="Stage 1"
+            subtitle="Seamless joining & active split gap"
+            title="Segmented split bar with spring physics"
+            description="Adjacent unselected links fuse cleanly without dividing lines while the active item splits open with spring spacing, pointer scrubbing, and flick velocity projection."
+            specs={["pointer scrub", "flick velocity", "corner caps"]}
+            surface="ambient"
+            align="stretch"
+            height="fit"
+          >
+            <SplitInteractiveStage />
+          </Stage>
+
+          <Stage
+            category="Stage 2"
+            subtitle="Responsive split layout & nested path matching"
+            title="Constrained container & longest-prefix match"
+            description="Longest-prefix path matching keeps /docs highlighted for nested routes such as /docs/getting-started, while narrow containers scroll smoothly without wrapping."
+            specs={["longest-prefix match", "overflow-x-auto", "compact fold"]}
+            surface="flat"
+            align="stretch"
+            height="fit"
+          >
+            <Matrix columns={2}>
+              <Card variant="default" className="h-full">
+                <CardContent className="flex flex-col gap-4 p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <Typography variant="label" color="heading">
+                      Constrained container (mobile width)
+                    </Typography>
+                    <Badge variant="tint" color="info" size="xs">
+                      max-w-xs
+                    </Badge>
+                  </div>
+                  <div className="border-line bg-section mx-auto w-full max-w-xs rounded-xl border p-4">
+                    <SplitNav
+                      items={ICON_ITEMS}
+                      defaultPath="#resources"
+                      ariaLabel="Narrow split navigation"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card variant="default" className="h-full">
+                <CardContent className="flex flex-col gap-4 p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <Typography variant="label" color="heading">
+                      Nested route match
+                    </Typography>
+                    <Badge variant="tint" color="success" size="xs">
+                      /docs/guides
+                    </Badge>
+                  </div>
+                  <div className="border-line bg-section flex flex-col items-center gap-3 rounded-xl border p-4">
+                    <SplitNav
+                      items={[
+                        { name: "Overview", href: "/" },
+                        { name: "Docs", href: "/docs" },
+                        { name: "API", href: "/api" },
+                      ]}
+                      defaultPath="/docs/guides"
+                      ariaLabel="Nested route split navigation"
+                    />
+                    <Typography
+                      variant="fineprint"
+                      color="muted"
+                      align="center"
+                    >
+                      Passing /docs/guides selects the Docs segment via longest
+                      prefix matching.
+                    </Typography>
+                  </div>
+                </CardContent>
+              </Card>
+            </Matrix>
+          </Stage>
+
+          <Stage
+            category="Stage 3"
+            subtitle="Text only vs icon & badge slots"
+            title="Icon triggers and paired status badges"
+            description="Render crisp icon-enhanced segments or minimal text-only links paired with semantic Badge indicators."
+            specs={["icon slot", "text only", "Badge pairing"]}
+            surface="ambient"
+            align="stretch"
+            height="fit"
+          >
+            <div className="border-line bg-section flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-6">
+              <SplitNav
+                items={TEXT_ITEMS}
+                defaultPath="#home"
+                ariaLabel="Text-only split navigation"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="tint" color="primary" size="sm">
+                  Spring Physics
+                </Badge>
+                <Badge variant="tint" color="violet" size="sm">
+                  Chevron Fold
+                </Badge>
+              </div>
+            </div>
+          </Stage>
         </div>
-      </Stage>
+      </div>
     );
   },
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
   play: async ({ canvasElement }) => {
     const hero = canvasElement.querySelector('[data-flow="split-nav-hero"]');
     await expect(hero).not.toBeNull();
@@ -195,108 +301,4 @@ export const Showcase = meta.story({
       ).toHaveFocus();
     });
   },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <Stage
-        category="Stage 1"
-        subtitle="Seamless joining & active split gap"
-        title="Segmented split bar with spring physics"
-        description="Adjacent unselected links fuse cleanly without dividing lines while the active item splits open with spring spacing, pointer scrubbing, and flick velocity projection."
-        specs={["pointer scrub", "flick velocity", "corner caps"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <SplitInteractiveStage />
-      </Stage>
-
-      <Stage
-        category="Stage 2"
-        subtitle="Responsive split layout & nested path matching"
-        title="Constrained container & longest-prefix match"
-        description="Longest-prefix path matching keeps /docs highlighted for nested routes such as /docs/getting-started, while narrow containers scroll smoothly without wrapping."
-        specs={["longest-prefix match", "overflow-x-auto", "compact fold"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col gap-4 p-6">
-              <div className="flex items-center justify-between gap-2">
-                <Typography variant="label" color="heading">
-                  Constrained container (mobile width)
-                </Typography>
-                <Badge variant="tint" color="info" size="xs">
-                  max-w-xs
-                </Badge>
-              </div>
-              <div className="border-line bg-section mx-auto w-full max-w-xs rounded-xl border p-4">
-                <SplitNav
-                  items={ICON_ITEMS}
-                  defaultPath="#resources"
-                  ariaLabel="Narrow split navigation"
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col gap-4 p-6">
-              <div className="flex items-center justify-between gap-2">
-                <Typography variant="label" color="heading">
-                  Nested route match
-                </Typography>
-                <Badge variant="tint" color="success" size="xs">
-                  /docs/guides
-                </Badge>
-              </div>
-              <div className="border-line bg-section flex flex-col items-center gap-3 rounded-xl border p-4">
-                <SplitNav
-                  items={[
-                    { name: "Overview", href: "/" },
-                    { name: "Docs", href: "/docs" },
-                    { name: "API", href: "/api" },
-                  ]}
-                  defaultPath="/docs/guides"
-                  ariaLabel="Nested route split navigation"
-                />
-                <Typography variant="fineprint" color="muted" align="center">
-                  Passing /docs/guides selects the Docs segment via longest
-                  prefix matching.
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 3"
-        subtitle="Text only vs icon & badge slots"
-        title="Icon triggers and paired status badges"
-        description="Render crisp icon-enhanced segments or minimal text-only links paired with semantic Badge indicators."
-        specs={["icon slot", "text only", "Badge pairing"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="border-line bg-section flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-6">
-          <SplitNav
-            items={TEXT_ITEMS}
-            defaultPath="#home"
-            ariaLabel="Text-only split navigation"
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="tint" color="primary" size="sm">
-              Spring Physics
-            </Badge>
-            <Badge variant="tint" color="violet" size="sm">
-              Chevron Fold
-            </Badge>
-          </div>
-        </div>
-      </Stage>
-    </div>
-  ),
 });

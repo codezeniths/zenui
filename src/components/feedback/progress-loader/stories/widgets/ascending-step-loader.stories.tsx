@@ -114,7 +114,7 @@ function AscendingWorkflowShowcase() {
 const meta = preview.meta({
   ...title("feedback", "progress-loader", "Widgets", "ascending-step-loader"),
   component: AscendingStepLoader,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     steps: DEPLOY_STEPS,
     currentStepIndex: 1,
@@ -146,27 +146,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Ascending Step Loader",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="AscendingStepLoader"
-      title="Interactive Playground"
-      description="Tune current step index, execution status, intra-step progress, progress bar variant, and semantic tint."
-      specs={["history deck", "linear | blocks", "loading | success | error"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <AscendingStepLoader {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="AscendingStepLoader"
+        title="Interactive Playground"
+        description="Tune current step index, execution status, intra-step progress, progress bar variant, and semantic tint."
+        specs={["history deck", "linear | blocks", "loading | success | error"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <AscendingStepLoader {...args} />
+      </Stage>
+
       <Stage
         category="Workflow"
         subtitle="Interactive step progression"

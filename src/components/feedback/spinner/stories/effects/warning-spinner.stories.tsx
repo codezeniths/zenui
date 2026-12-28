@@ -53,7 +53,7 @@ const DEFAULT_COLOR: SpinnerEffectColor = COLORS[3] ?? "warning";
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "warning-spinner"),
   component: WarningSpinner,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     size: 28,
     color: DEFAULT_COLOR,
@@ -77,28 +77,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Warning Spinner",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="WarningSpinner"
-      title="Interactive Playground"
-      description="Counter-rotating hazard arcs with a brisk blinking core bound to semantic warning tokens by default."
-      specs={["dual arcs", "blink core", "blur halo"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <WarningSpinner {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="WarningSpinner"
+        title="Interactive Playground"
+        description="Counter-rotating hazard arcs with a brisk blinking core bound to semantic warning tokens by default."
+        specs={["dual arcs", "blink core", "blur halo"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <WarningSpinner {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Semantic caution context"

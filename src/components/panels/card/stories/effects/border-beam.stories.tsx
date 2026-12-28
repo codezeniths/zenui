@@ -24,7 +24,7 @@ const CARD_VARIANTS = ["default", "elevated", "outline"] as const;
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "border-beam"),
   component: BorderBeamCard,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     tone: "primary",
     colorFrom: "",
@@ -51,55 +51,50 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Border Beam",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="BorderBeamCard"
-      title="Interactive Playground"
-      description="Tune beam tone, custom start/end colors, beam length, cycle duration, border width, travel direction, and base Card props."
-      specs={["mask-composite: intersect", "offset-path", "17 tones"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <BorderBeamCard
-        {...args}
-        colorFrom={args.colorFrom || undefined}
-        colorTo={args.colorTo || undefined}
-        className="w-full max-w-md"
-      >
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>Traveling border beam</CardTitle>
-            <Badge
-              variant="tint"
-              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-              size="sm"
-            >
-              {args.reverse ? "Reverse" : "Forward"}
-            </Badge>
-          </div>
-          <CardDescription>
-            Tight border-hugging specular glow with zero inward bleed.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Typography variant="subtext" color="muted">
-            Rendered via `.zen-card-border-beam-mask` in card.css with full
-            reduced-motion suppression.
-          </Typography>
-        </CardContent>
-      </BorderBeamCard>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="BorderBeamCard"
+        title="Interactive Playground"
+        description="Tune beam tone, custom start/end colors, beam length, cycle duration, border width, travel direction, and base Card props."
+        specs={["mask-composite: intersect", "offset-path", "17 tones"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <BorderBeamCard
+          {...args}
+          colorFrom={args.colorFrom || undefined}
+          colorTo={args.colorTo || undefined}
+          className="w-full max-w-md"
+        >
+          <CardHeader>
+            <div className="flex items-start justify-between gap-2">
+              <CardTitle>Traveling border beam</CardTitle>
+              <Badge
+                variant="tint"
+                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+                size="sm"
+              >
+                {args.reverse ? "Reverse" : "Forward"}
+              </Badge>
+            </div>
+            <CardDescription>
+              Tight border-hugging specular glow with zero inward bleed.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Typography variant="subtext" color="muted">
+              Rendered via `.zen-card-border-beam-mask` in card.css with full
+              reduced-motion suppression.
+            </Typography>
+          </CardContent>
+        </BorderBeamCard>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

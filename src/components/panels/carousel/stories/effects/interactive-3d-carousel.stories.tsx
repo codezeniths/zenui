@@ -187,7 +187,7 @@ function SlideCard({
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "interactive-3d-carousel"),
   component: Interactive3DCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     depth: 250,
     maxRotation: 14,
@@ -214,45 +214,40 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Interactive 3d Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="Interactive3DCarousel"
-      title="Interactive Playground"
-      description="Auto-adaptive 3D perspective deck that dynamically clamps side-slide peek offset to preserve viewport edge clearance on any screen width."
-      specs={["data-effect=interactive-3d", "perspective: 1500px", "peek"]}
-      surface="ambient"
-      align="stretch"
-      height="fit"
-    >
-      <Interactive3DCarousel
-        key={`${args.depth}-${args.maxRotation}-${args.scale}-${args.opacity}-${args.edgeClearance}-${args.peekPercent}-${String(args.opts?.loop)}`}
-        {...args}
-        aria-label="Interactive 3D playground"
-      >
-        <CarouselContent>
-          {SLIDES.map((slide) => (
-            <CarouselItem key={slide.id} className="basis-4/5 sm:basis-3/5">
-              <SlideCard slide={slide} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <div className="mt-5 flex items-center justify-center gap-3">
-          <CarouselPrevious placement="inline" size="icon-sm-full" />
-          <CarouselDots variant="bars" />
-          <CarouselNext placement="inline" size="icon-sm-full" />
-        </div>
-      </Interactive3DCarousel>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="Interactive3DCarousel"
+        title="Interactive Playground"
+        description="Auto-adaptive 3D perspective deck that dynamically clamps side-slide peek offset to preserve viewport edge clearance on any screen width."
+        specs={["data-effect=interactive-3d", "perspective: 1500px", "peek"]}
+        surface="ambient"
+        align="stretch"
+        height="fit"
+      >
+        <Interactive3DCarousel
+          key={`${args.depth}-${args.maxRotation}-${args.scale}-${args.opacity}-${args.edgeClearance}-${args.peekPercent}-${String(args.opts?.loop)}`}
+          {...args}
+          aria-label="Interactive 3D playground"
+        >
+          <CarouselContent>
+            {SLIDES.map((slide) => (
+              <CarouselItem key={slide.id} className="basis-4/5 sm:basis-3/5">
+                <SlideCard slide={slide} />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <div className="mt-5 flex items-center justify-center gap-3">
+            <CarouselPrevious placement="inline" size="icon-sm-full" />
+            <CarouselDots variant="bars" />
+            <CarouselNext placement="inline" size="icon-sm-full" />
+          </div>
+        </Interactive3DCarousel>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default adaptive 3D deck"

@@ -55,7 +55,7 @@ const CARD_VARIANTS = ["default", "elevated", "outline"] as const;
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "gradient-wash"),
   component: GradientWashCard,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     tone: "primary",
     secondaryTone: "cyan",
@@ -78,49 +78,44 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Gradient Wash",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="GradientWashCard"
-      title="Interactive Playground"
-      description="Tune primary tone, secondary sweep tone, visibility trigger, direction or radial anchor, and OKLab tint intensity."
-      specs={["12 directions", "3 triggers", "4 intensities"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <GradientWashCard {...args} className="w-full max-w-md">
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>Surface wash card</CardTitle>
-            <Badge
-              variant="tint"
-              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-              size="sm"
-            >
-              {args.trigger}
-            </Badge>
-          </div>
-          <CardDescription>
-            OKLab translucent tint wash keeping text contrast calm.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Typography variant="subtext" color="muted">
-            Direction: {args.direction} · Intensity: {args.intensity}.
-          </Typography>
-        </CardContent>
-      </GradientWashCard>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="GradientWashCard"
+        title="Interactive Playground"
+        description="Tune primary tone, secondary sweep tone, visibility trigger, direction or radial anchor, and OKLab tint intensity."
+        specs={["12 directions", "3 triggers", "4 intensities"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <GradientWashCard {...args} className="w-full max-w-md">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-2">
+              <CardTitle>Surface wash card</CardTitle>
+              <Badge
+                variant="tint"
+                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+                size="sm"
+              >
+                {args.trigger}
+              </Badge>
+            </div>
+            <CardDescription>
+              OKLab translucent tint wash keeping text contrast calm.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Typography variant="subtext" color="muted">
+              Direction: {args.direction} · Intensity: {args.intensity}.
+            </Typography>
+          </CardContent>
+        </GradientWashCard>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

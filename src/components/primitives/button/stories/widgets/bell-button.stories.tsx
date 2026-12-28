@@ -12,7 +12,7 @@ const DISPLAY_VARIANTS = ["default", "compact", "icon"] as const;
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "bell-button"),
   component: BellButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     displayVariant: "default",
     defaultSubscribed: false,
@@ -35,27 +35,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Bell Button",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="BellButton"
-      title="Interactive Playground"
-      description="Double-pendulum bell physics toggle with mute slash animation, wave flares, and rolling digit odometer counter."
-      specs={["default", "compact", "icon", "aria-pressed"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <BellButton {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="BellButton"
+        title="Interactive Playground"
+        description="Double-pendulum bell physics toggle with mute slash animation, wave flares, and rolling digit odometer counter."
+        specs={["default", "compact", "icon", "aria-pressed"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <BellButton {...args} />
+      </Stage>
+
       <Stage
         category="Variants"
         subtitle="Display modes"

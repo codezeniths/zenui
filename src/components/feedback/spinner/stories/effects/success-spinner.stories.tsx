@@ -53,7 +53,7 @@ const DEFAULT_COLOR: SpinnerEffectColor = COLORS[2] ?? "success";
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "success-spinner"),
   component: SuccessSpinner,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     size: 28,
     color: DEFAULT_COLOR,
@@ -77,28 +77,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Success Spinner",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="SuccessSpinner"
-      title="Interactive Playground"
-      description="Counter-rotating emerald arcs with a soft pulsing core bound to semantic success tokens by default."
-      specs={["dual arcs", "pulse core", "blur halo"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <SuccessSpinner {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="SuccessSpinner"
+        title="Interactive Playground"
+        description="Counter-rotating emerald arcs with a soft pulsing core bound to semantic success tokens by default."
+        specs={["dual arcs", "pulse core", "blur halo"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <SuccessSpinner {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Semantic confirmation context"

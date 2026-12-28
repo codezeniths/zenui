@@ -33,7 +33,7 @@ const VARIANTS = [
 const meta = preview.meta({
   ...title("primitives", "typography", "Widgets", "typing-animation"),
   component: TypingAnimation,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     words: ["Accessible", "Composable", "Predictable"],
     cursorStyle: "line",
@@ -70,27 +70,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Typing Animation",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="TypingAnimation"
-      title="Interactive Playground"
-      description="Configure rotating word sequences, typing/deletion speeds, pause cadence, cursor style, and CSS blinking behavior."
-      specs={["CSS blink-cursor", "word loop", "timer cleanup"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <TypingAnimation {...args} weight="semibold" />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="TypingAnimation"
+        title="Interactive Playground"
+        description="Configure rotating word sequences, typing/deletion speeds, pause cadence, cursor style, and CSS blinking behavior."
+        specs={["CSS blink-cursor", "word loop", "timer cleanup"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <TypingAnimation {...args} weight="semibold" />
+      </Stage>
+
       <Stage
         category="Cursors"
         subtitle="Three cursor styles"

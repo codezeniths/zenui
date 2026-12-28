@@ -16,7 +16,7 @@ const VARIANTS: readonly RippleVariant[] = [
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "ripple"),
   component: Ripple,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     mainCircleSize: 180,
     mainCircleOpacity: 0.28,
@@ -35,32 +35,28 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Ripple",
   render: (args) => (
-    <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-      <Ripple {...args} />
-      <Card variant="elevated" className="relative max-w-md">
-        <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-          <Badge variant="tint" color="primary" size="xs">
-            ripple
-          </Badge>
-          <Typography variant="h4" color="heading">
-            Concentric acoustic waves
-          </Typography>
-          <Typography variant="subtext" color="muted">
-            Pure CSS keyframe rings radiating softly from center with automatic
-            reduced-motion suppression.
-          </Typography>
-        </CardContent>
-      </Card>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
+        <Ripple {...args} />
+        <Card variant="elevated" className="relative max-w-md">
+          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
+            <Badge variant="tint" color="primary" size="xs">
+              ripple
+            </Badge>
+            <Typography variant="h4" color="heading">
+              Concentric acoustic waves
+            </Typography>
+            <Typography variant="subtext" color="muted">
+              Pure CSS keyframe rings radiating softly from center with
+              automatic reduced-motion suppression.
+            </Typography>
+          </CardContent>
+        </Card>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="Concentric CSS rings"

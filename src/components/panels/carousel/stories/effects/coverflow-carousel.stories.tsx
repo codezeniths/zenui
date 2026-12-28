@@ -187,7 +187,7 @@ function SlideCard({
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "coverflow-carousel"),
   component: CoverflowCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     rotate: 50,
     stretch: 0,
@@ -214,48 +214,43 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Coverflow Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="CoverflowCarousel"
-      title="Interactive Playground"
-      description="Fanned 3D perspective carousel rotating peripheral slides symmetrically around the active center item with brightness dimming."
-      specs={["data-effect=coverflow", "perspective: 1200px", "rotateY + Z"]}
-      surface="ambient"
-      align="stretch"
-      height="fit"
-    >
-      <CoverflowCarousel
-        key={`${args.rotate}-${args.stretch}-${args.depth}-${args.modifier}-${args.scale}-${args.brightness}-${String(args.opts?.loop)}`}
-        {...args}
-        aria-label="Coverflow playground"
-      >
-        <CarouselContent>
-          {SLIDES.map((slide) => (
-            <CarouselItem
-              key={slide.id}
-              className="basis-4/5 sm:basis-1/2 lg:basis-2/5"
-            >
-              <SlideCard slide={slide} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <div className="mt-5 flex items-center justify-center gap-3">
-          <CarouselPrevious placement="inline" size="icon-sm-full" />
-          <CarouselDots variant="bullets" />
-          <CarouselNext placement="inline" size="icon-sm-full" />
-        </div>
-      </CoverflowCarousel>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="CoverflowCarousel"
+        title="Interactive Playground"
+        description="Fanned 3D perspective carousel rotating peripheral slides symmetrically around the active center item with brightness dimming."
+        specs={["data-effect=coverflow", "perspective: 1200px", "rotateY + Z"]}
+        surface="ambient"
+        align="stretch"
+        height="fit"
+      >
+        <CoverflowCarousel
+          key={`${args.rotate}-${args.stretch}-${args.depth}-${args.modifier}-${args.scale}-${args.brightness}-${String(args.opts?.loop)}`}
+          {...args}
+          aria-label="Coverflow playground"
+        >
+          <CarouselContent>
+            {SLIDES.map((slide) => (
+              <CarouselItem
+                key={slide.id}
+                className="basis-4/5 sm:basis-1/2 lg:basis-2/5"
+              >
+                <SlideCard slide={slide} />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <div className="mt-5 flex items-center justify-center gap-3">
+            <CarouselPrevious placement="inline" size="icon-sm-full" />
+            <CarouselDots variant="bullets" />
+            <CarouselNext placement="inline" size="icon-sm-full" />
+          </div>
+        </CoverflowCarousel>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default coverflow"

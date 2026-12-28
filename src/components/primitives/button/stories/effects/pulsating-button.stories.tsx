@@ -126,7 +126,7 @@ const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
 const meta = preview.meta({
   ...title("primitives", "button", "Effects", "pulsating-button"),
   component: PulsatingButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Go live",
     variant: "primary",
@@ -162,31 +162,26 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Pulsating Button",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="PulsatingButton"
-      title="Interactive Playground"
-      description="Switch between aura and ripple box-shadow pulse rings, tune pulseColor, pulseDuration, pulseDistance, variant, size, and lifecycle states."
-      specs={["box-shadow ring", "pulseDistance 10px", "aura / ripple"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <PulsatingButton
-        {...args}
-        leftIcon={<Radio aria-hidden="true" className="size-4" />}
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="PulsatingButton"
+        title="Interactive Playground"
+        description="Switch between aura and ripple box-shadow pulse rings, tune pulseColor, pulseDuration, pulseDistance, variant, size, and lifecycle states."
+        specs={["box-shadow ring", "pulseDistance 10px", "aura / ripple"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <PulsatingButton
+          {...args}
+          leftIcon={<Radio aria-hidden="true" className="size-4" />}
+        />
+      </Stage>
+
       <Stage
         category="Solid"
         subtitle="17 color roles"

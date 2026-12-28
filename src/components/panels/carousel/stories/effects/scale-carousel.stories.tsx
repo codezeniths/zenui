@@ -187,7 +187,7 @@ function SlideCard({
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "scale-carousel"),
   component: ScaleCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     minScale: 0.84,
     minOpacity: 0.6,
@@ -206,48 +206,43 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Scale Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="ScaleCarousel"
-      title="Interactive Playground"
-      description="Center-focused scale carousel where the active slide stands at 1.0 scale while neighboring slides recede cleanly."
-      specs={["data-effect=scale", "minScale", "minOpacity"]}
-      surface="ambient"
-      align="stretch"
-      height="fit"
-    >
-      <ScaleCarousel
-        key={`${args.orientation}-${args.minScale}-${args.minOpacity}-${String(args.opts?.loop)}`}
-        {...args}
-        aria-label="Scale carousel playground"
-      >
-        <CarouselContent>
-          {SLIDES.map((slide) => (
-            <CarouselItem
-              key={slide.id}
-              className="basis-4/5 sm:basis-1/2 lg:basis-2/5"
-            >
-              <SlideCard slide={slide} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <div className="mt-5 flex items-center justify-center gap-3">
-          <CarouselPrevious placement="inline" size="icon-sm-full" />
-          <CarouselDots variant="bullets" />
-          <CarouselNext placement="inline" size="icon-sm-full" />
-        </div>
-      </ScaleCarousel>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="ScaleCarousel"
+        title="Interactive Playground"
+        description="Center-focused scale carousel where the active slide stands at 1.0 scale while neighboring slides recede cleanly."
+        specs={["data-effect=scale", "minScale", "minOpacity"]}
+        surface="ambient"
+        align="stretch"
+        height="fit"
+      >
+        <ScaleCarousel
+          key={`${args.orientation}-${args.minScale}-${args.minOpacity}-${String(args.opts?.loop)}`}
+          {...args}
+          aria-label="Scale carousel playground"
+        >
+          <CarouselContent>
+            {SLIDES.map((slide) => (
+              <CarouselItem
+                key={slide.id}
+                className="basis-4/5 sm:basis-1/2 lg:basis-2/5"
+              >
+                <SlideCard slide={slide} />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <div className="mt-5 flex items-center justify-center gap-3">
+            <CarouselPrevious placement="inline" size="icon-sm-full" />
+            <CarouselDots variant="bullets" />
+            <CarouselNext placement="inline" size="icon-sm-full" />
+          </div>
+        </ScaleCarousel>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default center focus"

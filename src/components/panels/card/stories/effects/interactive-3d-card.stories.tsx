@@ -23,7 +23,7 @@ const CARD_VARIANTS = ["default", "elevated", "outline"] as const;
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "interactive-3d-card"),
   component: Interactive3DCard,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     tone: "indigo",
     rotateDepth: 15,
@@ -43,50 +43,45 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Interactive 3d Card",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="Interactive3DCard"
-      title="Interactive Playground"
-      description="Decoupled static-stage 3D tilt preventing recursive edge jitter while gliding a specular sheen across the card."
-      specs={["zen-card-perspective-1000", "static hit box", "17 tones"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <Interactive3DCard {...args} className="w-full max-w-md">
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>Static-stage 3D tilt</CardTitle>
-            <Badge
-              variant="tint"
-              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-              size="sm"
-            >
-              {args.rotateDepth}°
-            </Badge>
-          </div>
-          <CardDescription>
-            Hover edges confidently — the pointer stage never transforms.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Typography variant="subtext" color="muted">
-            Adjust tilt angle, glare opacity, semantic tone, and base Card
-            props.
-          </Typography>
-        </CardContent>
-      </Interactive3DCard>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="Interactive3DCard"
+        title="Interactive Playground"
+        description="Decoupled static-stage 3D tilt preventing recursive edge jitter while gliding a specular sheen across the card."
+        specs={["zen-card-perspective-1000", "static hit box", "17 tones"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <Interactive3DCard {...args} className="w-full max-w-md">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-2">
+              <CardTitle>Static-stage 3D tilt</CardTitle>
+              <Badge
+                variant="tint"
+                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+                size="sm"
+              >
+                {args.rotateDepth}°
+              </Badge>
+            </div>
+            <CardDescription>
+              Hover edges confidently — the pointer stage never transforms.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Typography variant="subtext" color="muted">
+              Adjust tilt angle, glare opacity, semantic tone, and base Card
+              props.
+            </Typography>
+          </CardContent>
+        </Interactive3DCard>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

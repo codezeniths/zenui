@@ -107,7 +107,7 @@ const SIZES: readonly TabsSize[] = ["sm", "md", "lg"];
 const meta = preview.meta({
   ...title("navigation", "tabs", "Effects", "neon-wave-tabs"),
   component: NeonWaveTabs,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     defaultValue: "create",
     tone: "teal",
@@ -126,27 +126,191 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Neon Wave Tabs",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="NeonWaveTabs"
-      title="Interactive Playground"
-      description="Tune wave crest height, palette tone, display mode, and rail size."
-      specs={["data-effect='neon-wave'", "waveHeight", "17 tones"]}
-      surface="ambient"
-      align="stretch"
-      height="medium"
-    >
-      <div className="mx-auto w-full max-w-2xl">
-        <NeonWaveTabs {...args} items={STUDIO_ITEMS} />
-      </div>
-    </Stage>
-  ),
-});
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="NeonWaveTabs"
+        title="Interactive Playground"
+        description="Tune wave crest height, palette tone, display mode, and rail size."
+        specs={["data-effect='neon-wave'", "waveHeight", "17 tones"]}
+        surface="ambient"
+        align="stretch"
+        height="medium"
+      >
+        <div className="mx-auto w-full max-w-2xl">
+          <NeonWaveTabs {...args} items={STUDIO_ITEMS} />
+        </div>
+      </Stage>
 
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        <Stage
+          category="Stage 1"
+          subtitle="Morphing top contour wave"
+          title="Text + icon contour wave"
+          description="Continuous glowing SVG perimeter arches into a radiant bell curve above the active trigger as it slides across the dock."
+          specs={["waveHeight=14", "displayMode='both'", "live panels"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div data-flow="neon-wave-hero" className="mx-auto w-full max-w-3xl">
+            <NeonWaveTabs
+              defaultValue="create"
+              tone="teal"
+              waveHeight={14}
+              items={STUDIO_ITEMS}
+            />
+          </div>
+        </Stage>
+
+        <Stage
+          category="Stage 2"
+          subtitle="Full 17-role semantic & categorical palette"
+          title="All 17 tone roles"
+          description="Every palette role drives the SVG wave stroke, ambient radial crest glow, and active trigger tint."
+          specs={["17 colors", "TABS_TONE_TOKENS"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            {TAB_EFFECT_TONES.map((tone) => (
+              <Card key={tone} variant="default" className="h-full">
+                <CardContent className="flex flex-col items-center gap-4 py-6">
+                  <NeonWaveTabs
+                    defaultValue="alerts"
+                    tone={tone}
+                    displayMode="icon"
+                    items={CORE_ICON_ITEMS}
+                  />
+                  <Badge variant="tint" color={tone} size="xs">
+                    {TONE_LABELS[tone]}
+                  </Badge>
+                </CardContent>
+              </Card>
+            ))}
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 3"
+          subtitle="Display mode matrix"
+          title="Both, icon-only, and text-only modes"
+          description="Wave crest aligns smoothly to the active trigger center across all three display modes."
+          specs={["both", "icon", "text"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="teal" size="xs">
+                  displayMode=&quot;both&quot;
+                </Badge>
+                <NeonWaveTabs
+                  defaultValue="explore"
+                  tone="teal"
+                  displayMode="both"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="primary" size="xs">
+                  displayMode=&quot;icon&quot;
+                </Badge>
+                <NeonWaveTabs
+                  defaultValue="explore"
+                  tone="primary"
+                  waveHeight={16}
+                  displayMode="icon"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="violet" size="xs">
+                  displayMode=&quot;text&quot;
+                </Badge>
+                <NeonWaveTabs
+                  defaultValue="deployments"
+                  tone="violet"
+                  waveHeight={12}
+                  displayMode="text"
+                  items={TEXT_ONLY_ITEMS}
+                />
+              </CardContent>
+            </Card>
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 4"
+          subtitle="Wave crest height"
+          title="waveHeight 10, 14, and 18"
+          description="Scale the arch height from a subtle ripple crest to a pronounced neon peak."
+          specs={["waveHeight=10", "waveHeight=14", "waveHeight=18"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            {WAVE_HEIGHTS.map((height) => (
+              <Card key={height} variant="default" className="h-full">
+                <CardContent className="flex flex-col items-center gap-4 py-6">
+                  <Badge variant="tint" color="cyan" size="xs">
+                    waveHeight={height}
+                  </Badge>
+                  <NeonWaveTabs
+                    defaultValue="create"
+                    tone="cyan"
+                    waveHeight={height}
+                    displayMode="icon"
+                    items={CORE_ICON_ITEMS}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 5"
+          subtitle="Size scale"
+          title="Small, medium, and large rails"
+          description="Wave perimeter adapts seamlessly to compact and spacious dock heights."
+          specs={["sm", "md", "lg"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+            {SIZES.map((size) => (
+              <Card key={size} variant="section">
+                <CardContent className="flex flex-col items-center gap-3 py-5">
+                  <Badge variant="tint" color="emerald" size="xs">
+                    size=&quot;{size}&quot;
+                  </Badge>
+                  <NeonWaveTabs
+                    defaultValue="explore"
+                    tone="emerald"
+                    size={size}
+                    items={CORE_ICON_ITEMS}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </Stage>
+      </div>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const hero = canvasElement.querySelector('[data-flow="neon-wave-hero"]');
     await expect(hero).not.toBeNull();
@@ -160,170 +324,4 @@ export const Showcase = meta.story({
       ).toBeVisible();
     });
   },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <Stage
-        category="Stage 1"
-        subtitle="Morphing top contour wave"
-        title="Text + icon contour wave"
-        description="Continuous glowing SVG perimeter arches into a radiant bell curve above the active trigger as it slides across the dock."
-        specs={["waveHeight=14", "displayMode='both'", "live panels"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div data-flow="neon-wave-hero" className="mx-auto w-full max-w-3xl">
-          <NeonWaveTabs
-            defaultValue="create"
-            tone="teal"
-            waveHeight={14}
-            items={STUDIO_ITEMS}
-          />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Stage 2"
-        subtitle="Full 17-role semantic & categorical palette"
-        title="All 17 tone roles"
-        description="Every palette role drives the SVG wave stroke, ambient radial crest glow, and active trigger tint."
-        specs={["17 colors", "TABS_TONE_TOKENS"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {TAB_EFFECT_TONES.map((tone) => (
-            <Card key={tone} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <NeonWaveTabs
-                  defaultValue="alerts"
-                  tone={tone}
-                  displayMode="icon"
-                  items={CORE_ICON_ITEMS}
-                />
-                <Badge variant="tint" color={tone} size="xs">
-                  {TONE_LABELS[tone]}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 3"
-        subtitle="Display mode matrix"
-        title="Both, icon-only, and text-only modes"
-        description="Wave crest aligns smoothly to the active trigger center across all three display modes."
-        specs={["both", "icon", "text"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="teal" size="xs">
-                displayMode=&quot;both&quot;
-              </Badge>
-              <NeonWaveTabs
-                defaultValue="explore"
-                tone="teal"
-                displayMode="both"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="primary" size="xs">
-                displayMode=&quot;icon&quot;
-              </Badge>
-              <NeonWaveTabs
-                defaultValue="explore"
-                tone="primary"
-                waveHeight={16}
-                displayMode="icon"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="violet" size="xs">
-                displayMode=&quot;text&quot;
-              </Badge>
-              <NeonWaveTabs
-                defaultValue="deployments"
-                tone="violet"
-                waveHeight={12}
-                displayMode="text"
-                items={TEXT_ONLY_ITEMS}
-              />
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 4"
-        subtitle="Wave crest height"
-        title="waveHeight 10, 14, and 18"
-        description="Scale the arch height from a subtle ripple crest to a pronounced neon peak."
-        specs={["waveHeight=10", "waveHeight=14", "waveHeight=18"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {WAVE_HEIGHTS.map((height) => (
-            <Card key={height} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Badge variant="tint" color="cyan" size="xs">
-                  waveHeight={height}
-                </Badge>
-                <NeonWaveTabs
-                  defaultValue="create"
-                  tone="cyan"
-                  waveHeight={height}
-                  displayMode="icon"
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 5"
-        subtitle="Size scale"
-        title="Small, medium, and large rails"
-        description="Wave perimeter adapts seamlessly to compact and spacious dock heights."
-        specs={["sm", "md", "lg"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-          {SIZES.map((size) => (
-            <Card key={size} variant="section">
-              <CardContent className="flex flex-col items-center gap-3 py-5">
-                <Badge variant="tint" color="emerald" size="xs">
-                  size=&quot;{size}&quot;
-                </Badge>
-                <NeonWaveTabs
-                  defaultValue="explore"
-                  tone="emerald"
-                  size={size}
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </Stage>
-    </div>
-  ),
 });

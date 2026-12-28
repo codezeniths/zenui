@@ -80,7 +80,7 @@ const DEFAULT_COLOR: HoverBorderColor = HOVER_BORDER_COLORS[0];
 const meta = preview.meta({
   ...title("primitives", "button", "Effects", "hover-border-gradient"),
   component: HoverBorderGradient,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Explore API",
     color: DEFAULT_COLOR,
@@ -121,31 +121,26 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Hover Border Gradient",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="HoverBorderGradient"
-      title="Interactive Playground"
-      description="Orbiting radial gradient spotlight around a 1px perimeter border. Hover the button to pause rotation and illuminate the entire edge."
-      specs={["17 colors", "clockwise", "hover expand"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <HoverBorderGradient
-        {...args}
-        leftIcon={<Compass aria-hidden="true" className="size-4" />}
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="HoverBorderGradient"
+        title="Interactive Playground"
+        description="Orbiting radial gradient spotlight around a 1px perimeter border. Hover the button to pause rotation and illuminate the entire edge."
+        specs={["17 colors", "clockwise", "hover expand"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <HoverBorderGradient
+          {...args}
+          leftIcon={<Compass aria-hidden="true" className="size-4" />}
+        />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Rotating spotlight"

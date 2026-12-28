@@ -32,7 +32,7 @@ const CADENCE_STEPS = [
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "destructive-spinner"),
   component: DestructiveSpinner,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     mode: "inline",
     icon: "flame",
@@ -53,32 +53,27 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Destructive Spinner",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="DestructiveSpinner"
-      title="Interactive Playground"
-      description="Switch between compact inline laser arcs and full overlay purge sequences with cycling progress messages."
-      specs={[
-        "inline / overlay",
-        "flame / trash / alert",
-        "destructive tokens",
-      ]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <DestructiveSpinner {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="DestructiveSpinner"
+        title="Interactive Playground"
+        description="Switch between compact inline laser arcs and full overlay purge sequences with cycling progress messages."
+        specs={[
+          "inline / overlay",
+          "flame / trash / alert",
+          "destructive tokens",
+        ]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <DestructiveSpinner {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default appearance"

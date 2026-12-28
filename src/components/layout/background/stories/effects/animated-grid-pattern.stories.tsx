@@ -32,7 +32,7 @@ const FADES: readonly PatternFade[] = [
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "animated-grid-pattern"),
   component: AnimatedGridPattern,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     width: 40,
     height: 40,
@@ -67,32 +67,28 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Animated Grid Pattern",
   render: (args) => (
-    <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-      <AnimatedGridPattern {...args} />
-      <Card variant="elevated" className="relative max-w-md">
-        <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-          <Badge variant="tint" color="primary" size="xs">
-            animated-grid-pattern
-          </Badge>
-          <Typography variant="h4" color="heading">
-            Living coordinate matrix
-          </Typography>
-          <Typography variant="subtext" color="muted">
-            Stochastic cells pulse across the grid while preserving distant
-            spacing and reduced-motion stability.
-          </Typography>
-        </CardContent>
-      </Card>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
+        <AnimatedGridPattern {...args} />
+        <Card variant="elevated" className="relative max-w-md">
+          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
+            <Badge variant="tint" color="primary" size="xs">
+              animated-grid-pattern
+            </Badge>
+            <Typography variant="h4" color="heading">
+              Living coordinate matrix
+            </Typography>
+            <Typography variant="subtext" color="muted">
+              Stochastic cells pulse across the grid while preserving distant
+              spacing and reduced-motion stability.
+            </Typography>
+          </CardContent>
+        </Card>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="Full-frame readability"

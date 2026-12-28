@@ -10,7 +10,7 @@ import { Typography } from "#components/primitives/typography";
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "liquid-glass"),
   component: LiquidGlass,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     radius: 28,
     bevelDepth: 14,
@@ -32,35 +32,31 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Liquid Glass",
   render: (args) => (
-    <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-      <DotPattern variant="primary" width={20} height={20} cr={2} />
-      <LiquidGlass
-        {...args}
-        className="border-line relative flex items-center justify-center border px-8 py-5"
-      >
-        <div className="flex flex-col items-center gap-1 text-center">
-          <Badge variant="tint" color="primary" size="xs">
-            liquid-glass
-          </Badge>
-          <Typography variant="h4" color="heading">
-            Refractive lens
-          </Typography>
-          <Typography variant="subtext" color="muted">
-            Snell’s-law SVG displacement with automatic frosted and opaque
-            fallbacks.
-          </Typography>
-        </div>
-      </LiquidGlass>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
+        <DotPattern variant="primary" width={20} height={20} cr={2} />
+        <LiquidGlass
+          {...args}
+          className="border-line relative flex items-center justify-center border px-8 py-5"
+        >
+          <div className="flex flex-col items-center gap-1 text-center">
+            <Badge variant="tint" color="primary" size="xs">
+              liquid-glass
+            </Badge>
+            <Typography variant="h4" color="heading">
+              Refractive lens
+            </Typography>
+            <Typography variant="subtext" color="muted">
+              Snell’s-law SVG displacement with automatic frosted and opaque
+              fallbacks.
+            </Typography>
+          </div>
+        </LiquidGlass>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="Optical backdrop surface"

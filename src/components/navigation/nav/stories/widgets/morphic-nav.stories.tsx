@@ -140,7 +140,7 @@ function MorphicInteractiveStage() {
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   ...title("navigation", "nav", "Widgets", "morphic-nav"),
   component: MorphicNav,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     defaultPath: "#home",
     compact: false,
@@ -160,36 +160,141 @@ const meta = preview.type<{ args: PlaygroundArgs }>().meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Morphic Nav",
   render: (args) => {
     const key = `${args.defaultPath}-${args.compact ? "compact" : "full"}`;
     return (
-      <Stage
-        category="Widgets"
-        subtitle="MorphicNav"
-        title="Interactive Playground"
-        description="Toggle icon slots, initial active route, scroll-triggered compact mode, and accessible nav label."
-        specs={["layoutId pill", "scroll compact", "keyboard nav"]}
-        surface="ambient"
-        align="stretch"
-        height="medium"
-      >
-        <div className="mx-auto flex w-full max-w-3xl justify-center">
-          <MorphicNav
-            key={key}
-            items={args.showIcons ? ICON_ITEMS : TEXT_ITEMS}
-            defaultPath={args.defaultPath}
-            compact={args.compact}
-            ariaLabel={args.ariaLabel}
-          />
+      <div className="flex flex-col gap-6">
+        <Stage
+          category="Widgets"
+          subtitle="MorphicNav"
+          title="Interactive Playground"
+          description="Toggle icon slots, initial active route, scroll-triggered compact mode, and accessible nav label."
+          specs={["layoutId pill", "scroll compact", "keyboard nav"]}
+          surface="ambient"
+          align="stretch"
+          height="medium"
+        >
+          <div className="mx-auto flex w-full max-w-3xl justify-center">
+            <MorphicNav
+              key={key}
+              items={args.showIcons ? ICON_ITEMS : TEXT_ITEMS}
+              defaultPath={args.defaultPath}
+              compact={args.compact}
+              ariaLabel={args.ariaLabel}
+            />
+          </div>
+        </Stage>
+
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+          <Stage
+            category="Stage 1"
+            subtitle="Active pill morphing"
+            title="Controlled floating pill indicator"
+            description="Clicking links or external controls morphs the instance-scoped spring pill indicator smoothly to the active route and updates aria-current."
+            specs={["layoutId pill", "controlled", "Arrow / Home / End"]}
+            surface="ambient"
+            align="stretch"
+            height="fit"
+          >
+            <MorphicInteractiveStage />
+          </Stage>
+
+          <Stage
+            category="Stage 2"
+            subtitle="Responsive collapse & narrow viewports"
+            title="Horizontal scroll overflow & compact mode"
+            description="On constrained viewports the pill bar scrolls horizontally without clipping, and when compact={true} page scroll beyond 80px folds the bar down to an expandable active indicator."
+            specs={["compact={true}", "overflow-x-auto", "hover/click expand"]}
+            surface="flat"
+            align="stretch"
+            height="fit"
+          >
+            <Matrix columns={2}>
+              <Card variant="default" className="h-full">
+                <CardContent className="flex flex-col gap-4 p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <Typography variant="label" color="heading">
+                      Constrained container (mobile width)
+                    </Typography>
+                    <Badge variant="tint" color="info" size="xs">
+                      max-w-xs
+                    </Badge>
+                  </div>
+                  <div className="border-line bg-section mx-auto w-full max-w-xs rounded-xl border p-4">
+                    <MorphicNav
+                      items={ICON_ITEMS}
+                      defaultPath="#solutions"
+                      compact={false}
+                      ariaLabel="Narrow morphic navigation"
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card variant="default" className="h-full">
+                <CardContent className="flex flex-col gap-4 p-6">
+                  <div className="flex items-center justify-between gap-2">
+                    <Typography variant="label" color="heading">
+                      Scroll-compact enabled
+                    </Typography>
+                    <Badge variant="tint" color="primary" size="xs">
+                      compact=true
+                    </Badge>
+                  </div>
+                  <div className="border-line bg-section flex flex-col items-center gap-3 rounded-xl border p-4">
+                    <MorphicNav
+                      items={TEXT_ITEMS}
+                      defaultPath="#platform"
+                      compact
+                      ariaLabel="Compact morphic navigation"
+                    />
+                    <Typography
+                      variant="fineprint"
+                      color="muted"
+                      align="center"
+                    >
+                      Folds into a pulsing active indicator once window.scrollY
+                      exceeds 80px and expands on hover or click.
+                    </Typography>
+                  </div>
+                </CardContent>
+              </Card>
+            </Matrix>
+          </Stage>
+
+          <Stage
+            category="Stage 3"
+            subtitle="Icon & badge slots"
+            title="Icons inside triggers with paired status badges"
+            description="Pass any Lucide icon via the item icon slot and pair the floating bar with semantic Badge labels for release status or counts."
+            specs={["icon slot", "Badge pairing", "Record / array items"]}
+            surface="ambient"
+            align="stretch"
+            height="fit"
+          >
+            <div className="border-line bg-section flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-6">
+              <MorphicNav
+                items={ICON_ITEMS}
+                defaultPath="#resources"
+                compact={false}
+                ariaLabel="Icon morphic navigation"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="tint" color="success" size="sm">
+                  API Healthy
+                </Badge>
+                <Badge variant="tint" color="info" size="sm">
+                  v2.4 Docs
+                </Badge>
+              </div>
+            </div>
+          </Stage>
         </div>
-      </Stage>
+      </div>
     );
   },
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
   play: async ({ canvasElement }) => {
     const hero = canvasElement.querySelector('[data-flow="morphic-nav-hero"]');
     await expect(hero).not.toBeNull();
@@ -212,107 +317,4 @@ export const Showcase = meta.story({
       ).toHaveFocus();
     });
   },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <Stage
-        category="Stage 1"
-        subtitle="Active pill morphing"
-        title="Controlled floating pill indicator"
-        description="Clicking links or external controls morphs the instance-scoped spring pill indicator smoothly to the active route and updates aria-current."
-        specs={["layoutId pill", "controlled", "Arrow / Home / End"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <MorphicInteractiveStage />
-      </Stage>
-
-      <Stage
-        category="Stage 2"
-        subtitle="Responsive collapse & narrow viewports"
-        title="Horizontal scroll overflow & compact mode"
-        description="On constrained viewports the pill bar scrolls horizontally without clipping, and when compact={true} page scroll beyond 80px folds the bar down to an expandable active indicator."
-        specs={["compact={true}", "overflow-x-auto", "hover/click expand"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col gap-4 p-6">
-              <div className="flex items-center justify-between gap-2">
-                <Typography variant="label" color="heading">
-                  Constrained container (mobile width)
-                </Typography>
-                <Badge variant="tint" color="info" size="xs">
-                  max-w-xs
-                </Badge>
-              </div>
-              <div className="border-line bg-section mx-auto w-full max-w-xs rounded-xl border p-4">
-                <MorphicNav
-                  items={ICON_ITEMS}
-                  defaultPath="#solutions"
-                  compact={false}
-                  ariaLabel="Narrow morphic navigation"
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col gap-4 p-6">
-              <div className="flex items-center justify-between gap-2">
-                <Typography variant="label" color="heading">
-                  Scroll-compact enabled
-                </Typography>
-                <Badge variant="tint" color="primary" size="xs">
-                  compact=true
-                </Badge>
-              </div>
-              <div className="border-line bg-section flex flex-col items-center gap-3 rounded-xl border p-4">
-                <MorphicNav
-                  items={TEXT_ITEMS}
-                  defaultPath="#platform"
-                  compact
-                  ariaLabel="Compact morphic navigation"
-                />
-                <Typography variant="fineprint" color="muted" align="center">
-                  Folds into a pulsing active indicator once window.scrollY
-                  exceeds 80px and expands on hover or click.
-                </Typography>
-              </div>
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 3"
-        subtitle="Icon & badge slots"
-        title="Icons inside triggers with paired status badges"
-        description="Pass any Lucide icon via the item icon slot and pair the floating bar with semantic Badge labels for release status or counts."
-        specs={["icon slot", "Badge pairing", "Record / array items"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="border-line bg-section flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-6">
-          <MorphicNav
-            items={ICON_ITEMS}
-            defaultPath="#resources"
-            compact={false}
-            ariaLabel="Icon morphic navigation"
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="tint" color="success" size="sm">
-              API Healthy
-            </Badge>
-            <Badge variant="tint" color="info" size="sm">
-              v2.4 Docs
-            </Badge>
-          </div>
-        </div>
-      </Stage>
-    </div>
-  ),
 });

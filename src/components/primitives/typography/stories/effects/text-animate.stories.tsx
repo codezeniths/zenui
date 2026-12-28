@@ -413,7 +413,7 @@ function TextAnimateShowcase() {
 const meta = preview.meta({
   ...title("primitives", "typography", "Effects", "text-animate"),
   component: TextAnimate,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Structured interfaces built for clarity",
     animation: "blurInUp",
@@ -438,25 +438,24 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Text Animate",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="TextAnimate"
-      title="Interactive Playground"
-      description="Tune entrance preset, segment splitting mode, stagger duration, and initial delay."
-      specs={["10 presets", "4 split modes", "sr-only backup"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <TextAnimate {...args} weight="semibold" />
-    </Stage>
-  ),
-});
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="TextAnimate"
+        title="Interactive Playground"
+        description="Tune entrance preset, segment splitting mode, stagger duration, and initial delay."
+        specs={["10 presets", "4 split modes", "sr-only backup"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <TextAnimate {...args} weight="semibold" />
+      </Stage>
 
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => <TextAnimateShowcase />,
+      <TextAnimateShowcase />
+    </div>
+  ),
 });

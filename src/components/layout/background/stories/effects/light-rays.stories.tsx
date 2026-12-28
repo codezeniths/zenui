@@ -29,7 +29,7 @@ const ROLES = [
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "light-rays"),
   component: LightRays,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     count: 7,
     color: "var(--primary)",
@@ -51,32 +51,28 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Light Rays",
   render: (args) => (
-    <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-      <LightRays {...args} />
-      <Card variant="elevated" className="relative max-w-md">
-        <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-          <Badge variant="tint" color="primary" size="xs">
-            light-rays
-          </Badge>
-          <Typography variant="h4" color="heading">
-            Volumetric top rays
-          </Typography>
-          <Typography variant="subtext" color="muted">
-            Deterministic pseudo-random light cones gently sway and pulse from
-            the upper edge.
-          </Typography>
-        </CardContent>
-      </Card>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
+        <LightRays {...args} />
+        <Card variant="elevated" className="relative max-w-md">
+          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
+            <Badge variant="tint" color="primary" size="xs">
+              light-rays
+            </Badge>
+            <Typography variant="h4" color="heading">
+              Volumetric top rays
+            </Typography>
+            <Typography variant="subtext" color="muted">
+              Deterministic pseudo-random light cones gently sway and pulse from
+              the upper edge.
+            </Typography>
+          </CardContent>
+        </Card>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="Atmospheric lighting"

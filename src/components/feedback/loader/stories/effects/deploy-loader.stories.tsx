@@ -23,7 +23,7 @@ const STEP_INTERVALS = [
 const meta = preview.meta({
   ...title("feedback", "loader", "Effects", "deploy-loader"),
   component: DeployLoader,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     mode: "overlay",
     title: "Deploying Project",
@@ -47,28 +47,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Deploy Loader",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="DeployLoader"
-      title="Interactive Playground"
-      description="Tune mode, icon, semantic color role, step cycling interval, title, and accessible status label."
-      specs={["overlay / inline", "CSS-driven rings", "17 color roles"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <DeployLoader {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="DeployLoader"
+        title="Interactive Playground"
+        description="Tune mode, icon, semantic color role, step cycling interval, title, and accessible status label."
+        specs={["overlay / inline", "CSS-driven rings", "17 color roles"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <DeployLoader {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

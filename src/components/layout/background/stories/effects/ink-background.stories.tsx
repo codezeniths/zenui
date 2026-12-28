@@ -8,7 +8,7 @@ import { Typography } from "#components/primitives/typography";
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "ink-background"),
   component: InkBackground,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     text: "Write freely.",
     interactive: true,
@@ -23,20 +23,14 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
-  tags: ["!test"],
+export const Overview = meta.story({
+  name: "Ink Background",
   render: (args) => (
-    <div className="border-line overflow-hidden rounded-xl border">
-      <InkBackground {...args} className="h-96 min-h-0" />
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="border-line overflow-hidden rounded-xl border">
+        <InkBackground {...args} className="h-96 min-h-0" />
+      </div>
+
       <Stage
         category="Effects"
         subtitle="WebGL2 fluid ink simulation"

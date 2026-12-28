@@ -101,7 +101,7 @@ function InteractiveVideoHero() {
 const meta = preview.meta({
   ...title("primitives", "typography", "Widgets", "video-text"),
   component: VideoText,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     src: VIDEO_PRESETS[0].src,
     children: VIDEO_PRESETS[0].word,
@@ -126,31 +126,27 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Video Text",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="VideoText"
-      title="Interactive Playground"
-      description="Masks looping video media through vector typography with XML-safe text escaping, resize cleanup, and reduced-motion autoplay disabling."
-      specs={["SVG mask", "sr-only fallback", "reduced-motion aware"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <Card className="w-full max-w-3xl gap-0 overflow-hidden py-0">
-        <div className="bg-inset relative h-64 w-full shrink-0">
-          <VideoText {...args} />
-        </div>
-      </Card>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="VideoText"
+        title="Interactive Playground"
+        description="Masks looping video media through vector typography with XML-safe text escaping, resize cleanup, and reduced-motion autoplay disabling."
+        specs={["SVG mask", "sr-only fallback", "reduced-motion aware"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <Card className="w-full max-w-3xl gap-0 overflow-hidden py-0">
+          <div className="bg-inset relative h-64 w-full shrink-0">
+            <VideoText {...args} />
+          </div>
+        </Card>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Interactive video switcher"

@@ -22,7 +22,7 @@ const PRESETS = ["slide-down", "slide-up", "fade"] as const;
 const meta = preview.meta({
   ...title("panels", "card", "Widgets", "expandable-card"),
   component: Expandable,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     defaultExpanded: false,
     transitionDuration: 0.35,
@@ -42,95 +42,74 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Expandable Card",
   args: {
     children: null,
   },
   parameters: { controls: { exclude: ["children"] } },
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="ExpandableCard"
-      title="Interactive Playground"
-      description="Toggle supporting detail panels smoothly with keyboard-accessible aria-expanded state and AnimatePresence."
-      specs={["aria-expanded", "AnimatePresence", "reduced-motion safe"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <Expandable
-        defaultExpanded={args.defaultExpanded ?? false}
-        transitionDuration={args.transitionDuration ?? 0.35}
-        expandDirection={args.expandDirection ?? "vertical"}
-        className="w-full max-w-md"
-      >
-        {({ isExpanded }) => (
-          <ExpandableCard>
-            <ExpandableCardHeader>
-              <div className="flex items-start justify-between gap-2">
-                <CardTitle>{fixtures.report.title}</CardTitle>
-                <Badge
-                  variant="tint"
-                  color={isExpanded ? "success" : "primary"}
-                  size="sm"
-                >
-                  {isExpanded ? "Expanded" : "Compact"}
-                </Badge>
-              </div>
-              <CardDescription>
-                Updated {fixtures.report.updated}
-              </CardDescription>
-            </ExpandableCardHeader>
-            <ExpandableCardContent>
-              <Typography variant="subtext" color="muted">
-                Summary stays compact until the user requests full release
-                notes.
-              </Typography>
-              <ExpandableContent className="mt-3">
-                <div className="border-line bg-card-inset space-y-1.5 rounded-md border p-3">
-                  <Typography variant="caption" color="heading">
-                    Detailed breakdown
-                  </Typography>
-                  <Typography variant="fineprint" color="muted">
-                    {fixtures.report.count} verified items ready for review with
-                    zero regressions.
-                  </Typography>
-                </div>
-              </ExpandableContent>
-            </ExpandableCardContent>
-            <ExpandableCardFooter className="justify-end">
-              <ExpandableTrigger size="sm" variant="secondary">
-                {isExpanded ? "Dismiss details" : "Expand details"}
-              </ExpandableTrigger>
-            </ExpandableCardFooter>
-          </ExpandableCard>
-        )}
-      </Expandable>
-    </Stage>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const trigger = canvas.getByRole("button", { name: "Expand details" });
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(trigger);
-    await waitFor(async () => {
-      await expect(canvas.getByText("Detailed breakdown")).toBeVisible();
-    });
-    const dismiss = canvas.getByRole("button", { name: "Dismiss details" });
-    await expect(dismiss).toHaveAttribute("aria-expanded", "true");
-    await userEvent.click(dismiss);
-    await waitFor(async () => {
-      await expect(
-        canvas.getByRole("button", { name: "Expand details" }),
-      ).toHaveAttribute("aria-expanded", "false");
-    });
-  },
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="ExpandableCard"
+        title="Interactive Playground"
+        description="Toggle supporting detail panels smoothly with keyboard-accessible aria-expanded state and AnimatePresence."
+        specs={["aria-expanded", "AnimatePresence", "reduced-motion safe"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <Expandable
+          defaultExpanded={args.defaultExpanded ?? false}
+          transitionDuration={args.transitionDuration ?? 0.35}
+          expandDirection={args.expandDirection ?? "vertical"}
+          className="w-full max-w-md"
+        >
+          {({ isExpanded }) => (
+            <ExpandableCard>
+              <ExpandableCardHeader>
+                <div className="flex items-start justify-between gap-2">
+                  <CardTitle>{fixtures.report.title}</CardTitle>
+                  <Badge
+                    variant="tint"
+                    color={isExpanded ? "success" : "primary"}
+                    size="sm"
+                  >
+                    {isExpanded ? "Expanded" : "Compact"}
+                  </Badge>
+                </div>
+                <CardDescription>
+                  Updated {fixtures.report.updated}
+                </CardDescription>
+              </ExpandableCardHeader>
+              <ExpandableCardContent>
+                <Typography variant="subtext" color="muted">
+                  Summary stays compact until the user requests full release
+                  notes.
+                </Typography>
+                <ExpandableContent className="mt-3">
+                  <div className="border-line bg-card-inset space-y-1.5 rounded-md border p-3">
+                    <Typography variant="caption" color="heading">
+                      Detailed breakdown
+                    </Typography>
+                    <Typography variant="fineprint" color="muted">
+                      {fixtures.report.count} verified items ready for review
+                      with zero regressions.
+                    </Typography>
+                  </div>
+                </ExpandableContent>
+              </ExpandableCardContent>
+              <ExpandableCardFooter className="justify-end">
+                <ExpandableTrigger size="sm" variant="secondary">
+                  {isExpanded ? "Dismiss details" : "Expand details"}
+                </ExpandableTrigger>
+              </ExpandableCardFooter>
+            </ExpandableCard>
+          )}
+        </Expandable>
+      </Stage>
+
       <Stage
         category="Presets"
         subtitle="Content reveal presets"
@@ -228,6 +207,21 @@ export const Showcase = meta.story({
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Expand details" });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(trigger);
+    await waitFor(async () => {
+      await expect(canvas.getByText("Detailed breakdown")).toBeVisible();
+    });
+    const dismiss = canvas.getByRole("button", { name: "Dismiss details" });
+    await expect(dismiss).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(dismiss);
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole("button", { name: "Expand details" }),
+      ).toHaveAttribute("aria-expanded", "false");
+    });
+
     const hideBtn = canvas.getByRole("button", { name: "Hide slide-down" });
     await expect(hideBtn).toHaveAttribute("aria-expanded", "true");
     await userEvent.click(hideBtn);

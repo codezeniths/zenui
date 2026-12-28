@@ -69,7 +69,7 @@ const MARK_TYPES: readonly MarkType[] = [
 const meta = preview.meta({
   ...title("primitives", "typography", "Widgets", "marker-text"),
   component: MarkerText,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     show: true,
     gap: 140,
@@ -82,48 +82,43 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Marker Text",
   args: {
     children: null,
   },
   parameters: { controls: { exclude: ["children"] } },
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="MarkerText"
-      title="Interactive Playground"
-      description="Toggle stroke visibility and adjust the sequential pause between nested Mark annotations."
-      specs={["5 mark types", "reading order", "reduced-motion safe"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <Card className="w-full max-w-xl">
-        <CardContent className="py-8">
-          <MarkerText {...args}>
-            <Typography variant="h4" color="heading" weight="semibold">
-              Keep docs <Mark type="highlight">scannable</Mark>,{" "}
-              <Mark type="underline" color="var(--primary)">
-                consistent
-              </Mark>
-              , and free of{" "}
-              <Mark type="strike" color="var(--destructive)">
-                guesswork
-              </Mark>
-              .
-            </Typography>
-          </MarkerText>
-        </CardContent>
-      </Card>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="MarkerText"
+        title="Interactive Playground"
+        description="Toggle stroke visibility and adjust the sequential pause between nested Mark annotations."
+        specs={["5 mark types", "reading order", "reduced-motion safe"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <Card className="w-full max-w-xl">
+          <CardContent className="py-8">
+            <MarkerText {...args}>
+              <Typography variant="h4" color="heading" weight="semibold">
+                Keep docs <Mark type="highlight">scannable</Mark>,{" "}
+                <Mark type="underline" color="var(--primary)">
+                  consistent
+                </Mark>
+                , and free of{" "}
+                <Mark type="strike" color="var(--destructive)">
+                  guesswork
+                </Mark>
+                .
+              </Typography>
+            </MarkerText>
+          </CardContent>
+        </Card>
+      </Stage>
+
       <Stage
         category="Editorial"
         subtitle="Replayable specimen"

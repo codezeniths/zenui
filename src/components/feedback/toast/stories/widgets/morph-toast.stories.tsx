@@ -1031,7 +1031,7 @@ const DEFAULT_MORPH_COLOR: MorphToastColor = "success";
 const meta = preview.meta({
   ...title("feedback", "toast", "Widgets", "morph-toast"),
   component: MorphToast,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     id: "playground-morph",
     title: "Cluster synchronized",
@@ -1061,34 +1061,32 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Morph Toast",
   render: (args) => (
-    <Stage
-      category="Widget"
-      subtitle="Gooey SVG morphing notification"
-      title="MorphToast playground"
-      description="Tune surface tier, semantic or categorical color, morph state, viewport anchor, gooey roundness, autopilot behavior, and close button visibility."
-      specs={["5 variants", "18 colors", "6 anchors", "reduced motion"]}
-      surface="ambient"
-      height="medium"
-    >
-      <MorphToast
-        {...args}
-        color={args.color ?? "success"}
-        action={{ label: "View nodes", onClick: () => {} }}
-        onDismiss={() => {}}
-      />
-    </Stage>
-  ),
-});
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Widget"
+        subtitle="Gooey SVG morphing notification"
+        title="MorphToast playground"
+        description="Tune surface tier, semantic or categorical color, morph state, viewport anchor, gooey roundness, autopilot behavior, and close button visibility."
+        specs={["5 variants", "18 colors", "6 anchors", "reduced motion"]}
+        surface="ambient"
+        height="medium"
+      >
+        <MorphToast
+          {...args}
+          color={args.color ?? "success"}
+          action={{ label: "View nodes", onClick: () => {} }}
+          onDismiss={() => {}}
+        />
+      </Stage>
 
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
-    <div className="flex flex-col gap-10">
-      <MorphTiersMatrixStage />
-      <DirectionAwarePositionsStage />
-      <PromiseAndRoundnessStage />
+      <div className="flex flex-col gap-10">
+        <MorphTiersMatrixStage />
+        <DirectionAwarePositionsStage />
+        <PromiseAndRoundnessStage />
+      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {

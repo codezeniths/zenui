@@ -63,7 +63,7 @@ const DEFAULT_COLOR: SpinnerEffectColor = COLORS[0] ?? "primary";
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "orbital-spinner"),
   component: OrbitalSpinner,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     size: 56,
     strokeWidth: 2,
@@ -101,28 +101,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Orbital Spinner",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="OrbitalSpinner"
-      title="Interactive Playground"
-      description="Tune orbital diameter, arc thickness, per-ring color roles, directional message placement, and cycle speed."
-      specs={["3 planetary arcs", "4 placements", "17 colors"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <OrbitalSpinner {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="OrbitalSpinner"
+        title="Interactive Playground"
+        description="Tune orbital diameter, arc thickness, per-ring color roles, directional message placement, and cycle speed."
+        specs={["3 planetary arcs", "4 placements", "17 colors"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <OrbitalSpinner {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default appearance & placements"

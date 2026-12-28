@@ -10,7 +10,7 @@ import { MorphPopover } from "../../widgets/morph-popover";
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "morph-popover"),
   component: MorphPopover,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     label: "Feedback",
     placeholder: "What would make this better?",
@@ -34,29 +34,25 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Morph Popover",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="MorphPopover"
-      title="Interactive Playground"
-      description="Expands from a pill trigger into an inline feedback composer with shared layoutId motion, Ctrl/⌘ + Enter submission, and Escape focus restoration."
-      specs={["layoutId morph", "Escape restore", "async submit"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <div className="flex min-h-40 items-start justify-center pt-4">
-        <MorphPopover {...args} />
-      </div>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="MorphPopover"
+        title="Interactive Playground"
+        description="Expands from a pill trigger into an inline feedback composer with shared layoutId motion, Ctrl/⌘ + Enter submission, and Escape focus restoration."
+        specs={["layoutId morph", "Escape restore", "async submit"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <div className="flex min-h-40 items-start justify-center pt-4">
+          <MorphPopover {...args} />
+        </div>
+      </Stage>
+
       <Stage
         category="Workflow"
         subtitle="Trigger → composer → sent pill"

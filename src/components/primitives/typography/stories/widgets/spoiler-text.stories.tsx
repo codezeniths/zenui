@@ -17,7 +17,7 @@ import { Spoiler, SpoilerText } from "../../widgets/spoiler-text";
 const meta = preview.meta({
   ...title("primitives", "typography", "Widgets", "spoiler-text"),
   component: Spoiler,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "ephemeral cipher key rotates hourly",
     defaultRevealed: false,
@@ -35,30 +35,26 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Spoiler Text",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="SpoilerText"
-      title="Interactive Playground"
-      description="Click or press Enter/Space to trigger the radial particle reveal wave. Customize accessible label and speck color token."
-      specs={["click + keyboard", "canvas particles", "reduced-motion safe"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <Typography variant="lead" color="base">
-        Rotation policy:{" "}
-        <Spoiler {...args} speckColor={args.speckColor || undefined} />.
-      </Typography>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="SpoilerText"
+        title="Interactive Playground"
+        description="Click or press Enter/Space to trigger the radial particle reveal wave. Customize accessible label and speck color token."
+        specs={["click + keyboard", "canvas particles", "reduced-motion safe"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <Typography variant="lead" color="base">
+          Rotation policy:{" "}
+          <Spoiler {...args} speckColor={args.speckColor || undefined} />.
+        </Typography>
+      </Stage>
+
       <Stage
         category="Conversation"
         subtitle="Batch hide/reveal"

@@ -11,7 +11,7 @@ import { CardFlip } from "../../widgets/card-flip";
 const meta = preview.meta({
   ...title("panels", "card", "Widgets", "card-flip"),
   component: CardFlip,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     axis: "y",
     label: "Workspace access pass",
@@ -69,48 +69,33 @@ function PassBack({ summary }: { summary: string }) {
   );
 }
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Card Flip",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="CardFlip"
-      title="Interactive Playground"
-      description="Drag, flick, click, or press Enter/Space to turn the card across either the Y (horizontal) or X (vertical) axis."
-      specs={["role=button", "Enter / Space", "spring inertia"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <CardFlip
-        axis={args.axis ?? "y"}
-        label={args.label ?? "Workspace access pass"}
-        defaultFlipped={args.defaultFlipped ?? false}
-        front={<PassFront titleText={fixtures.report.title} tag="Front" />}
-        back={
-          <PassBack
-            summary={`${fixtures.report.count} items checked across active environments with zero unresolved alerts.`}
-          />
-        }
-      />
-    </Stage>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const flipCard = canvas.getByRole("button", {
-      name: "Workspace access pass",
-    });
-    await expect(flipCard).toHaveAttribute("data-flipped", "false");
-    await userEvent.click(flipCard);
-    await waitFor(async () => {
-      await expect(flipCard).toHaveAttribute("data-flipped", "true");
-    });
-  },
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="CardFlip"
+        title="Interactive Playground"
+        description="Drag, flick, click, or press Enter/Space to turn the card across either the Y (horizontal) or X (vertical) axis."
+        specs={["role=button", "Enter / Space", "spring inertia"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <CardFlip
+          axis={args.axis ?? "y"}
+          label={args.label ?? "Workspace access pass"}
+          defaultFlipped={args.defaultFlipped ?? false}
+          front={<PassFront titleText={fixtures.report.title} tag="Front" />}
+          back={
+            <PassBack
+              summary={`${fixtures.report.count} items checked across active environments with zero unresolved alerts.`}
+            />
+          }
+        />
+      </Stage>
+
       <Stage
         category="Axes"
         subtitle="Horizontal & vertical"
@@ -194,6 +179,15 @@ export const Showcase = meta.story({
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const flipCard = canvas.getByRole("button", {
+      name: "Workspace access pass",
+    });
+    await expect(flipCard).toHaveAttribute("data-flipped", "false");
+    await userEvent.click(flipCard);
+    await waitFor(async () => {
+      await expect(flipCard).toHaveAttribute("data-flipped", "true");
+    });
+
     const horizontal = canvas.getByRole("button", {
       name: "Horizontal flip card",
     });

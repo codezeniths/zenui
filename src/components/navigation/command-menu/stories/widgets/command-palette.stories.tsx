@@ -229,7 +229,7 @@ function EmptyAndCustomChildrenShowcase() {
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   ...title("navigation", "command-menu", "Widgets", "command-palette"),
   component: CommandPalette,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     placeholder: "Search commands, actions, or jump to route...",
     emptyMessage: "No matching actions found.",
@@ -250,56 +250,54 @@ const meta = preview.type<{ args: PlaygroundArgs }>().meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Command Palette",
   args: {
     open: false,
     onOpenChange: () => {},
   },
   parameters: { controls: { exclude: ["open", "onOpenChange", "items"] } },
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="Interactive preview"
-      title="CommandPalette playground"
-      description="Modal command launcher composing Dialog and CommandMenu with category grouping, keyboard shortcuts, and screen-reader labels."
-      specs={["data-slot=command-palette", "grouped items", "shortcuts"]}
-      surface="ambient"
-      height="medium"
-    >
-      <PlaygroundPreview {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <Stage
-        category="Showcase"
-        subtitle="Open, filter, and execute"
-        title="Grouped search palette"
-        description="Opens a modal command palette with category headings, shortcut hints, and disabled items. Search filters live and selection closes the dialog."
-        specs={["open/closed", "search filtering", "shortcuts"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
+        category="Widgets"
+        subtitle="Interactive preview"
+        title="CommandPalette playground"
+        description="Modal command launcher composing Dialog and CommandMenu with category grouping, keyboard shortcuts, and screen-reader labels."
+        specs={["data-slot=command-palette", "grouped items", "shortcuts"]}
+        surface="ambient"
+        height="medium"
       >
-        <QuickLaunchShowcase />
+        <PlaygroundPreview {...args} />
       </Stage>
 
-      <Stage
-        category="Showcase"
-        subtitle="Empty & custom composition"
-        title="Empty state and nested command groups"
-        description="When items are omitted, CommandPalette renders custom CommandMenuGroup and CommandMenuSeparator children and falls back cleanly to emptyMessage."
-        specs={["emptyMessage", "children", "CommandMenuSeparator"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <EmptyAndCustomChildrenShowcase />
-      </Stage>
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+        <Stage
+          category="Showcase"
+          subtitle="Open, filter, and execute"
+          title="Grouped search palette"
+          description="Opens a modal command palette with category headings, shortcut hints, and disabled items. Search filters live and selection closes the dialog."
+          specs={["open/closed", "search filtering", "shortcuts"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <QuickLaunchShowcase />
+        </Stage>
+
+        <Stage
+          category="Showcase"
+          subtitle="Empty & custom composition"
+          title="Empty state and nested command groups"
+          description="When items are omitted, CommandPalette renders custom CommandMenuGroup and CommandMenuSeparator children and falls back cleanly to emptyMessage."
+          specs={["emptyMessage", "children", "CommandMenuSeparator"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <EmptyAndCustomChildrenShowcase />
+        </Stage>
+      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {

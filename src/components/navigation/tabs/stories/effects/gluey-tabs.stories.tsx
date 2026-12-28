@@ -111,7 +111,7 @@ const SIZES: readonly TabsSize[] = ["sm", "md", "lg"];
 const meta = preview.meta({
   ...title("navigation", "tabs", "Effects", "gluey-tabs"),
   component: GlueyTabs,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     defaultValue: "compose",
     tone: "fuchsia",
@@ -130,27 +130,191 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Gluey Tabs",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="GlueyTabs"
-      title="Interactive Playground"
-      description="Tune viscous stretch resistance, palette tone, display mode, and rail size."
-      specs={["data-effect='gluey'", "viscosity", "17 tones"]}
-      surface="ambient"
-      align="stretch"
-      height="medium"
-    >
-      <div className="mx-auto w-full max-w-2xl">
-        <GlueyTabs {...args} items={WORKSPACE_ITEMS} />
-      </div>
-    </Stage>
-  ),
-});
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="GlueyTabs"
+        title="Interactive Playground"
+        description="Tune viscous stretch resistance, palette tone, display mode, and rail size."
+        specs={["data-effect='gluey'", "viscosity", "17 tones"]}
+        surface="ambient"
+        align="stretch"
+        height="medium"
+      >
+        <div className="mx-auto w-full max-w-2xl">
+          <GlueyTabs {...args} items={WORKSPACE_ITEMS} />
+        </div>
+      </Stage>
 
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        <Stage
+          category="Stage 1"
+          subtitle="Viscous hourglass bridge transition"
+          title="Text + icon viscous bridge"
+          description="Asymmetric fast-lead / sticky-trail edge springs stretch a crisp vector hourglass glue bridge from the previous tab to the new target."
+          specs={["viscosity='medium'", "displayMode='both'", "live panels"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div data-flow="gluey-tabs-hero" className="mx-auto w-full max-w-3xl">
+            <GlueyTabs
+              defaultValue="compose"
+              tone="primary"
+              viscosity="medium"
+              items={WORKSPACE_ITEMS}
+            />
+          </div>
+        </Stage>
+
+        <Stage
+          category="Stage 2"
+          subtitle="Full 17-role semantic & categorical palette"
+          title="All 17 tone roles"
+          description="Every palette role drives the SVG bridge fill, drop-shadow aura, and active foreground contrast."
+          specs={["17 colors", "TABS_TONE_TOKENS"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            {TAB_EFFECT_TONES.map((tone) => (
+              <Card key={tone} variant="default" className="h-full">
+                <CardContent className="flex flex-col items-center gap-4 py-6">
+                  <GlueyTabs
+                    defaultValue="explore"
+                    tone={tone}
+                    displayMode="icon"
+                    items={CORE_ICON_ITEMS}
+                  />
+                  <Badge variant="tint" color={tone} size="xs">
+                    {TONE_LABELS[tone]}
+                  </Badge>
+                </CardContent>
+              </Card>
+            ))}
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 3"
+          subtitle="Display mode matrix"
+          title="Both, icon-only, and text-only modes"
+          description="Full vector bridge calculation adapts automatically to compact icon docks and wide text rails."
+          specs={["both", "icon", "text"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="fuchsia" size="xs">
+                  displayMode=&quot;both&quot;
+                </Badge>
+                <GlueyTabs
+                  defaultValue="explore"
+                  tone="fuchsia"
+                  displayMode="both"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="rose" size="xs">
+                  displayMode=&quot;icon&quot;
+                </Badge>
+                <GlueyTabs
+                  defaultValue="home"
+                  tone="rose"
+                  viscosity="heavy"
+                  displayMode="icon"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="teal" size="xs">
+                  displayMode=&quot;text&quot;
+                </Badge>
+                <GlueyTabs
+                  defaultValue="overview"
+                  tone="teal"
+                  viscosity="light"
+                  displayMode="text"
+                  items={TEXT_ONLY_ITEMS}
+                />
+              </CardContent>
+            </Card>
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 4"
+          subtitle="Viscosity presets"
+          title="Light, medium, and heavy syrup resistance"
+          description="Adjust leading/trailing spring stiffness and maximum hourglass neck pinch."
+          specs={["light", "medium", "heavy"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            {VISCOSITIES.map((viscosity) => (
+              <Card key={viscosity} variant="default" className="h-full">
+                <CardContent className="flex flex-col items-center gap-4 py-6">
+                  <Badge variant="tint" color="violet" size="xs">
+                    viscosity=&quot;{viscosity}&quot;
+                  </Badge>
+                  <GlueyTabs
+                    defaultValue="create"
+                    tone="violet"
+                    viscosity={viscosity}
+                    displayMode="icon"
+                    items={CORE_ICON_ITEMS}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 5"
+          subtitle="Size scale"
+          title="Small, medium, and large rails"
+          description="Bridge capsule height tracks container padding seamlessly across all sizes."
+          specs={["sm", "md", "lg"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+            {SIZES.map((size) => (
+              <Card key={size} variant="section">
+                <CardContent className="flex flex-col items-center gap-3 py-5">
+                  <Badge variant="tint" color="indigo" size="xs">
+                    size=&quot;{size}&quot;
+                  </Badge>
+                  <GlueyTabs
+                    defaultValue="explore"
+                    tone="indigo"
+                    size={size}
+                    items={CORE_ICON_ITEMS}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </Stage>
+      </div>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const hero = canvasElement.querySelector('[data-flow="gluey-tabs-hero"]');
     await expect(hero).not.toBeNull();
@@ -164,170 +328,4 @@ export const Showcase = meta.story({
       ).toBeVisible();
     });
   },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <Stage
-        category="Stage 1"
-        subtitle="Viscous hourglass bridge transition"
-        title="Text + icon viscous bridge"
-        description="Asymmetric fast-lead / sticky-trail edge springs stretch a crisp vector hourglass glue bridge from the previous tab to the new target."
-        specs={["viscosity='medium'", "displayMode='both'", "live panels"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div data-flow="gluey-tabs-hero" className="mx-auto w-full max-w-3xl">
-          <GlueyTabs
-            defaultValue="compose"
-            tone="primary"
-            viscosity="medium"
-            items={WORKSPACE_ITEMS}
-          />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Stage 2"
-        subtitle="Full 17-role semantic & categorical palette"
-        title="All 17 tone roles"
-        description="Every palette role drives the SVG bridge fill, drop-shadow aura, and active foreground contrast."
-        specs={["17 colors", "TABS_TONE_TOKENS"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {TAB_EFFECT_TONES.map((tone) => (
-            <Card key={tone} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <GlueyTabs
-                  defaultValue="explore"
-                  tone={tone}
-                  displayMode="icon"
-                  items={CORE_ICON_ITEMS}
-                />
-                <Badge variant="tint" color={tone} size="xs">
-                  {TONE_LABELS[tone]}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 3"
-        subtitle="Display mode matrix"
-        title="Both, icon-only, and text-only modes"
-        description="Full vector bridge calculation adapts automatically to compact icon docks and wide text rails."
-        specs={["both", "icon", "text"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="fuchsia" size="xs">
-                displayMode=&quot;both&quot;
-              </Badge>
-              <GlueyTabs
-                defaultValue="explore"
-                tone="fuchsia"
-                displayMode="both"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="rose" size="xs">
-                displayMode=&quot;icon&quot;
-              </Badge>
-              <GlueyTabs
-                defaultValue="home"
-                tone="rose"
-                viscosity="heavy"
-                displayMode="icon"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="teal" size="xs">
-                displayMode=&quot;text&quot;
-              </Badge>
-              <GlueyTabs
-                defaultValue="overview"
-                tone="teal"
-                viscosity="light"
-                displayMode="text"
-                items={TEXT_ONLY_ITEMS}
-              />
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 4"
-        subtitle="Viscosity presets"
-        title="Light, medium, and heavy syrup resistance"
-        description="Adjust leading/trailing spring stiffness and maximum hourglass neck pinch."
-        specs={["light", "medium", "heavy"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {VISCOSITIES.map((viscosity) => (
-            <Card key={viscosity} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Badge variant="tint" color="violet" size="xs">
-                  viscosity=&quot;{viscosity}&quot;
-                </Badge>
-                <GlueyTabs
-                  defaultValue="create"
-                  tone="violet"
-                  viscosity={viscosity}
-                  displayMode="icon"
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 5"
-        subtitle="Size scale"
-        title="Small, medium, and large rails"
-        description="Bridge capsule height tracks container padding seamlessly across all sizes."
-        specs={["sm", "md", "lg"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-          {SIZES.map((size) => (
-            <Card key={size} variant="section">
-              <CardContent className="flex flex-col items-center gap-3 py-5">
-                <Badge variant="tint" color="indigo" size="xs">
-                  size=&quot;{size}&quot;
-                </Badge>
-                <GlueyTabs
-                  defaultValue="explore"
-                  tone="indigo"
-                  size={size}
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </Stage>
-    </div>
-  ),
 });

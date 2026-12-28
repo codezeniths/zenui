@@ -39,7 +39,7 @@ const MULTI_STOP_PALETTES = [
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "shine-border"),
   component: ShineBorderCard,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     tone: "primary",
     duration: 14,
@@ -58,51 +58,46 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Shine Border",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="ShineBorderCard"
-      title="Interactive Playground"
-      description="Tune shine tone, loop duration, border thickness, and base Card variant or size."
-      specs={["CSS @keyframes shine", "zero JS loop", "17 tones"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <ShineBorderCard {...args} className="w-full max-w-md">
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>CSS radiant shine border</CardTitle>
-            <Badge
-              variant="tint"
-              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-              size="sm"
-            >
-              {args.duration}s
-            </Badge>
-          </div>
-          <CardDescription>
-            Pure CSS keyframe sweep using `.zen-shine-border` and
-            `.zen-animate-shine`.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Typography variant="subtext" color="muted">
-            Zero motion/react JS overhead — automatically suppressed by
-            prefers-reduced-motion in card.css.
-          </Typography>
-        </CardContent>
-      </ShineBorderCard>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="ShineBorderCard"
+        title="Interactive Playground"
+        description="Tune shine tone, loop duration, border thickness, and base Card variant or size."
+        specs={["CSS @keyframes shine", "zero JS loop", "17 tones"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <ShineBorderCard {...args} className="w-full max-w-md">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-2">
+              <CardTitle>CSS radiant shine border</CardTitle>
+              <Badge
+                variant="tint"
+                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+                size="sm"
+              >
+                {args.duration}s
+              </Badge>
+            </div>
+            <CardDescription>
+              Pure CSS keyframe sweep using `.zen-shine-border` and
+              `.zen-animate-shine`.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Typography variant="subtext" color="muted">
+              Zero motion/react JS overhead — automatically suppressed by
+              prefers-reduced-motion in card.css.
+            </Typography>
+          </CardContent>
+        </ShineBorderCard>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

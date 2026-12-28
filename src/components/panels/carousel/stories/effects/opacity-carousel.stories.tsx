@@ -187,7 +187,7 @@ function SlideCard({
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "opacity-carousel"),
   component: OpacityCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     minOpacity: 0.2,
     tweenFactor: 0.84,
@@ -208,48 +208,43 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Opacity Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="OpacityCarousel"
-      title="Interactive Playground"
-      description="Center-focused opacity carousel dimming peripheral slides using either a smooth Hermite liquid curve or linear interpolation."
-      specs={["data-effect=opacity", "curve: liquid / linear", "minOpacity"]}
-      surface="ambient"
-      align="stretch"
-      height="fit"
-    >
-      <OpacityCarousel
-        key={`${args.orientation}-${args.minOpacity}-${args.tweenFactor}-${args.curve}-${String(args.opts?.loop)}`}
-        {...args}
-        aria-label="Opacity carousel playground"
-      >
-        <CarouselContent>
-          {SLIDES.map((slide) => (
-            <CarouselItem
-              key={slide.id}
-              className="basis-4/5 sm:basis-1/2 lg:basis-2/5"
-            >
-              <SlideCard slide={slide} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <div className="mt-5 flex items-center justify-center gap-3">
-          <CarouselPrevious placement="inline" size="icon-sm-full" />
-          <CarouselDots variant="bullets" />
-          <CarouselNext placement="inline" size="icon-sm-full" />
-        </div>
-      </OpacityCarousel>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="OpacityCarousel"
+        title="Interactive Playground"
+        description="Center-focused opacity carousel dimming peripheral slides using either a smooth Hermite liquid curve or linear interpolation."
+        specs={["data-effect=opacity", "curve: liquid / linear", "minOpacity"]}
+        surface="ambient"
+        align="stretch"
+        height="fit"
+      >
+        <OpacityCarousel
+          key={`${args.orientation}-${args.minOpacity}-${args.tweenFactor}-${args.curve}-${String(args.opts?.loop)}`}
+          {...args}
+          aria-label="Opacity carousel playground"
+        >
+          <CarouselContent>
+            {SLIDES.map((slide) => (
+              <CarouselItem
+                key={slide.id}
+                className="basis-4/5 sm:basis-1/2 lg:basis-2/5"
+              >
+                <SlideCard slide={slide} />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <div className="mt-5 flex items-center justify-center gap-3">
+            <CarouselPrevious placement="inline" size="icon-sm-full" />
+            <CarouselDots variant="bullets" />
+            <CarouselNext placement="inline" size="icon-sm-full" />
+          </div>
+        </OpacityCarousel>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default liquid focus"

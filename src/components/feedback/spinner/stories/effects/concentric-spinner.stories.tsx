@@ -53,7 +53,7 @@ const DEFAULT_COLOR: SpinnerEffectColor = COLORS[0] ?? "primary";
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "concentric-spinner"),
   component: ConcentricSpinner,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     size: 48,
     strokeWidth: 2.5,
@@ -87,28 +87,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Concentric Spinner",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="ConcentricSpinner"
-      title="Interactive Playground"
-      description="Tune diameter, stroke width, per-ring semantic color roles, harmonic cycle speed, and accessible label."
-      specs={["3 counter-rotating rings", "harmonic ratios", "17 colors"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <ConcentricSpinner {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="ConcentricSpinner"
+        title="Interactive Playground"
+        description="Tune diameter, stroke width, per-ring semantic color roles, harmonic cycle speed, and accessible label."
+        specs={["3 counter-rotating rings", "harmonic ratios", "17 colors"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <ConcentricSpinner {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default appearance"

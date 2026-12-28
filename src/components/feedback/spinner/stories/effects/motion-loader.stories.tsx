@@ -76,7 +76,7 @@ const DEFAULT_COLOR: SpinnerEffectColor = COLORS[0] ?? "primary";
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "motion-loader"),
   component: MotionLoader,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     variant: "helix",
     size: 36,
@@ -100,28 +100,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Motion Loader",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="MotionLoader"
-      title="Interactive Playground"
-      description="Explore all 17 procedural motion loaders with controls for variant, optical size, cycle speed, color role, and scramble target text."
-      specs={["17 procedural modes", "prefers-reduced-motion", "17 colors"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <MotionLoader {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="MotionLoader"
+        title="Interactive Playground"
+        description="Explore all 17 procedural motion loaders with controls for variant, optical size, cycle speed, color role, and scramble target text."
+        specs={["17 procedural modes", "prefers-reduced-motion", "17 colors"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <MotionLoader {...args} />
+      </Stage>
+
       <Stage
         category="Catalog"
         subtitle="17 procedural variants"

@@ -10,7 +10,7 @@ import { Typography } from "#components/primitives/typography";
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "background-paths"),
   component: BackgroundPaths,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     count: 42,
     spread: 1,
@@ -30,34 +30,29 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Background Paths",
   render: (args) => (
-    <div className="border-line relative overflow-hidden rounded-xl border">
-      <BackgroundPaths {...args} className="h-96 min-h-0">
-        <Card variant="elevated" className="relative max-w-md">
-          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-            <Badge variant="tint" color="primary" size="xs">
-              background-paths
-            </Badge>
-            <Typography variant="h4" color="heading">
-              Flowing ribbon lines
-            </Typography>
-            <Typography variant="subtext" color="muted">
-              Move the cursor across the frame to gently part the three canvas
-              depth layers.
-            </Typography>
-          </CardContent>
-        </Card>
-      </BackgroundPaths>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="border-line relative overflow-hidden rounded-xl border">
+        <BackgroundPaths {...args} className="h-96 min-h-0">
+          <Card variant="elevated" className="relative max-w-md">
+            <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
+              <Badge variant="tint" color="primary" size="xs">
+                background-paths
+              </Badge>
+              <Typography variant="h4" color="heading">
+                Flowing ribbon lines
+              </Typography>
+              <Typography variant="subtext" color="muted">
+                Move the cursor across the frame to gently part the three canvas
+                depth layers.
+              </Typography>
+            </CardContent>
+          </Card>
+        </BackgroundPaths>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="Full-frame canvas ribbon"

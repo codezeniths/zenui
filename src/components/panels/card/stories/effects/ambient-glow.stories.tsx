@@ -46,7 +46,7 @@ const CARD_VARIANTS = ["default", "elevated", "outline"] as const;
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "ambient-glow"),
   component: AmbientGlowCard,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     tone: "primary",
     secondaryTone: "violet",
@@ -71,50 +71,45 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Ambient Glow",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="AmbientGlowCard"
-      title="Interactive Playground"
-      description="Tune semantic tone, secondary tone, preset spot layout, intensity ramp, orb size, hover boost, and base Card variant or size."
-      specs={["8 presets", "4 intensities", "17 semantic tones"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <AmbientGlowCard {...args} className="w-full max-w-md">
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>Ambient aura surface</CardTitle>
-            <Badge
-              variant="tint"
-              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-              size="sm"
-            >
-              {args.glowPreset}
-            </Badge>
-          </div>
-          <CardDescription>
-            Soft corner orbs and overhead cones tied to design tokens.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Typography variant="subtext" color="muted">
-            Hover over the card to boost opacity smoothly when hoverBoost is
-            enabled.
-          </Typography>
-        </CardContent>
-      </AmbientGlowCard>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="AmbientGlowCard"
+        title="Interactive Playground"
+        description="Tune semantic tone, secondary tone, preset spot layout, intensity ramp, orb size, hover boost, and base Card variant or size."
+        specs={["8 presets", "4 intensities", "17 semantic tones"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <AmbientGlowCard {...args} className="w-full max-w-md">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-2">
+              <CardTitle>Ambient aura surface</CardTitle>
+              <Badge
+                variant="tint"
+                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+                size="sm"
+              >
+                {args.glowPreset}
+              </Badge>
+            </div>
+            <CardDescription>
+              Soft corner orbs and overhead cones tied to design tokens.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Typography variant="subtext" color="muted">
+              Hover over the card to boost opacity smoothly when hoverBoost is
+              enabled.
+            </Typography>
+          </CardContent>
+        </AmbientGlowCard>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

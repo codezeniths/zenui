@@ -152,7 +152,7 @@ function WheelSlideCard({ slide }: { slide: WheelSlide }) {
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "wheel-carousel"),
   component: WheelCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     radius: 240,
     tiltSensitivity: 10,
@@ -177,47 +177,42 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Wheel Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="WheelCarousel"
-      title="Interactive Playground"
-      description="3D cylindrical drum carousel with pointer-driven vertical tilt, strict rear-hemisphere culling, and cosine atmospheric depth shading."
-      specs={["data-effect=wheel", "radius", "cullBackfaces"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <div className="mx-auto w-full max-w-2xl py-6">
-        <WheelCarousel
-          key={`${args.radius}-${args.tiltSensitivity}-${args.perspective}-${String(args.cullBackfaces)}-${String(args.depthShading)}-${String(args.opts?.loop)}`}
-          {...args}
-          aria-label="Wheel carousel playground"
-        >
-          <CarouselContent>
-            {SLIDES.map((slide) => (
-              <CarouselItem key={slide.id} className="basis-3/4 sm:basis-1/2">
-                <WheelSlideCard slide={slide} />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <div className="mt-8 flex w-full items-center justify-center gap-3">
-            <CarouselPrevious placement="inline" size="icon-sm-full" />
-            <CarouselDots variant="fraction" />
-            <CarouselNext placement="inline" size="icon-sm-full" />
-          </div>
-        </WheelCarousel>
-      </div>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="WheelCarousel"
+        title="Interactive Playground"
+        description="3D cylindrical drum carousel with pointer-driven vertical tilt, strict rear-hemisphere culling, and cosine atmospheric depth shading."
+        specs={["data-effect=wheel", "radius", "cullBackfaces"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <div className="mx-auto w-full max-w-2xl py-6">
+          <WheelCarousel
+            key={`${args.radius}-${args.tiltSensitivity}-${args.perspective}-${String(args.cullBackfaces)}-${String(args.depthShading)}-${String(args.opts?.loop)}`}
+            {...args}
+            aria-label="Wheel carousel playground"
+          >
+            <CarouselContent>
+              {SLIDES.map((slide) => (
+                <CarouselItem key={slide.id} className="basis-3/4 sm:basis-1/2">
+                  <WheelSlideCard slide={slide} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <div className="mt-8 flex w-full items-center justify-center gap-3">
+              <CarouselPrevious placement="inline" size="icon-sm-full" />
+              <CarouselDots variant="fraction" />
+              <CarouselNext placement="inline" size="icon-sm-full" />
+            </div>
+          </WheelCarousel>
+        </div>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default cylindrical drum"

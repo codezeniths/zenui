@@ -40,7 +40,7 @@ const CARD_VARIANTS = ["default", "elevated", "outline"] as const;
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "orbital-rings"),
   component: OrbitalRingsCard,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     tone: "primary",
     secondaryTone: "cyan",
@@ -67,50 +67,45 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Orbital Rings",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="OrbitalRingsCard"
-      title="Interactive Playground"
-      description="Tune primary/secondary tokens, arc placement, ring scale, tint intensity, hairline borders, and hover expansion."
-      specs={["4 placements", "3 intensities", "17 tones"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <OrbitalRingsCard {...args} className="w-full max-w-md">
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>Orbital corner arcs</CardTitle>
-            <Badge
-              variant="tint"
-              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-              size="sm"
-            >
-              {args.placement}
-            </Badge>
-          </div>
-          <CardDescription>
-            Layered translucent discs expanding gently on hover.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Typography variant="subtext" color="muted">
-            Rendered behind card content with zero contrast loss in light or
-            dark themes.
-          </Typography>
-        </CardContent>
-      </OrbitalRingsCard>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="OrbitalRingsCard"
+        title="Interactive Playground"
+        description="Tune primary/secondary tokens, arc placement, ring scale, tint intensity, hairline borders, and hover expansion."
+        specs={["4 placements", "3 intensities", "17 tones"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <OrbitalRingsCard {...args} className="w-full max-w-md">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-2">
+              <CardTitle>Orbital corner arcs</CardTitle>
+              <Badge
+                variant="tint"
+                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+                size="sm"
+              >
+                {args.placement}
+              </Badge>
+            </div>
+            <CardDescription>
+              Layered translucent discs expanding gently on hover.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Typography variant="subtext" color="muted">
+              Rendered behind card content with zero contrast loss in light or
+              dark themes.
+            </Typography>
+          </CardContent>
+        </OrbitalRingsCard>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

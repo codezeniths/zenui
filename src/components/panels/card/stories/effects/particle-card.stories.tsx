@@ -23,7 +23,7 @@ const CARD_VARIANTS = ["default", "elevated", "outline"] as const;
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "particle-card"),
   component: ParticleCard,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     tone: "primary",
     spacing: 20,
@@ -48,50 +48,45 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
-  tags: ["!test"],
+export const Overview = meta.story({
+  name: "Particle Card",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="ParticleCard"
-      title="Interactive Playground"
-      description="Swipe fast across the card to leave a wake in the halftone membrane, or click empty surface space to send a shockwave."
-      specs={["shared DotFieldCanvas", "prefers-reduced-motion", "17 tones"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <ParticleCard {...args} className="w-full max-w-md">
-        <CardHeader>
-          <div className="flex items-start justify-between gap-2">
-            <CardTitle>Halftone particle field</CardTitle>
-            <Badge
-              variant="tint"
-              color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-              size="sm"
-            >
-              Interactive
-            </Badge>
-          </div>
-          <CardDescription>
-            Powered by the shared `_shared/dot-field-canvas` physics engine.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Typography variant="subtext" color="muted">
-            Adjust spacing, seed, opacity, tone, and interactivity via Controls.
-          </Typography>
-        </CardContent>
-      </ParticleCard>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="ParticleCard"
+        title="Interactive Playground"
+        description="Swipe fast across the card to leave a wake in the halftone membrane, or click empty surface space to send a shockwave."
+        specs={["shared DotFieldCanvas", "prefers-reduced-motion", "17 tones"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <ParticleCard {...args} className="w-full max-w-md">
+          <CardHeader>
+            <div className="flex items-start justify-between gap-2">
+              <CardTitle>Halftone particle field</CardTitle>
+              <Badge
+                variant="tint"
+                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
+                size="sm"
+              >
+                Interactive
+              </Badge>
+            </div>
+            <CardDescription>
+              Powered by the shared `_shared/dot-field-canvas` physics engine.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Typography variant="subtext" color="muted">
+              Adjust spacing, seed, opacity, tone, and interactivity via
+              Controls.
+            </Typography>
+          </CardContent>
+        </ParticleCard>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

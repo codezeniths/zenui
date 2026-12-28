@@ -154,7 +154,7 @@ const CURATED_PALETTES = [
 const meta = preview.meta({
   ...title("primitives", "typography", "Effects", "aurora-text"),
   component: AuroraText,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Aurora display",
     preset: "primary",
@@ -174,28 +174,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Aurora Text",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="AuroraText"
-      title="Interactive Playground"
-      description="Configure preset palette across all 25 options, custom color stop array, speed multiplier, and semantic tag."
-      specs={["CSS keyframes", "17 role presets", "8 nav presets"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <AuroraText {...args} weight="bold" />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="AuroraText"
+        title="Interactive Playground"
+        description="Configure preset palette across all 25 options, custom color stop array, speed multiplier, and semantic tag."
+        specs={["CSS keyframes", "17 role presets", "8 nav presets"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <AuroraText {...args} weight="bold" />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default multi-stop aurora"

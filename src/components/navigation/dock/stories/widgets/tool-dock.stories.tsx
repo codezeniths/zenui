@@ -94,7 +94,7 @@ function VerticalEdgeShowcase() {
 const meta = preview.meta({
   ...title("navigation", "dock", "Widgets", "tool-dock"),
   component: ToolDock,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     defaultEdge: "bottom",
     shortcuts: "scoped",
@@ -115,9 +115,11 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Tool Dock",
   render: (args) => (
-    <Stage
+    <div className="flex flex-col gap-6">
+      <Stage
       category="Widgets"
       subtitle="Interactive preview"
       title="ToolDock playground"
@@ -134,13 +136,8 @@ export const Playground = meta.story({
         ariaLabel={args.ariaLabel}
       />
     </Stage>
-  ),
-});
 
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
       <Stage
         category="Showcase"
         subtitle="Selection & sub-tool flyouts"
@@ -174,6 +171,7 @@ export const Showcase = meta.story({
           <VerticalEdgeShowcase />
         </div>
       </Stage>
+    </div>
     </div>
   ),
   play: async ({ canvasElement }) => {

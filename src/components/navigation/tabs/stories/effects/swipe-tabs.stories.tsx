@@ -115,7 +115,7 @@ const SIZES: readonly TabsSize[] = ["sm", "md", "lg"];
 const meta = preview.meta({
   ...title("navigation", "tabs", "Effects", "swipe-tabs"),
   component: SwipeTabs,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     defaultValue: "overview",
     tone: "primary",
@@ -139,32 +139,194 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Swipe Tabs",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="SwipeTabs"
-      title="Interactive Playground"
-      description="Switch tone across 17 roles, toggle display mode, base variant, horizontal or vertical orientation, and size."
-      specs={[
-        "data-effect='swipe'",
-        "horizontal / vertical",
-        "17 tones",
-        "3 sizes",
-      ]}
-      surface="ambient"
-      align="stretch"
-      height="medium"
-    >
-      <div className="mx-auto w-full max-w-2xl">
-        <SwipeTabs {...args} items={PANEL_ITEMS} />
-      </div>
-    </Stage>
-  ),
-});
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="SwipeTabs"
+        title="Interactive Playground"
+        description="Switch tone across 17 roles, toggle display mode, base variant, horizontal or vertical orientation, and size."
+        specs={[
+          "data-effect='swipe'",
+          "horizontal / vertical",
+          "17 tones",
+          "3 sizes",
+        ]}
+        surface="ambient"
+        align="stretch"
+        height="medium"
+      >
+        <div className="mx-auto w-full max-w-2xl">
+          <SwipeTabs {...args} items={PANEL_ITEMS} />
+        </div>
+      </Stage>
 
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        <Stage
+          category="Stage 1"
+          subtitle="Shared-layout spring indicator"
+          title="Text + icon workspace tabs"
+          description="A crisp elevated card pill glides smoothly between triggers using shared-layout spring motion and subtle tone-matched shadow glow."
+          specs={[
+            "displayMode='both'",
+            "orientation='horizontal'",
+            "live panels",
+          ]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div data-flow="swipe-tabs-hero" className="mx-auto w-full max-w-3xl">
+            <SwipeTabs
+              defaultValue="overview"
+              tone="primary"
+              items={PANEL_ITEMS}
+            />
+          </div>
+        </Stage>
+
+        <Stage
+          category="Stage 2"
+          subtitle="Full 17-role semantic & categorical palette"
+          title="All 17 tone roles"
+          description="Each palette role tints the active icon and subtle drop-shadow glow beneath the gliding card pill."
+          specs={["17 colors", "TABS_TONE_TOKENS"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            {TAB_EFFECT_TONES.map((tone) => (
+              <Card key={tone} variant="default" className="h-full">
+                <CardContent className="flex flex-col items-center gap-4 py-6">
+                  <SwipeTabs
+                    defaultValue="explore"
+                    tone={tone}
+                    displayMode="icon"
+                    items={CORE_ICON_ITEMS}
+                  />
+                  <Badge variant="tint" color={tone} size="xs">
+                    {TONE_LABELS[tone]}
+                  </Badge>
+                </CardContent>
+              </Card>
+            ))}
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 3"
+          subtitle="Display mode matrix"
+          title="Both, icon-only, and text-only modes"
+          description="Switch effortlessly between full labels, compact icon bars, and minimal text rails."
+          specs={["both", "icon", "text"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="primary" size="xs">
+                  displayMode=&quot;both&quot;
+                </Badge>
+                <SwipeTabs
+                  defaultValue="explore"
+                  tone="primary"
+                  displayMode="both"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="teal" size="xs">
+                  displayMode=&quot;icon&quot;
+                </Badge>
+                <SwipeTabs
+                  defaultValue="create"
+                  tone="teal"
+                  displayMode="icon"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="indigo" size="xs">
+                  displayMode=&quot;text&quot;
+                </Badge>
+                <SwipeTabs
+                  defaultValue="analytics"
+                  tone="indigo"
+                  displayMode="text"
+                  items={TEXT_ONLY_ITEMS}
+                />
+              </CardContent>
+            </Card>
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 4"
+          subtitle="Horizontal vs vertical orientation"
+          title="Sidebar rail & top bar orientations"
+          description="Full vertical arrow-key navigation pairs the gliding card indicator with side-by-side content panels."
+          specs={["orientation='horizontal'", "orientation='vertical'"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+            <Card variant="default">
+              <CardContent className="flex flex-col gap-4 py-6">
+                <Badge variant="tint" color="primary" size="xs">
+                  orientation=&quot;vertical&quot;
+                </Badge>
+                <SwipeTabs
+                  defaultValue="overview"
+                  orientation="vertical"
+                  tone="primary"
+                  items={PANEL_ITEMS}
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </Stage>
+
+        <Stage
+          category="Stage 5"
+          subtitle="Size scale"
+          title="Small, medium, and large rails"
+          description="Gliding indicator tracks trigger geometry precisely across all three Tabs sizes."
+          specs={["sm", "md", "lg"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+            {SIZES.map((size) => (
+              <Card key={size} variant="section">
+                <CardContent className="flex flex-col items-center gap-3 py-5">
+                  <Badge variant="tint" color="cyan" size="xs">
+                    size=&quot;{size}&quot;
+                  </Badge>
+                  <SwipeTabs
+                    defaultValue="explore"
+                    tone="cyan"
+                    size={size}
+                    items={CORE_ICON_ITEMS}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </Stage>
+      </div>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const hero = canvasElement.querySelector('[data-flow="swipe-tabs-hero"]');
     await expect(hero).not.toBeNull();
@@ -183,168 +345,4 @@ export const Showcase = meta.story({
       ).toHaveAttribute("data-state", "active");
     });
   },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <Stage
-        category="Stage 1"
-        subtitle="Shared-layout spring indicator"
-        title="Text + icon workspace tabs"
-        description="A crisp elevated card pill glides smoothly between triggers using shared-layout spring motion and subtle tone-matched shadow glow."
-        specs={[
-          "displayMode='both'",
-          "orientation='horizontal'",
-          "live panels",
-        ]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div data-flow="swipe-tabs-hero" className="mx-auto w-full max-w-3xl">
-          <SwipeTabs
-            defaultValue="overview"
-            tone="primary"
-            items={PANEL_ITEMS}
-          />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Stage 2"
-        subtitle="Full 17-role semantic & categorical palette"
-        title="All 17 tone roles"
-        description="Each palette role tints the active icon and subtle drop-shadow glow beneath the gliding card pill."
-        specs={["17 colors", "TABS_TONE_TOKENS"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {TAB_EFFECT_TONES.map((tone) => (
-            <Card key={tone} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <SwipeTabs
-                  defaultValue="explore"
-                  tone={tone}
-                  displayMode="icon"
-                  items={CORE_ICON_ITEMS}
-                />
-                <Badge variant="tint" color={tone} size="xs">
-                  {TONE_LABELS[tone]}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 3"
-        subtitle="Display mode matrix"
-        title="Both, icon-only, and text-only modes"
-        description="Switch effortlessly between full labels, compact icon bars, and minimal text rails."
-        specs={["both", "icon", "text"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="primary" size="xs">
-                displayMode=&quot;both&quot;
-              </Badge>
-              <SwipeTabs
-                defaultValue="explore"
-                tone="primary"
-                displayMode="both"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="teal" size="xs">
-                displayMode=&quot;icon&quot;
-              </Badge>
-              <SwipeTabs
-                defaultValue="create"
-                tone="teal"
-                displayMode="icon"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="indigo" size="xs">
-                displayMode=&quot;text&quot;
-              </Badge>
-              <SwipeTabs
-                defaultValue="analytics"
-                tone="indigo"
-                displayMode="text"
-                items={TEXT_ONLY_ITEMS}
-              />
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 4"
-        subtitle="Horizontal vs vertical orientation"
-        title="Sidebar rail & top bar orientations"
-        description="Full vertical arrow-key navigation pairs the gliding card indicator with side-by-side content panels."
-        specs={["orientation='horizontal'", "orientation='vertical'"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-          <Card variant="default">
-            <CardContent className="flex flex-col gap-4 py-6">
-              <Badge variant="tint" color="primary" size="xs">
-                orientation=&quot;vertical&quot;
-              </Badge>
-              <SwipeTabs
-                defaultValue="overview"
-                orientation="vertical"
-                tone="primary"
-                items={PANEL_ITEMS}
-              />
-            </CardContent>
-          </Card>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Stage 5"
-        subtitle="Size scale"
-        title="Small, medium, and large rails"
-        description="Gliding indicator tracks trigger geometry precisely across all three Tabs sizes."
-        specs={["sm", "md", "lg"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-          {SIZES.map((size) => (
-            <Card key={size} variant="section">
-              <CardContent className="flex flex-col items-center gap-3 py-5">
-                <Badge variant="tint" color="cyan" size="xs">
-                  size=&quot;{size}&quot;
-                </Badge>
-                <SwipeTabs
-                  defaultValue="explore"
-                  tone="cyan"
-                  size={size}
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </Stage>
-    </div>
-  ),
 });

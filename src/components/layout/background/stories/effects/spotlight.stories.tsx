@@ -12,7 +12,7 @@ const makeGradient = (a: string, b: string, aPct = 18, bPct = 8) =>
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "spotlight"),
   component: Spotlight,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     translateY: -350,
     width: 560,
@@ -36,32 +36,28 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Spotlight",
   render: (args) => (
-    <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-      <Spotlight {...args} />
-      <Card variant="elevated" className="relative max-w-md">
-        <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-          <Badge variant="tint" color="primary" size="xs">
-            spotlight
-          </Badge>
-          <Typography variant="h4" color="heading">
-            Sweeping dual spotlights
-          </Typography>
-          <Typography variant="subtext" color="muted">
-            Layered radial cones gently sway across top corners with CSS token
-            stops and reduced-motion stillness.
-          </Typography>
-        </CardContent>
-      </Card>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
+        <Spotlight {...args} />
+        <Card variant="elevated" className="relative max-w-md">
+          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
+            <Badge variant="tint" color="primary" size="xs">
+              spotlight
+            </Badge>
+            <Typography variant="h4" color="heading">
+              Sweeping dual spotlights
+            </Typography>
+            <Typography variant="subtext" color="muted">
+              Layered radial cones gently sway across top corners with CSS token
+              stops and reduced-motion stillness.
+            </Typography>
+          </CardContent>
+        </Card>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="Sweeping ambient light"

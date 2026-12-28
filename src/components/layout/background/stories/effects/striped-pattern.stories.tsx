@@ -21,7 +21,7 @@ const FADES: readonly PatternFade[] = [
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "striped-pattern"),
   component: StripedPattern,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     direction: "left",
     width: 10,
@@ -38,32 +38,28 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Striped Pattern",
   render: (args) => (
-    <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-      <StripedPattern {...args} />
-      <Card variant="elevated" className="relative max-w-md">
-        <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-          <Badge variant="tint" color="primary" size="xs">
-            striped-pattern
-          </Badge>
-          <Typography variant="h4" color="heading">
-            Diagonal hatched lines
-          </Typography>
-          <Typography variant="subtext" color="muted">
-            Crisp repeating SVG hatching with left/right direction toggle and
-            directional edge fade masks.
-          </Typography>
-        </CardContent>
-      </Card>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
+        <StripedPattern {...args} />
+        <Card variant="elevated" className="relative max-w-md">
+          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
+            <Badge variant="tint" color="primary" size="xs">
+              striped-pattern
+            </Badge>
+            <Typography variant="h4" color="heading">
+              Diagonal hatched lines
+            </Typography>
+            <Typography variant="subtext" color="muted">
+              Crisp repeating SVG hatching with left/right direction toggle and
+              directional edge fade masks.
+            </Typography>
+          </CardContent>
+        </Card>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="Editorial diagonal hatch"

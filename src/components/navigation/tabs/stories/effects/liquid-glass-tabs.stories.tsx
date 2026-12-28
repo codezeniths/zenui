@@ -116,7 +116,7 @@ const SIZES: readonly TabsSize[] = ["sm", "md", "lg"];
 const meta = preview.meta({
   ...title("navigation", "tabs", "Effects", "liquid-glass-tabs"),
   component: LiquidGlassTabs,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     defaultValue: "listen",
     tone: "cyan",
@@ -137,31 +137,253 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Liquid Glass Tabs",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="LiquidGlassTabs"
-      title="Interactive Playground"
-      description="Compare frosted specular glass and neon radial lenses, toggle pointer scrubbing, and switch across 17 palette roles."
-      specs={[
-        "data-effect='liquid-glass'",
-        "refract / neon-lens",
-        "interactiveScrub",
-      ]}
-      surface="ambient"
-      align="stretch"
-      height="medium"
-    >
-      <div className="mx-auto w-full max-w-2xl">
-        <LiquidGlassTabs {...args} items={MUSIC_ITEMS} />
-      </div>
-    </Stage>
-  ),
-});
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="LiquidGlassTabs"
+        title="Interactive Playground"
+        description="Compare frosted specular glass and neon radial lenses, toggle pointer scrubbing, and switch across 17 palette roles."
+        specs={[
+          "data-effect='liquid-glass'",
+          "refract / neon-lens",
+          "interactiveScrub",
+        ]}
+        surface="ambient"
+        align="stretch"
+        height="medium"
+      >
+        <div className="mx-auto w-full max-w-2xl">
+          <LiquidGlassTabs {...args} items={MUSIC_ITEMS} />
+        </div>
+      </Stage>
 
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        <Stage
+          category="Stage 1"
+          subtitle="Frosted specular lens & live scrubbing"
+          title="Text + icon — drag or tap tabs"
+          description="Self-contained frosted glass lens glides and pointer-scrubs smoothly across triggers over an ambient luminous card backdrop while honoring reduced transparency."
+          specs={[
+            "lensVariant='refract'",
+            "interactiveScrub={true}",
+            "prefers-reduced-transparency",
+          ]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div
+            data-flow="liquid-glass-tabs-hero"
+            className="border-line bg-card relative mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border p-6"
+          >
+            <div
+              aria-hidden="true"
+              className="bg-primary pointer-events-none absolute -top-16 -left-16 size-56 rounded-full opacity-30 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="bg-secondary pointer-events-none absolute -right-12 -bottom-16 size-56 rounded-full opacity-30 blur-3xl"
+            />
+
+            <div className="z-raised relative flex flex-col gap-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Music className="text-primary-ink size-4" />
+                  <Typography variant="label" weight="semibold" color="heading">
+                    Night Swim — Lossless Queue
+                  </Typography>
+                </div>
+                <Badge variant="tint" color="primary" size="xs">
+                  lensVariant=&quot;refract&quot;
+                </Badge>
+              </div>
+              <LiquidGlassTabs
+                defaultValue="listen"
+                lensVariant="refract"
+                items={MUSIC_ITEMS}
+              />
+            </div>
+          </div>
+        </Stage>
+
+        <Stage
+          category="Stage 2"
+          subtitle="Full 17-role semantic & categorical palette"
+          title="All 17 neon-lens tone roles"
+          description="Every semantic and categorical token tints the radial neon lens halo, specular hairline, and active icon glow."
+          specs={["17 colors", "lensVariant='neon-lens'"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            {TAB_EFFECT_TONES.map((tone) => (
+              <Card key={tone} variant="default" className="h-full">
+                <CardContent className="flex flex-col items-center gap-4 py-6">
+                  <LiquidGlassTabs
+                    defaultValue="create"
+                    lensVariant="neon-lens"
+                    tone={tone}
+                    displayMode="icon"
+                    items={CORE_ICON_ITEMS}
+                  />
+                  <Badge variant="tint" color={tone} size="xs">
+                    {TONE_LABELS[tone]}
+                  </Badge>
+                </CardContent>
+              </Card>
+            ))}
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 3"
+          subtitle="Display mode matrix"
+          title="Both, icon-only, and text-only modes"
+          description="Pointer scrubbing and spring magnification scale smoothly across every trigger width."
+          specs={["both", "icon", "text"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="cyan" size="xs">
+                  displayMode=&quot;both&quot;
+                </Badge>
+                <LiquidGlassTabs
+                  defaultValue="explore"
+                  lensVariant="refract"
+                  tone="cyan"
+                  displayMode="both"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="primary" size="xs">
+                  displayMode=&quot;icon&quot;
+                </Badge>
+                <LiquidGlassTabs
+                  defaultValue="explore"
+                  lensVariant="refract"
+                  tone="primary"
+                  displayMode="icon"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="teal" size="xs">
+                  displayMode=&quot;text&quot;
+                </Badge>
+                <LiquidGlassTabs
+                  defaultValue="analytics"
+                  lensVariant="neon-lens"
+                  tone="teal"
+                  displayMode="text"
+                  items={TEXT_ONLY_ITEMS}
+                />
+              </CardContent>
+            </Card>
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 4"
+          subtitle="Lens variants & scrubbing"
+          title="Refract vs neon-lens & interactiveScrub"
+          description="Switch between neutral frosted glass refraction and luminous tinted neon lens, or lock scrubbing off for click-only navigation."
+          specs={["refract", "neon-lens", "interactiveScrub"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            <Card variant="default" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="info" size="xs">
+                  refract
+                </Badge>
+                <LiquidGlassTabs
+                  defaultValue="explore"
+                  lensVariant="refract"
+                  tone="info"
+                  displayMode="icon"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="default" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="violet" size="xs">
+                  neon-lens
+                </Badge>
+                <LiquidGlassTabs
+                  defaultValue="create"
+                  lensVariant="neon-lens"
+                  tone="violet"
+                  displayMode="icon"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="default" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="secondary" size="xs">
+                  interactiveScrub=false
+                </Badge>
+                <LiquidGlassTabs
+                  defaultValue="home"
+                  lensVariant="neon-lens"
+                  tone="secondary"
+                  interactiveScrub={false}
+                  displayMode="icon"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 5"
+          subtitle="Size scale"
+          title="Small, medium, and large rails"
+          description="Lens height and specular bevel highlights align cleanly across all three sizes."
+          specs={["sm", "md", "lg"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+            {SIZES.map((size) => (
+              <Card key={size} variant="section">
+                <CardContent className="flex flex-col items-center gap-3 py-5">
+                  <Badge variant="tint" color="teal" size="xs">
+                    size=&quot;{size}&quot;
+                  </Badge>
+                  <LiquidGlassTabs
+                    defaultValue="explore"
+                    tone="teal"
+                    lensVariant="neon-lens"
+                    size={size}
+                    items={CORE_ICON_ITEMS}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </Stage>
+      </div>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const hero = canvasElement.querySelector(
       '[data-flow="liquid-glass-tabs-hero"]',
@@ -175,228 +397,4 @@ export const Showcase = meta.story({
       await expect(scoped.getByText(/18 Curated Playlists/)).toBeVisible();
     });
   },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <Stage
-        category="Stage 1"
-        subtitle="Frosted specular lens & live scrubbing"
-        title="Text + icon — drag or tap tabs"
-        description="Self-contained frosted glass lens glides and pointer-scrubs smoothly across triggers over an ambient luminous card backdrop while honoring reduced transparency."
-        specs={[
-          "lensVariant='refract'",
-          "interactiveScrub={true}",
-          "prefers-reduced-transparency",
-        ]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div
-          data-flow="liquid-glass-tabs-hero"
-          className="border-line bg-card relative mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border p-6"
-        >
-          <div
-            aria-hidden="true"
-            className="bg-primary pointer-events-none absolute -top-16 -left-16 size-56 rounded-full opacity-30 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="bg-secondary pointer-events-none absolute -right-12 -bottom-16 size-56 rounded-full opacity-30 blur-3xl"
-          />
-
-          <div className="z-raised relative flex flex-col gap-5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Music className="text-primary-ink size-4" />
-                <Typography variant="label" weight="semibold" color="heading">
-                  Night Swim — Lossless Queue
-                </Typography>
-              </div>
-              <Badge variant="tint" color="primary" size="xs">
-                lensVariant=&quot;refract&quot;
-              </Badge>
-            </div>
-            <LiquidGlassTabs
-              defaultValue="listen"
-              lensVariant="refract"
-              items={MUSIC_ITEMS}
-            />
-          </div>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Stage 2"
-        subtitle="Full 17-role semantic & categorical palette"
-        title="All 17 neon-lens tone roles"
-        description="Every semantic and categorical token tints the radial neon lens halo, specular hairline, and active icon glow."
-        specs={["17 colors", "lensVariant='neon-lens'"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {TAB_EFFECT_TONES.map((tone) => (
-            <Card key={tone} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <LiquidGlassTabs
-                  defaultValue="create"
-                  lensVariant="neon-lens"
-                  tone={tone}
-                  displayMode="icon"
-                  items={CORE_ICON_ITEMS}
-                />
-                <Badge variant="tint" color={tone} size="xs">
-                  {TONE_LABELS[tone]}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 3"
-        subtitle="Display mode matrix"
-        title="Both, icon-only, and text-only modes"
-        description="Pointer scrubbing and spring magnification scale smoothly across every trigger width."
-        specs={["both", "icon", "text"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="cyan" size="xs">
-                displayMode=&quot;both&quot;
-              </Badge>
-              <LiquidGlassTabs
-                defaultValue="explore"
-                lensVariant="refract"
-                tone="cyan"
-                displayMode="both"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="primary" size="xs">
-                displayMode=&quot;icon&quot;
-              </Badge>
-              <LiquidGlassTabs
-                defaultValue="explore"
-                lensVariant="refract"
-                tone="primary"
-                displayMode="icon"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="teal" size="xs">
-                displayMode=&quot;text&quot;
-              </Badge>
-              <LiquidGlassTabs
-                defaultValue="analytics"
-                lensVariant="neon-lens"
-                tone="teal"
-                displayMode="text"
-                items={TEXT_ONLY_ITEMS}
-              />
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 4"
-        subtitle="Lens variants & scrubbing"
-        title="Refract vs neon-lens & interactiveScrub"
-        description="Switch between neutral frosted glass refraction and luminous tinted neon lens, or lock scrubbing off for click-only navigation."
-        specs={["refract", "neon-lens", "interactiveScrub"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="info" size="xs">
-                refract
-              </Badge>
-              <LiquidGlassTabs
-                defaultValue="explore"
-                lensVariant="refract"
-                tone="info"
-                displayMode="icon"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="violet" size="xs">
-                neon-lens
-              </Badge>
-              <LiquidGlassTabs
-                defaultValue="create"
-                lensVariant="neon-lens"
-                tone="violet"
-                displayMode="icon"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="default" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="secondary" size="xs">
-                interactiveScrub=false
-              </Badge>
-              <LiquidGlassTabs
-                defaultValue="home"
-                lensVariant="neon-lens"
-                tone="secondary"
-                interactiveScrub={false}
-                displayMode="icon"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 5"
-        subtitle="Size scale"
-        title="Small, medium, and large rails"
-        description="Lens height and specular bevel highlights align cleanly across all three sizes."
-        specs={["sm", "md", "lg"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-          {SIZES.map((size) => (
-            <Card key={size} variant="section">
-              <CardContent className="flex flex-col items-center gap-3 py-5">
-                <Badge variant="tint" color="teal" size="xs">
-                  size=&quot;{size}&quot;
-                </Badge>
-                <LiquidGlassTabs
-                  defaultValue="explore"
-                  tone="teal"
-                  lensVariant="neon-lens"
-                  size={size}
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </Stage>
-    </div>
-  ),
 });

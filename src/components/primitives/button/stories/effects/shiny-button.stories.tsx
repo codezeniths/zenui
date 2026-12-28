@@ -93,7 +93,7 @@ function makeSurfaceGradient(role: ColorRole): string {
 const meta = preview.meta({
   ...title("primitives", "button", "Effects", "shiny-button"),
   component: ShinyButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Release notes",
     shineColor: "var(--primary)",
@@ -134,32 +134,27 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Shiny Button",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="ShinyButton"
-      title="Interactive Playground"
-      description="Tune the spring-driven --x specular sheen color, opacity, repeat delay, background fill, text color, radius, and loading state."
-      specs={["motion.create(Button)", "spring --x", "text + border sheen"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <ShinyButton
-        {...args}
-        loadingText={args.loadingText || undefined}
-        rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="ShinyButton"
+        title="Interactive Playground"
+        description="Tune the spring-driven --x specular sheen color, opacity, repeat delay, background fill, text color, radius, and loading state."
+        specs={["motion.create(Button)", "spring --x", "text + border sheen"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <ShinyButton
+          {...args}
+          loadingText={args.loadingText || undefined}
+          rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}
+        />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Synchronized spring sheen"

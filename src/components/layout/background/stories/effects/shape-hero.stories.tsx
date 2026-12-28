@@ -44,7 +44,7 @@ const CUSTOM_SHAPES: HeroShape[] = [
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "shape-hero"),
   component: ShapeHero,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     as: "h2",
     title: "Components with a little gravity",
@@ -65,26 +65,22 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Shape Hero",
   render: (args) => (
-    <div className="border-line overflow-hidden rounded-xl border">
-      <ShapeHero
-        {...args}
-        className="h-120 min-h-0 pt-12 pb-12"
-        eyebrow={
-          <Badge variant="tint" color="primary" size="xs">
-            Drag & toss
-          </Badge>
-        }
-      />
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="border-line overflow-hidden rounded-xl border">
+        <ShapeHero
+          {...args}
+          className="h-120 min-h-0 pt-12 pb-12"
+          eyebrow={
+            <Badge variant="tint" color="primary" size="xs">
+              Drag & toss
+            </Badge>
+          }
+        />
+      </div>
+
       <Stage
         category="Effects"
         subtitle="Rigid-body capsule physics"

@@ -72,7 +72,7 @@ function OverlayContainerFlowShowcase() {
 const meta = preview.meta({
   ...title("feedback", "progress-loader", "Widgets", "overlay-progress-loader"),
   component: OverlayProgressLoader,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     open: true,
     scope: "container",
@@ -87,53 +87,53 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Overlay Progress Loader",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="OverlayProgressLoader"
-      title="Interactive Playground"
-      description="Toggle open state and switch between container-scoped status overlay and fullscreen modal dialog."
-      specs={["container | fullscreen", "motion/react", "role=status | dialog"]}
-      surface="ambient"
-      align="stretch"
-      height="medium"
-    >
-      <Card
-        variant="section"
-        className="relative mx-auto min-h-72 w-full max-w-xl overflow-hidden"
-      >
-        <CardContent className="flex flex-col gap-2 p-6">
-          <Typography variant="label" className="text-foreground-emphasis">
-            Host panel
-          </Typography>
-          <Typography variant="subtext" color="muted">
-            Background content remains visible beneath the semantic scrim and
-            blur layer when open is true.
-          </Typography>
-        </CardContent>
-        <OverlayProgressLoader {...args}>
-          <div className="flex flex-col items-center gap-3 text-center">
-            <CircularProgressLoader
-              value={64}
-              size="md"
-              tint="primary"
-              label="Loading"
-            />
-            <Typography variant="caption" color="muted">
-              Applying configuration updates…
-            </Typography>
-          </div>
-        </OverlayProgressLoader>
-      </Card>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="OverlayProgressLoader"
+        title="Interactive Playground"
+        description="Toggle open state and switch between container-scoped status overlay and fullscreen modal dialog."
+        specs={[
+          "container | fullscreen",
+          "motion/react",
+          "role=status | dialog",
+        ]}
+        surface="ambient"
+        align="stretch"
+        height="medium"
+      >
+        <Card
+          variant="section"
+          className="relative mx-auto min-h-72 w-full max-w-xl overflow-hidden"
+        >
+          <CardContent className="flex flex-col gap-2 p-6">
+            <Typography variant="label" className="text-foreground-emphasis">
+              Host panel
+            </Typography>
+            <Typography variant="subtext" color="muted">
+              Background content remains visible beneath the semantic scrim and
+              blur layer when open is true.
+            </Typography>
+          </CardContent>
+          <OverlayProgressLoader {...args}>
+            <div className="flex flex-col items-center gap-3 text-center">
+              <CircularProgressLoader
+                value={64}
+                size="md"
+                tint="primary"
+                label="Loading"
+              />
+              <Typography variant="caption" color="muted">
+                Applying configuration updates…
+              </Typography>
+            </div>
+          </OverlayProgressLoader>
+        </Card>
+      </Stage>
+
       <Stage
         category="Trigger & Dismiss"
         subtitle="Scoped container overlay"

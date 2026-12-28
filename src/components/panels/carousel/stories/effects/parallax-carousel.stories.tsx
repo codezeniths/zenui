@@ -206,7 +206,7 @@ function ParallaxSlideCard({
 const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "parallax-carousel"),
   component: ParallaxCarousel,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     parallaxFactor: 0.2,
     selector: "[data-parallax-layer]",
@@ -227,47 +227,42 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Parallax Carousel",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="ParallaxCarousel"
-      title="Interactive Playground"
-      description="Multi-layer spatial parallax where background icons, titles, and metrics translate at independent velocities during drag and step transitions."
-      specs={["data-effect=parallax", "data-parallax-layer", "data-parallax"]}
-      surface="ambient"
-      align="stretch"
-      height="fit"
-    >
-      <ParallaxCarousel
-        key={`${args.parallaxFactor}-${args.selector}-${String(args.opts?.loop)}`}
-        {...args}
-        aria-label="Parallax carousel playground"
-      >
-        <CarouselContent>
-          {SLIDES.map((slide) => (
-            <CarouselItem key={slide.id}>
-              <ParallaxSlideCard slide={slide} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <CarouselProgress mode="continuous" size="sm" showLabel />
-          <div className="flex shrink-0 items-center gap-2">
-            <CarouselPrevious placement="inline" size="icon-sm-full" />
-            <CarouselNext placement="inline" size="icon-sm-full" />
-          </div>
-        </div>
-      </ParallaxCarousel>
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="ParallaxCarousel"
+        title="Interactive Playground"
+        description="Multi-layer spatial parallax where background icons, titles, and metrics translate at independent velocities during drag and step transitions."
+        specs={["data-effect=parallax", "data-parallax-layer", "data-parallax"]}
+        surface="ambient"
+        align="stretch"
+        height="fit"
+      >
+        <ParallaxCarousel
+          key={`${args.parallaxFactor}-${args.selector}-${String(args.opts?.loop)}`}
+          {...args}
+          aria-label="Parallax carousel playground"
+        >
+          <CarouselContent>
+            {SLIDES.map((slide) => (
+              <CarouselItem key={slide.id}>
+                <ParallaxSlideCard slide={slide} />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <CarouselProgress mode="continuous" size="sm" showLabel />
+            <div className="flex shrink-0 items-center gap-2">
+              <CarouselPrevious placement="inline" size="icon-sm-full" />
+              <CarouselNext placement="inline" size="icon-sm-full" />
+            </div>
+          </div>
+        </ParallaxCarousel>
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Multi-speed parallax layers"

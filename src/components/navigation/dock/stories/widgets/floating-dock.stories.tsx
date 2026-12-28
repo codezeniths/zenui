@@ -64,7 +64,7 @@ interface PlaygroundArgs {
 const meta = preview.meta({
   ...title("navigation", "dock", "Widgets", "floating-dock"),
   component: FloatingDock,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     orientation: "horizontal",
     tooltipSide: "top",
@@ -88,13 +88,15 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Floating Dock",
   args: {
     items: DOCK_ITEMS,
   },
   parameters: { controls: { exclude: ["items"] } },
   render: (args) => (
-    <Stage
+    <div className="flex flex-col gap-6">
+      <Stage
       category="Widgets"
       subtitle="Interactive preview"
       title="FloatingDock playground"
@@ -112,13 +114,8 @@ export const Playground = meta.story({
         />
       </div>
     </Stage>
-  ),
-});
 
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
       <Stage
         category="Showcase"
         subtitle="Horizontal & vertical layouts"
@@ -214,6 +211,7 @@ export const Showcase = meta.story({
           </Typography>
         </div>
       </Stage>
+    </div>
     </div>
   ),
   play: async ({ canvasElement }) => {

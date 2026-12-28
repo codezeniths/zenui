@@ -23,7 +23,7 @@ const STEP_INTERVALS = [
 const meta = preview.meta({
   ...title("feedback", "loader", "Effects", "destructive-loader"),
   component: DestructiveLoader,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     mode: "overlay",
     title: "Purging Cloud Assets",
@@ -47,28 +47,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Destructive Loader",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="DestructiveLoader"
-      title="Interactive Playground"
-      description="Tune mode, warning icon, semantic color role, step interval, headline, and accessible status label."
-      specs={["overlay / inline", "CSS-driven rings", "17 color roles"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <DestructiveLoader {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="DestructiveLoader"
+        title="Interactive Playground"
+        description="Tune mode, warning icon, semantic color role, step interval, headline, and accessible status label."
+        specs={["overlay / inline", "CSS-driven rings", "17 color roles"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <DestructiveLoader {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

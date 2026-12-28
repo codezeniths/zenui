@@ -75,7 +75,7 @@ function makeSurfaceGradient(role: ButtonEffectColor): string {
 const meta = preview.meta({
   ...title("primitives", "button", "Effects", "shimmer-button"),
   component: ShimmerButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Deploy now",
     direction: "forward",
@@ -120,32 +120,27 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Shimmer Button",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="ShimmerButton"
-      title="Interactive Playground"
-      description="Tune the orbiting conic beam color, tone, direction, speed, cut width, angular spread, surface fill, radius, and loading state."
-      specs={["conic-gradient", "direction", "17 tones"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <ShimmerButton
-        {...args}
-        loadingText={args.loadingText || undefined}
-        leftIcon={<Zap aria-hidden="true" className="size-4" />}
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="ShimmerButton"
+        title="Interactive Playground"
+        description="Tune the orbiting conic beam color, tone, direction, speed, cut width, angular spread, surface fill, radius, and loading state."
+        specs={["conic-gradient", "direction", "17 tones"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <ShimmerButton
+          {...args}
+          loadingText={args.loadingText || undefined}
+          leftIcon={<Zap aria-hidden="true" className="size-4" />}
+        />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default appearance"

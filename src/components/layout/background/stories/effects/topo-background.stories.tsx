@@ -10,7 +10,7 @@ import { Typography } from "#components/primitives/typography";
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "topo-background"),
   component: TopoBackground,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     interval: 0.07,
     speed: 1,
@@ -30,34 +30,29 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Topo Background",
   render: (args) => (
-    <div className="border-line overflow-hidden rounded-xl border">
-      <TopoBackground {...args} className="h-96 min-h-0">
-        <Card variant="elevated" className="relative max-w-md">
-          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-            <Badge variant="tint" color="primary" size="xs">
-              topo-background
-            </Badge>
-            <Typography variant="h4" color="heading">
-              Living contour map
-            </Typography>
-            <Typography variant="subtext" color="muted">
-              Marching-squares terrain with elevation labels, cursor hills, and
-              click ripples.
-            </Typography>
-          </CardContent>
-        </Card>
-      </TopoBackground>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="border-line overflow-hidden rounded-xl border">
+        <TopoBackground {...args} className="h-96 min-h-0">
+          <Card variant="elevated" className="relative max-w-md">
+            <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
+              <Badge variant="tint" color="primary" size="xs">
+                topo-background
+              </Badge>
+              <Typography variant="h4" color="heading">
+                Living contour map
+              </Typography>
+              <Typography variant="subtext" color="muted">
+                Marching-squares terrain with elevation labels, cursor hills,
+                and click ripples.
+              </Typography>
+            </CardContent>
+          </Card>
+        </TopoBackground>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="2D canvas contour map"

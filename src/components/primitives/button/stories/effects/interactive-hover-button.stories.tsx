@@ -153,7 +153,7 @@ const RADII = ["full", "default", "sm", "xs", "none"] as const;
 const meta = preview.meta({
   ...title("primitives", "button", "Effects", "interactive-hover-button"),
   component: InteractiveHoverButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Continue",
     variant: "subtle",
@@ -187,28 +187,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Interactive Hover Button",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="InteractiveHoverButton"
-      title="Interactive Playground"
-      description="Hover or focus the button to expand the clipped flood reveal and slide in the trailing action label and arrow."
-      specs={["clip-path flood", "focus-visible", "reduced motion"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <InteractiveHoverButton {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="InteractiveHoverButton"
+        title="Interactive Playground"
+        description="Hover or focus the button to expand the clipped flood reveal and slide in the trailing action label and arrow."
+        specs={["clip-path flood", "focus-visible", "reduced motion"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <InteractiveHoverButton {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Dot-flood & arrow slide"

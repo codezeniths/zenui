@@ -38,7 +38,7 @@ function ControlledDemo() {
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "add-to-cart-button"),
   component: AddToCartButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     label: "Add to Cart",
     defaultQuantity: 0,
@@ -64,27 +64,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Add To Cart Button",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="AddToCartButton"
-      title="Interactive Playground"
-      description="Morphs from a resting primary button into a bounded quantity stepper with decrement/remove and increment controls."
-      specs={["controlled & uncontrolled", "max clamp"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <AddToCartButton {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="AddToCartButton"
+        title="Interactive Playground"
+        description="Morphs from a resting primary button into a bounded quantity stepper with decrement/remove and increment controls."
+        specs={["controlled & uncontrolled", "max clamp"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <AddToCartButton {...args} />
+      </Stage>
+
       <Stage
         category="Lifecycle"
         subtitle="Resting, active & max"

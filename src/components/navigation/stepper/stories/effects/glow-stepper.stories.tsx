@@ -425,7 +425,7 @@ const DEFAULT_GLOW_COLOR: GlowStepperColor = "primary";
 const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   ...title("navigation", "stepper", "Effects", "glow-stepper"),
   component: GlowStepper,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     orientation: "horizontal",
     color: DEFAULT_GLOW_COLOR,
@@ -468,7 +468,8 @@ const meta = preview.type<{ args: PlaygroundArgs }>().meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Glow Stepper",
   args: {
     steps: STEPS,
     children: null,
@@ -477,40 +478,146 @@ export const Playground = meta.story({
   render: (args) => {
     const key = `${args.activeStep}-${args.linear ? "linear" : "free"}-${args.orientation}`;
     return (
-      <Stage
-        category="Effects"
-        subtitle="GlowStepper"
-        title="Interactive Playground"
-        description="Configure orientation, semantic glow role across all 17 palette colors, custom glowColor token override, initial active step, linear progression guard, indicator size, and layout variant."
-        specs={[
-          "data-effect='glow'",
-          "17 colors",
-          "glowColor override",
-          "reduced-motion",
-        ]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-4xl">
-          <GlowStepperPreview
-            key={key}
-            orientation={args.orientation}
-            color={args.color}
-            glowColor={args.glowColor}
-            activeStep={args.activeStep}
-            linear={args.linear}
-            size={args.size}
-            variant={args.variant}
-          />
+      <div className="flex flex-col gap-6">
+        <Stage
+          category="Effects"
+          subtitle="GlowStepper"
+          title="Interactive Playground"
+          description="Configure orientation, semantic glow role across all 17 palette colors, custom glowColor token override, initial active step, linear progression guard, indicator size, and layout variant."
+          specs={[
+            "data-effect='glow'",
+            "17 colors",
+            "glowColor override",
+            "reduced-motion",
+          ]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div className="mx-auto w-full max-w-4xl">
+            <GlowStepperPreview
+              key={key}
+              orientation={args.orientation}
+              color={args.color}
+              glowColor={args.glowColor}
+              activeStep={args.activeStep}
+              linear={args.linear}
+              size={args.size}
+              variant={args.variant}
+            />
+          </div>
+        </Stage>
+
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+          <Stage
+            category="Stage 1"
+            subtitle="Horizontal default layout"
+            title="Horizontal glow stepper"
+            description="Default horizontal track framed by a pointer-transparent ambient halo and an active indicator glow synchronized with the active color role."
+            specs={["orientation='horizontal'", "active indicator glow"]}
+            surface="ambient"
+            align="stretch"
+            height="fit"
+          >
+            <div
+              data-flow="glow-stepper-hero"
+              className="mx-auto w-full max-w-4xl"
+            >
+              <GlowStepperPreview
+                color="primary"
+                orientation="horizontal"
+                activeStep="details"
+              />
+            </div>
+          </Stage>
+
+          <Stage
+            category="Stage 2"
+            subtitle="Vertical & timeline orientations"
+            title="Vertical glow stepper layouts"
+            description="Ambient framing adapts cleanly to vertical sidebar navigation and timeline spines with filled vertical connectors."
+            specs={["orientation='vertical'", "variant='timeline'"]}
+            surface="flat"
+            align="stretch"
+            height="fit"
+          >
+            <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
+              <GlowStepperPreview
+                color="violet"
+                orientation="vertical"
+                activeStep="team"
+              />
+              <GlowStepperPreview
+                color="emerald"
+                variant="timeline"
+                orientation="vertical"
+                activeStep="team"
+              />
+            </div>
+          </Stage>
+
+          <Stage
+            category="Stage 3"
+            subtitle="Full 17-role semantic & categorical palette"
+            title="All 17 glow color roles"
+            description="Every palette role tunes both the ambient halo and the inner step indicators, progress bar, and active ring contrast across light and dark modes."
+            specs={["17 palette roles", "TONE_VARIABLE_OVERRIDES"]}
+            surface="flat"
+            align="stretch"
+            height="fit"
+          >
+            <Matrix columns={3}>
+              {GLOW_STEPPER_COLORS.map((color) => (
+                <Card key={color} variant="default" className="h-full">
+                  <CardContent className="flex flex-col gap-3 p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <Typography variant="label" color="heading">
+                        {COLOR_LABELS[color]}
+                      </Typography>
+                      <Badge
+                        variant="tint"
+                        color={color}
+                        size="xs"
+                        className="font-mono"
+                      >
+                        {color}
+                      </Badge>
+                    </div>
+                    <GlowStepper
+                      color={color}
+                      steps={COMPACT_STEPS}
+                      initialStep="setup"
+                      className="bg-section p-3"
+                    >
+                      <StepperNavigation />
+                    </GlowStepper>
+                  </CardContent>
+                </Card>
+              ))}
+            </Matrix>
+          </Stage>
+
+          <Stage
+            category="Stage 4"
+            subtitle="Interactive advancement, completed & error states"
+            title="Lifecycle states & guard feedback"
+            description="Step through the wizard to reach completion, trigger a blocked guard returning false for validation error feedback, or pass a custom CSS token via glowColor."
+            specs={[
+              "interactive",
+              "completed",
+              "destructive error",
+              "glowColor",
+            ]}
+            surface="ambient"
+            align="stretch"
+            height="fit"
+          >
+            <InteractiveStatusStage />
+          </Stage>
         </div>
-      </Stage>
+      </div>
     );
   },
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
   play: async ({ canvasElement }) => {
     const hero = canvasElement.querySelector('[data-flow="glow-stepper-hero"]');
     await expect(hero).not.toBeNull();
@@ -526,105 +633,4 @@ export const Showcase = meta.story({
       await expect(scoped.getByText("Workspace details")).toBeVisible();
     });
   },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <Stage
-        category="Stage 1"
-        subtitle="Horizontal default layout"
-        title="Horizontal glow stepper"
-        description="Default horizontal track framed by a pointer-transparent ambient halo and an active indicator glow synchronized with the active color role."
-        specs={["orientation='horizontal'", "active indicator glow"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div data-flow="glow-stepper-hero" className="mx-auto w-full max-w-4xl">
-          <GlowStepperPreview
-            color="primary"
-            orientation="horizontal"
-            activeStep="details"
-          />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Stage 2"
-        subtitle="Vertical & timeline orientations"
-        title="Vertical glow stepper layouts"
-        description="Ambient framing adapts cleanly to vertical sidebar navigation and timeline spines with filled vertical connectors."
-        specs={["orientation='vertical'", "variant='timeline'"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
-          <GlowStepperPreview
-            color="violet"
-            orientation="vertical"
-            activeStep="team"
-          />
-          <GlowStepperPreview
-            color="emerald"
-            variant="timeline"
-            orientation="vertical"
-            activeStep="team"
-          />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Stage 3"
-        subtitle="Full 17-role semantic & categorical palette"
-        title="All 17 glow color roles"
-        description="Every palette role tunes both the ambient halo and the inner step indicators, progress bar, and active ring contrast across light and dark modes."
-        specs={["17 palette roles", "TONE_VARIABLE_OVERRIDES"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {GLOW_STEPPER_COLORS.map((color) => (
-            <Card key={color} variant="default" className="h-full">
-              <CardContent className="flex flex-col gap-3 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <Typography variant="label" color="heading">
-                    {COLOR_LABELS[color]}
-                  </Typography>
-                  <Badge
-                    variant="tint"
-                    color={color}
-                    size="xs"
-                    className="font-mono"
-                  >
-                    {color}
-                  </Badge>
-                </div>
-                <GlowStepper
-                  color={color}
-                  steps={COMPACT_STEPS}
-                  initialStep="setup"
-                  className="bg-section p-3"
-                >
-                  <StepperNavigation />
-                </GlowStepper>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 4"
-        subtitle="Interactive advancement, completed & error states"
-        title="Lifecycle states & guard feedback"
-        description="Step through the wizard to reach completion, trigger a blocked guard returning false for validation error feedback, or pass a custom CSS token via glowColor."
-        specs={["interactive", "completed", "destructive error", "glowColor"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <InteractiveStatusStage />
-      </Stage>
-    </div>
-  ),
 });

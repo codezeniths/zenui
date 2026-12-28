@@ -115,7 +115,7 @@ const SIZES: readonly TabsSize[] = ["sm", "md", "lg"];
 const meta = preview.meta({
   ...title("navigation", "tabs", "Effects", "ripple-hop-tabs"),
   component: RippleHopTabs,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     defaultValue: "league",
     tone: "emerald",
@@ -134,27 +134,191 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Ripple Hop Tabs",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="RippleHopTabs"
-      title="Interactive Playground"
-      description="Tune parabolic hop height, palette tone, display mode, and rail size."
-      specs={["data-effect='ripple-hop'", "hopHeight", "17 tones"]}
-      surface="ambient"
-      align="stretch"
-      height="medium"
-    >
-      <div className="mx-auto w-full max-w-2xl">
-        <RippleHopTabs {...args} items={ARENA_ITEMS} />
-      </div>
-    </Stage>
-  ),
-});
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="RippleHopTabs"
+        title="Interactive Playground"
+        description="Tune parabolic hop height, palette tone, display mode, and rail size."
+        specs={["data-effect='ripple-hop'", "hopHeight", "17 tones"]}
+        surface="ambient"
+        align="stretch"
+        height="medium"
+      >
+        <div className="mx-auto w-full max-w-2xl">
+          <RippleHopTabs {...args} items={ARENA_ITEMS} />
+        </div>
+      </Stage>
 
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        <Stage
+          category="Stage 1"
+          subtitle="Parabolic hop & concentric ripples"
+          title="Text + icon language arena"
+          description="Selection hops upward along a buoyant parabolic arc and radiates outward with dual concentric landing ripples."
+          specs={["hopHeight=12", "displayMode='both'", "live panels"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div data-flow="ripple-hop-hero" className="mx-auto w-full max-w-3xl">
+            <RippleHopTabs
+              defaultValue="league"
+              tone="emerald"
+              hopHeight={12}
+              items={ARENA_ITEMS}
+            />
+          </div>
+        </Stage>
+
+        <Stage
+          category="Stage 2"
+          subtitle="Full 17-role semantic & categorical palette"
+          title="All 17 tone roles"
+          description="Each tone colors the tinted indicator pill, concentric landing ripple rings, and active label."
+          specs={["17 colors", "TABS_TONE_TOKENS"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            {TAB_EFFECT_TONES.map((tone) => (
+              <Card key={tone} variant="default" className="h-full">
+                <CardContent className="flex flex-col items-center gap-4 py-6">
+                  <RippleHopTabs
+                    defaultValue="alerts"
+                    tone={tone}
+                    displayMode="icon"
+                    items={CORE_ICON_ITEMS}
+                  />
+                  <Badge variant="tint" color={tone} size="xs">
+                    {TONE_LABELS[tone]}
+                  </Badge>
+                </CardContent>
+              </Card>
+            ))}
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 3"
+          subtitle="Display mode matrix"
+          title="Both, icon-only, and text-only modes"
+          description="Hop arc and concentric ripples stay centered across icon docks, text bars, and combined triggers."
+          specs={["both", "icon", "text"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="emerald" size="xs">
+                  displayMode=&quot;both&quot;
+                </Badge>
+                <RippleHopTabs
+                  defaultValue="explore"
+                  tone="emerald"
+                  displayMode="both"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="teal" size="xs">
+                  displayMode=&quot;icon&quot;
+                </Badge>
+                <RippleHopTabs
+                  defaultValue="create"
+                  tone="teal"
+                  hopHeight={15}
+                  displayMode="icon"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="primary" size="xs">
+                  displayMode=&quot;text&quot;
+                </Badge>
+                <RippleHopTabs
+                  defaultValue="overview"
+                  tone="primary"
+                  hopHeight={8}
+                  displayMode="text"
+                  items={TEXT_ONLY_ITEMS}
+                />
+              </CardContent>
+            </Card>
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 4"
+          subtitle="Parabolic hop height"
+          title="hopHeight 8, 12, and 16"
+          description="Tune the peak vertical arc from a crisp subtle bounce to a playful leap."
+          specs={["hopHeight=8", "hopHeight=12", "hopHeight=16"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            {HOP_HEIGHTS.map((hop) => (
+              <Card key={hop} variant="default" className="h-full">
+                <CardContent className="flex flex-col items-center gap-4 py-6">
+                  <Badge variant="tint" color="teal" size="xs">
+                    hopHeight={hop}
+                  </Badge>
+                  <RippleHopTabs
+                    defaultValue="create"
+                    tone="teal"
+                    hopHeight={hop}
+                    displayMode="icon"
+                    items={CORE_ICON_ITEMS}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 5"
+          subtitle="Size scale"
+          title="Small, medium, and large rails"
+          description="Ripple ring bounds track trigger padding cleanly across all three sizes."
+          specs={["sm", "md", "lg"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+            {SIZES.map((size) => (
+              <Card key={size} variant="section">
+                <CardContent className="flex flex-col items-center gap-3 py-5">
+                  <Badge variant="tint" color="success" size="xs">
+                    size=&quot;{size}&quot;
+                  </Badge>
+                  <RippleHopTabs
+                    defaultValue="explore"
+                    tone="success"
+                    size={size}
+                    items={CORE_ICON_ITEMS}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </Stage>
+      </div>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const hero = canvasElement.querySelector('[data-flow="ripple-hop-hero"]');
     await expect(hero).not.toBeNull();
@@ -166,170 +330,4 @@ export const Showcase = meta.story({
       await expect(scoped.getByText(/12-Day Streak/)).toBeVisible();
     });
   },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <Stage
-        category="Stage 1"
-        subtitle="Parabolic hop & concentric ripples"
-        title="Text + icon language arena"
-        description="Selection hops upward along a buoyant parabolic arc and radiates outward with dual concentric landing ripples."
-        specs={["hopHeight=12", "displayMode='both'", "live panels"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div data-flow="ripple-hop-hero" className="mx-auto w-full max-w-3xl">
-          <RippleHopTabs
-            defaultValue="league"
-            tone="emerald"
-            hopHeight={12}
-            items={ARENA_ITEMS}
-          />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Stage 2"
-        subtitle="Full 17-role semantic & categorical palette"
-        title="All 17 tone roles"
-        description="Each tone colors the tinted indicator pill, concentric landing ripple rings, and active label."
-        specs={["17 colors", "TABS_TONE_TOKENS"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {TAB_EFFECT_TONES.map((tone) => (
-            <Card key={tone} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <RippleHopTabs
-                  defaultValue="alerts"
-                  tone={tone}
-                  displayMode="icon"
-                  items={CORE_ICON_ITEMS}
-                />
-                <Badge variant="tint" color={tone} size="xs">
-                  {TONE_LABELS[tone]}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 3"
-        subtitle="Display mode matrix"
-        title="Both, icon-only, and text-only modes"
-        description="Hop arc and concentric ripples stay centered across icon docks, text bars, and combined triggers."
-        specs={["both", "icon", "text"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="emerald" size="xs">
-                displayMode=&quot;both&quot;
-              </Badge>
-              <RippleHopTabs
-                defaultValue="explore"
-                tone="emerald"
-                displayMode="both"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="teal" size="xs">
-                displayMode=&quot;icon&quot;
-              </Badge>
-              <RippleHopTabs
-                defaultValue="create"
-                tone="teal"
-                hopHeight={15}
-                displayMode="icon"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="primary" size="xs">
-                displayMode=&quot;text&quot;
-              </Badge>
-              <RippleHopTabs
-                defaultValue="overview"
-                tone="primary"
-                hopHeight={8}
-                displayMode="text"
-                items={TEXT_ONLY_ITEMS}
-              />
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 4"
-        subtitle="Parabolic hop height"
-        title="hopHeight 8, 12, and 16"
-        description="Tune the peak vertical arc from a crisp subtle bounce to a playful leap."
-        specs={["hopHeight=8", "hopHeight=12", "hopHeight=16"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {HOP_HEIGHTS.map((hop) => (
-            <Card key={hop} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Badge variant="tint" color="teal" size="xs">
-                  hopHeight={hop}
-                </Badge>
-                <RippleHopTabs
-                  defaultValue="create"
-                  tone="teal"
-                  hopHeight={hop}
-                  displayMode="icon"
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 5"
-        subtitle="Size scale"
-        title="Small, medium, and large rails"
-        description="Ripple ring bounds track trigger padding cleanly across all three sizes."
-        specs={["sm", "md", "lg"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-          {SIZES.map((size) => (
-            <Card key={size} variant="section">
-              <CardContent className="flex flex-col items-center gap-3 py-5">
-                <Badge variant="tint" color="success" size="xs">
-                  size=&quot;{size}&quot;
-                </Badge>
-                <RippleHopTabs
-                  defaultValue="explore"
-                  tone="success"
-                  size={size}
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </Stage>
-    </div>
-  ),
 });

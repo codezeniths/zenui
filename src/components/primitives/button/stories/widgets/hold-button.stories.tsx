@@ -20,7 +20,7 @@ const RADII = ["rounded-full", "rounded-sm", "rounded-xs"] as const;
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "hold-button"),
   component: HoldButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     variant: "destructive",
     holdDuration: 1500,
@@ -53,27 +53,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Hold Button",
   render: (args) => (
-    <Stage
-      category="Widgets"
-      subtitle="HoldButton"
-      title="Interactive Playground"
-      description="Press and hold with pointer, Space, or Enter to fill the confirmation progress bar. Releasing early smoothly drains back to zero."
-      specs={["holdDuration", "drain on cancel", "keyboard safe"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <HoldButton {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Widgets"
+        subtitle="HoldButton"
+        title="Interactive Playground"
+        description="Press and hold with pointer, Space, or Enter to fill the confirmation progress bar. Releasing early smoothly drains back to zero."
+        specs={["holdDuration", "drain on cancel", "keyboard safe"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <HoldButton {...args} />
+      </Stage>
+
       <Stage
         category="Variants"
         subtitle="5 semantic roles"

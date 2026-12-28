@@ -27,7 +27,7 @@ const RADII = [
 const meta = preview.meta({
   ...title("primitives", "button", "Effects", "gradient-button"),
   component: GradientButton,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     children: "Get started",
     palette: "primary",
@@ -60,31 +60,26 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Gradient Button",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="GradientButton"
-      title="Interactive Playground"
-      description="Multi-layered concentric gradient frame, ambient surface wash, and inset glow across all 17 palettes or custom stop overrides."
-      specs={["17 palettes", "concentric p-px", "inset glow"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <GradientButton
-        {...args}
-        leftIcon={<Sparkles aria-hidden="true" className="size-4" />}
-      />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="GradientButton"
+        title="Interactive Playground"
+        description="Multi-layered concentric gradient frame, ambient surface wash, and inset glow across all 17 palettes or custom stop overrides."
+        specs={["17 palettes", "concentric p-px", "inset glow"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <GradientButton
+          {...args}
+          leftIcon={<Sparkles aria-hidden="true" className="size-4" />}
+        />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Concentric layers"

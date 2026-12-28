@@ -30,7 +30,7 @@ const SPEED_LADDER = [
 const meta = preview.meta({
   ...title("feedback", "loader", "Effects", "isometric-loader"),
   component: IsometricLoader,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     size: "md",
     duration: 2.4,
@@ -46,28 +46,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Isometric Loader",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="IsometricLoader"
-      title="Interactive Playground"
-      description="Tune preset or numeric scale, CSS keyframe cycle duration, semantic color role, and accessible label."
-      specs={["pure CSS 3D", "zero motion/react", "17 color roles"]}
-      surface="ambient"
-      align="center"
-      height="medium"
-    >
-      <IsometricLoader {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="IsometricLoader"
+        title="Interactive Playground"
+        description="Tune preset or numeric scale, CSS keyframe cycle duration, semantic color role, and accessible label."
+        specs={["pure CSS 3D", "zero motion/react", "17 color roles"]}
+        surface="ambient"
+        align="center"
+        height="medium"
+      >
+        <IsometricLoader {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default hero"

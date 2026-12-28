@@ -53,7 +53,7 @@ const DEFAULT_COLOR: SpinnerEffectColor = COLORS[0] ?? "primary";
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "dots-ring-spinner"),
   component: DotsRingSpinner,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     size: 48,
     dotSize: 6,
@@ -77,28 +77,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Dots Ring Spinner",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="DotsRingSpinner"
-      title="Interactive Playground"
-      description="Configure ring diameter, dot diameter, radial dot count, semantic color role, and loop duration."
-      specs={["polar transformOrigin", "staggered scale wave", "17 colors"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <DotsRingSpinner {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="DotsRingSpinner"
+        title="Interactive Playground"
+        description="Configure ring diameter, dot diameter, radial dot count, semantic color role, and loop duration."
+        specs={["polar transformOrigin", "staggered scale wave", "17 colors"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <DotsRingSpinner {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default appearance"

@@ -116,7 +116,7 @@ const SIZES: readonly TabsSize[] = ["sm", "md", "lg"];
 const meta = preview.meta({
   ...title("navigation", "tabs", "Effects", "expanding-tabs"),
   component: ExpandingTabs,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     defaultValue: "stats",
     tone: "primary",
@@ -138,27 +138,192 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Expanding Tabs",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="ExpandingTabs"
-      title="Interactive Playground"
-      description="Tune tone across all 17 palette roles, display mode, pill fill style, and trigger size."
-      specs={["data-effect='expanding'", "pillStyle", "17 tones", "3 modes"]}
-      surface="ambient"
-      align="stretch"
-      height="medium"
-    >
-      <div className="mx-auto w-full max-w-2xl">
-        <ExpandingTabs {...args} items={FINANCE_ITEMS} />
-      </div>
-    </Stage>
-  ),
-});
+    <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="ExpandingTabs"
+        title="Interactive Playground"
+        description="Tune tone across all 17 palette roles, display mode, pill fill style, and trigger size."
+        specs={["data-effect='expanding'", "pillStyle", "17 tones", "3 modes"]}
+        surface="ambient"
+        align="stretch"
+        height="medium"
+      >
+        <div className="mx-auto w-full max-w-2xl">
+          <ExpandingTabs {...args} items={FINANCE_ITEMS} />
+        </div>
+      </Stage>
 
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        <Stage
+          category="Stage 1"
+          subtitle="Icon-to-pill label reveal"
+          title="Finance ledger — active label reveal"
+          description="Inactive triggers stay compact as icons while the active pill glides across and smoothly expands to reveal its label."
+          specs={["displayMode='both'", "pillStyle='tint'", "live panels"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div
+            data-flow="expanding-tabs-hero"
+            className="mx-auto w-full max-w-3xl"
+          >
+            <ExpandingTabs
+              defaultValue="stats"
+              tone="secondary"
+              pillStyle="tint"
+              items={FINANCE_ITEMS}
+            />
+          </div>
+        </Stage>
+
+        <Stage
+          category="Stage 2"
+          subtitle="Full 17-role semantic & categorical palette"
+          title="All 17 tone roles"
+          description="Every palette role drives the expanded pill fill, ink contrast, and focus styling across light and dark modes."
+          specs={["17 colors", "TABS_TONE_TOKENS"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            {TAB_EFFECT_TONES.map((tone) => (
+              <Card key={tone} variant="default" className="h-full">
+                <CardContent className="flex flex-col items-center gap-4 py-6">
+                  <ExpandingTabs
+                    defaultValue="explore"
+                    tone={tone}
+                    pillStyle="solid"
+                    items={CORE_ICON_ITEMS}
+                  />
+                  <Badge variant="tint" color={tone} size="xs">
+                    {TONE_LABELS[tone]}
+                  </Badge>
+                </CardContent>
+              </Card>
+            ))}
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 3"
+          subtitle="Display mode matrix"
+          title="Both, icon-only, and text-only modes"
+          description="Keep classic icon-to-label expansion, lock triggers to compact icons with aria-labels, or show every label inline."
+          specs={["both", "icon", "text"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="primary" size="xs">
+                  displayMode=&quot;both&quot;
+                </Badge>
+                <ExpandingTabs
+                  defaultValue="explore"
+                  tone="primary"
+                  displayMode="both"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="teal" size="xs">
+                  displayMode=&quot;icon&quot;
+                </Badge>
+                <ExpandingTabs
+                  defaultValue="create"
+                  tone="teal"
+                  displayMode="icon"
+                  items={CORE_ICON_ITEMS}
+                />
+              </CardContent>
+            </Card>
+            <Card variant="elevated" className="h-full">
+              <CardContent className="flex flex-col items-center gap-4 py-6">
+                <Badge variant="tint" color="violet" size="xs">
+                  displayMode=&quot;text&quot;
+                </Badge>
+                <ExpandingTabs
+                  defaultValue="analytics"
+                  tone="violet"
+                  displayMode="text"
+                  items={TEXT_ONLY_ITEMS}
+                />
+              </CardContent>
+            </Card>
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 4"
+          subtitle="Pill surface treatments"
+          title="Tint, solid, and surface pills"
+          description="Choose between a subtle semantic tint, a high-contrast solid fill, or a raised card surface pill."
+          specs={["tint", "solid", "surface"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <Matrix columns={3}>
+            {PILL_STYLES.map((style) => (
+              <Card key={style} variant="default" className="h-full">
+                <CardContent className="flex flex-col items-center gap-4 py-6">
+                  <Badge variant="tint" color="info" size="xs">
+                    pillStyle=&quot;{style}&quot;
+                  </Badge>
+                  <ExpandingTabs
+                    defaultValue="create"
+                    tone="info"
+                    pillStyle={style}
+                    items={CORE_ICON_ITEMS}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </Matrix>
+        </Stage>
+
+        <Stage
+          category="Stage 5"
+          subtitle="Size scale"
+          title="Small, medium, and large rails"
+          description="Consistent pill geometry and trigger heights across all three Tabs sizes."
+          specs={["sm", "md", "lg"]}
+          surface="ambient"
+          align="stretch"
+          height="fit"
+        >
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+            {SIZES.map((size) => (
+              <Card key={size} variant="section">
+                <CardContent className="flex flex-col items-center gap-3 py-5">
+                  <Badge variant="tint" color="emerald" size="xs">
+                    size=&quot;{size}&quot;
+                  </Badge>
+                  <ExpandingTabs
+                    defaultValue="home"
+                    tone="emerald"
+                    pillStyle="solid"
+                    size={size}
+                    items={CORE_ICON_ITEMS}
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </Stage>
+      </div>
+    </div>
+  ),
   play: async ({ canvasElement }) => {
     const hero = canvasElement.querySelector(
       '[data-flow="expanding-tabs-hero"]',
@@ -182,171 +347,4 @@ export const Showcase = meta.story({
       );
     });
   },
-  render: () => (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      <Stage
-        category="Stage 1"
-        subtitle="Icon-to-pill label reveal"
-        title="Finance ledger — active label reveal"
-        description="Inactive triggers stay compact as icons while the active pill glides across and smoothly expands to reveal its label."
-        specs={["displayMode='both'", "pillStyle='tint'", "live panels"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div
-          data-flow="expanding-tabs-hero"
-          className="mx-auto w-full max-w-3xl"
-        >
-          <ExpandingTabs
-            defaultValue="stats"
-            tone="secondary"
-            pillStyle="tint"
-            items={FINANCE_ITEMS}
-          />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Stage 2"
-        subtitle="Full 17-role semantic & categorical palette"
-        title="All 17 tone roles"
-        description="Every palette role drives the expanded pill fill, ink contrast, and focus styling across light and dark modes."
-        specs={["17 colors", "TABS_TONE_TOKENS"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {TAB_EFFECT_TONES.map((tone) => (
-            <Card key={tone} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <ExpandingTabs
-                  defaultValue="explore"
-                  tone={tone}
-                  pillStyle="solid"
-                  items={CORE_ICON_ITEMS}
-                />
-                <Badge variant="tint" color={tone} size="xs">
-                  {TONE_LABELS[tone]}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 3"
-        subtitle="Display mode matrix"
-        title="Both, icon-only, and text-only modes"
-        description="Keep classic icon-to-label expansion, lock triggers to compact icons with aria-labels, or show every label inline."
-        specs={["both", "icon", "text"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="primary" size="xs">
-                displayMode=&quot;both&quot;
-              </Badge>
-              <ExpandingTabs
-                defaultValue="explore"
-                tone="primary"
-                displayMode="both"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="teal" size="xs">
-                displayMode=&quot;icon&quot;
-              </Badge>
-              <ExpandingTabs
-                defaultValue="create"
-                tone="teal"
-                displayMode="icon"
-                items={CORE_ICON_ITEMS}
-              />
-            </CardContent>
-          </Card>
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center gap-4 py-6">
-              <Badge variant="tint" color="violet" size="xs">
-                displayMode=&quot;text&quot;
-              </Badge>
-              <ExpandingTabs
-                defaultValue="analytics"
-                tone="violet"
-                displayMode="text"
-                items={TEXT_ONLY_ITEMS}
-              />
-            </CardContent>
-          </Card>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 4"
-        subtitle="Pill surface treatments"
-        title="Tint, solid, and surface pills"
-        description="Choose between a subtle semantic tint, a high-contrast solid fill, or a raised card surface pill."
-        specs={["tint", "solid", "surface"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {PILL_STYLES.map((style) => (
-            <Card key={style} variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Badge variant="tint" color="info" size="xs">
-                  pillStyle=&quot;{style}&quot;
-                </Badge>
-                <ExpandingTabs
-                  defaultValue="create"
-                  tone="info"
-                  pillStyle={style}
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Stage 5"
-        subtitle="Size scale"
-        title="Small, medium, and large rails"
-        description="Consistent pill geometry and trigger heights across all three Tabs sizes."
-        specs={["sm", "md", "lg"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-          {SIZES.map((size) => (
-            <Card key={size} variant="section">
-              <CardContent className="flex flex-col items-center gap-3 py-5">
-                <Badge variant="tint" color="emerald" size="xs">
-                  size=&quot;{size}&quot;
-                </Badge>
-                <ExpandingTabs
-                  defaultValue="home"
-                  tone="emerald"
-                  pillStyle="solid"
-                  size={size}
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </Stage>
-    </div>
-  ),
 });

@@ -8,7 +8,7 @@ import { Typography } from "#components/primitives/typography";
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "mask-container"),
   component: MaskContainer,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     size: 32,
     revealSize: 360,
@@ -26,38 +26,34 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Mask Container",
   render: (args) => (
-    <div className="border-line overflow-hidden rounded-xl border">
-      <MaskContainer
-        {...args}
-        className="h-96 min-h-0"
-        revealText={
-          <div className="flex flex-col items-center gap-2">
-            <Badge variant="outline" size="xs">
-              Revealed layer
-            </Badge>
-            <Typography variant="h2">Clarity under the surface</Typography>
-          </div>
-        }
-      >
-        <div className="flex flex-col items-center gap-2">
-          <Badge variant="tint" color="primary" size="xs">
-            Hover to inspect
-          </Badge>
-          <Typography variant="h2" color="muted">
-            Move your pointer across
-          </Typography>
-        </div>
-      </MaskContainer>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="border-line overflow-hidden rounded-xl border">
+        <MaskContainer
+          {...args}
+          className="h-96 min-h-0"
+          revealText={
+            <div className="flex flex-col items-center gap-2">
+              <Badge variant="outline" size="xs">
+                Revealed layer
+              </Badge>
+              <Typography variant="h2">Clarity under the surface</Typography>
+            </div>
+          }
+        >
+          <div className="flex flex-col items-center gap-2">
+            <Badge variant="tint" color="primary" size="xs">
+              Hover to inspect
+            </Badge>
+            <Typography variant="h2" color="muted">
+              Move your pointer across
+            </Typography>
+          </div>
+        </MaskContainer>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="Cursor-tracking aperture"

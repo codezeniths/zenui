@@ -55,7 +55,7 @@ const DEFAULT_COLOR: SpinnerEffectColor = COLORS[0] ?? "primary";
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "spark-spinner"),
   component: SparkSpinner,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     size: 28,
     color: DEFAULT_COLOR,
@@ -77,28 +77,23 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Spark Spinner",
   render: (args) => (
-    <Stage
-      category="Effects"
-      subtitle="SparkSpinner"
-      title="Interactive Playground"
-      description="Tune diameter, semantic color role, loop duration in milliseconds, and running/paused playback state driven by inherited CSS custom properties."
-      specs={["8 flaring petals", "CSS var inheritance", "17 colors"]}
-      surface="ambient"
-      align="center"
-      height="fit"
-    >
-      <SparkSpinner {...args} />
-    </Stage>
-  ),
-});
-
-export const Showcase = meta.story({
-  tags: ["!test"],
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <Stage
+        category="Effects"
+        subtitle="SparkSpinner"
+        title="Interactive Playground"
+        description="Tune diameter, semantic color role, loop duration in milliseconds, and running/paused playback state driven by inherited CSS custom properties."
+        specs={["8 flaring petals", "CSS var inheritance", "17 colors"]}
+        surface="ambient"
+        align="center"
+        height="fit"
+      >
+        <SparkSpinner {...args} />
+      </Stage>
+
       <Stage
         category="Base"
         subtitle="Default appearance & playState"

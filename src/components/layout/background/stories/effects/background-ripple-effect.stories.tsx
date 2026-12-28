@@ -19,7 +19,7 @@ const VARIANTS: readonly RippleGridVariant[] = [
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "background-ripple-effect"),
   component: BackgroundRippleEffect,
-  tags: ["autodocs"],
+  tags: ["!autodocs"],
   args: {
     rows: 7,
     cols: 16,
@@ -38,35 +38,31 @@ const meta = preview.meta({
 
 export default meta;
 
-export const Playground = meta.story({
+export const Overview = meta.story({
+  name: "Background Ripple Effect",
   render: (args) => (
-    <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-      <BackgroundRippleEffect {...args} />
-      <Card
-        variant="elevated"
-        className="pointer-events-none relative max-w-md"
-      >
-        <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-          <Badge variant="tint" color="primary" size="xs">
-            background-ripple-effect
-          </Badge>
-          <Typography variant="h4" color="heading">
-            Click any cell
-          </Typography>
-          <Typography variant="subtext" color="muted">
-            Clicking a coordinate sends a harmonic shockwave outward through the
-            matrix.
-          </Typography>
-        </CardContent>
-      </Card>
-    </div>
-  ),
-});
-
-export const Showcase = meta.story({
-  parameters: { controls: { disable: true } },
-  render: () => (
     <div className="flex flex-col gap-6">
+      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
+        <BackgroundRippleEffect {...args} />
+        <Card
+          variant="elevated"
+          className="pointer-events-none relative max-w-md"
+        >
+          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
+            <Badge variant="tint" color="primary" size="xs">
+              background-ripple-effect
+            </Badge>
+            <Typography variant="h4" color="heading">
+              Click any cell
+            </Typography>
+            <Typography variant="subtext" color="muted">
+              Clicking a coordinate sends a harmonic shockwave outward through
+              the matrix.
+            </Typography>
+          </CardContent>
+        </Card>
+      </div>
+
       <Stage
         category="Effects"
         subtitle="Interactive shockwave grid"
