@@ -27,20 +27,20 @@ const VIDEO_PRESETS = [
     family: "sans",
   },
   {
-    id: "cosmos",
-    label: "Orion Nebula",
-    word: "COSMOS",
-    src: "https://images-assets.nasa.gov/video/JPL-20221122-SOLSYSf-0001-Orion%20Dust%20and%20Death/JPL-20221122-SOLSYSf-0001-Orion%20Dust%20and%20Death~preview.mp4",
-    source: "NASA Public Domain · MP4",
-    family: "mono",
+    id: "clouds",
+    label: "Sunset Clouds",
+    word: "CLOUDS",
+    src: "https://upload.wikimedia.org/wikipedia/commons/4/47/Clouds_at_sunset_%28time_lapse%29.webm",
+    source: "Wikimedia Commons · 1080p WebM",
+    family: "serif",
   },
   {
-    id: "bloom",
-    label: "Botanical Bloom",
-    word: "BLOOM",
-    src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
-    source: "MDN CC0 · MP4",
-    family: "serif",
+    id: "canyon",
+    label: "Grand Canyon",
+    word: "CANYON",
+    src: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Grand_Canyon_National_Park-_Time-lapse_of_Inversion_Clouds_%28sunset%29_%2811197630903%29.webm",
+    source: "NPS Public Domain · 720p WebM",
+    family: "mono",
   },
 ] as const;
 
@@ -48,8 +48,8 @@ type VideoPreset = (typeof VIDEO_PRESETS)[number];
 
 const PAIRINGS: readonly VideoPreset[] = [
   VIDEO_PRESETS[0],
-  VIDEO_PRESETS[2],
   VIDEO_PRESETS[1],
+  VIDEO_PRESETS[2],
 ];
 
 function InteractiveVideoHero() {
@@ -227,15 +227,15 @@ export const Showcase = meta.story({
     });
 
     await userEvent.click(
-      region.getByRole("button", { name: "Botanical Bloom" }),
+      region.getByRole("button", { name: "Sunset Clouds" }),
     );
     await waitFor(async () => {
       const masked = hero?.querySelector<HTMLElement>('[aria-hidden="true"]');
-      await expect(masked?.style.maskImage).toContain("BLOOM");
+      await expect(masked?.style.maskImage).toContain("CLOUDS");
       const source = hero?.querySelector("source");
       await expect(source).toHaveAttribute(
         "src",
-        "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        "https://upload.wikimedia.org/wikipedia/commons/4/47/Clouds_at_sunset_%28time_lapse%29.webm",
       );
     });
   },
