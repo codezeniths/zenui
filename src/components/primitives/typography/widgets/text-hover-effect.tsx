@@ -339,7 +339,6 @@ export function TextHoverEffect({
         xmlns="http://www.w3.org/2000/svg"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        onMouseMove={(e) => updateCursorPosition(e.clientX, e.clientY)}
         onPointerMove={(e) => updateCursorPosition(e.clientX, e.clientY)}
         className="select-none"
         aria-hidden="true"
@@ -349,10 +348,10 @@ export function TextHoverEffect({
           <linearGradient
             id={gradientId}
             gradientUnits="userSpaceOnUse"
-            x1="0%"
-            y1="0%"
-            x2="100%"
-            y2="0%"
+            x1={0}
+            y1={0}
+            x2={VIEWBOX_WIDTH}
+            y2={0}
           >
             <stop
               offset="0%"

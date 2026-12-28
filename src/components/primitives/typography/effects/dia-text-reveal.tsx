@@ -436,8 +436,8 @@ export function DiaTextReveal({
           transform: "translateY(-2px)",
           color: prefersReducedMotion ? textColor : "transparent",
           WebkitTextFillColor: prefersReducedMotion ? textColor : "transparent",
-          backgroundClip: "text",
-          WebkitBackgroundClip: "text",
+          backgroundClip: prefersReducedMotion ? undefined : "text",
+          WebkitBackgroundClip: prefersReducedMotion ? undefined : "text",
           backgroundSize: "100% 100%",
           backgroundImage: prefersReducedMotion ? undefined : backgroundImage,
           ...(isMulti && {

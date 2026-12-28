@@ -317,7 +317,7 @@ export function audit(path, text) {
   const report = (msg) => failures.push(normalizedPath + " " + msg);
   const css = path.endsWith(".css");
   const ownClasses = new Set(
-    [...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
+    [...text.matchAll(/["']?(--[\w-]+)["']?\s*:/g)].map((m) => m[1]),
   );
   if (css && !normalizedPath.includes("/_shared/")) {
     const match = normalizedPath.match(

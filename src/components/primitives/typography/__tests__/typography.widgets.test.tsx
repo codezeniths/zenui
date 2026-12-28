@@ -184,7 +184,7 @@ describe("TextHoverEffect widget", () => {
     fireEvent.mouseEnter(svg);
     expect(revealText.style.opacity).toBe("1");
 
-    fireEvent.mouseMove(svg, { clientX: 120, clientY: 40 });
+    fireEvent.pointerMove(svg, { clientX: 120, clientY: 40 });
     expect(radialGradient.getAttribute("cx")).toBe("60");
     expect(radialGradient.getAttribute("cy")).toBe("20");
 

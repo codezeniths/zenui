@@ -53,11 +53,11 @@ function resolveShinyColors(
 
   if (effectivePreset === "primary") {
     const base =
-      "color-mix(in oklab, var(--primary) 58%, var(--foreground-subtle))";
+      "color-mix(in oklab, var(--primary) 34%, var(--foreground-subtle))";
     const glint =
       customShine !== undefined
-        ? `color-mix(in oklab, ${customShine} 32%, ${SHINY_GLINT_BASE})`
-        : `color-mix(in oklab, var(--primary) 16%, ${SHINY_GLINT_BASE})`;
+        ? `color-mix(in oklab, ${customShine} 18%, ${SHINY_GLINT_BASE})`
+        : `color-mix(in oklab, var(--primary) 12%, ${SHINY_GLINT_BASE})`;
     return { base, glint, shinyColor: customShine ?? glint };
   }
 
@@ -65,7 +65,7 @@ function resolveShinyColors(
     const base = "var(--foreground-subtle)";
     const glint =
       customShine !== undefined
-        ? `color-mix(in oklab, ${customShine} 32%, ${SHINY_GLINT_BASE})`
+        ? `color-mix(in oklab, ${customShine} 18%, ${SHINY_GLINT_BASE})`
         : SHINY_GLINT_BASE;
     return { base, glint, shinyColor: customShine ?? glint };
   }
@@ -73,8 +73,8 @@ function resolveShinyColors(
   const base = `var(--${effectivePreset}-ink)`;
   const glint =
     customShine !== undefined
-      ? `color-mix(in oklab, ${customShine} 32%, ${SHINY_GLINT_BASE})`
-      : `color-mix(in oklab, var(--${effectivePreset}) 32%, ${SHINY_GLINT_BASE})`;
+      ? `color-mix(in oklab, ${customShine} 18%, ${SHINY_GLINT_BASE})`
+      : `color-mix(in oklab, var(--${effectivePreset}) 15%, ${SHINY_GLINT_BASE})`;
   return { base, glint, shinyColor: customShine ?? glint };
 }
 
@@ -127,7 +127,7 @@ export function AnimatedShinyText<T extends TextTag = "span">({
   const customShine = shineColor ?? shimmerColor;
   const { base, glint, shinyColor } = resolveShinyColors(preset, customShine);
   const safeDuration = Math.max(0.5, duration);
-  const shinySize = `${Math.round(Math.min(360, Math.max(180, 320 - shimmerWidth * 0.8)))}%`;
+  const shinySize = `${Math.round(Math.min(380, Math.max(265, 360 - shimmerWidth * 0.6)))}%`;
 
   const shimmerStyle = {
     "--shiny-width": `${shimmerWidth}px`,
@@ -141,9 +141,9 @@ export function AnimatedShinyText<T extends TextTag = "span">({
     backgroundImage: makeLinear(
       "110deg",
       "var(--shiny-base) 0%",
-      "var(--shiny-base) 38%",
+      "var(--shiny-base) 42%",
       "var(--shiny-glint) 50%",
-      "var(--shiny-base) 62%",
+      "var(--shiny-base) 58%",
       "var(--shiny-base) 100%",
     ),
     backgroundRepeat: "no-repeat",

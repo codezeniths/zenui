@@ -8,11 +8,6 @@
   --zen-typography-clip: text;
   --zen-shiny-pos-start: 100% 0;
   --zen-shiny-pos-end: 0% 0;
-  --zen-shiny-glint: var(--card);
-}
-
-:is(.dark, .dark *) {
-  --zen-shiny-glint: var(--foreground-emphasis);
 }
 
 @keyframes gradient {
@@ -66,7 +61,7 @@
 
 .zen-animate-shiny-text {
   background-position: var(--zen-shiny-pos-start);
-  background-size: var(--shiny-size, 240%) 100%;
+  background-size: var(--shiny-size, 300%) 100%;
   background-clip: var(--zen-typography-clip);
   -webkit-background-clip: text;
   animation: shiny-text var(--shiny-duration, 8s) linear infinite;

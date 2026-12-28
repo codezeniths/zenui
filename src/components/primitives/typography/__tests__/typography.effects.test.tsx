@@ -365,8 +365,8 @@ describe("Typography effects specific behavior", () => {
     expect(customNode.style.backgroundImage).toContain("110deg");
     expect(customNode.style.backgroundImage).toContain("var(--shiny-base)");
     expect(customNode.style.backgroundImage).toContain("var(--shiny-glint)");
-    expect(customNode.style.backgroundSize).toBe("240% 100%");
-    expect(customNode.style.getPropertyValue("--shiny-size")).toBe("240%");
+    expect(customNode.style.backgroundSize).toBe("300% 100%");
+    expect(customNode.style.getPropertyValue("--shiny-size")).toBe("300%");
     expect(customNode.style.getPropertyValue("--shiny-width")).toBe("100px");
     expect(customNode.style.getPropertyValue("--shiny-color")).toBe(
       "var(--primary)",
@@ -374,7 +374,7 @@ describe("Typography effects specific behavior", () => {
     expect(customNode.style.getPropertyValue("--shiny-duration")).toBe("5s");
 
     const narrowEmerald = nodes[18] as HTMLElement;
-    expect(narrowEmerald.style.backgroundSize).toBe("272% 100%");
+    expect(narrowEmerald.style.backgroundSize).toBe("324% 100%");
     expect(narrowEmerald.style.getPropertyValue("--shiny-base")).toBe(
       "var(--emerald-ink)",
     );
