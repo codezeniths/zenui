@@ -1,3 +1,4 @@
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { useState } from "react";
 
 import {
@@ -68,8 +69,11 @@ function InteractiveVideoHero() {
           </Button>
         ))}
       </div>
-      <Card className="w-full overflow-hidden">
-        <CardContent className="bg-inset relative h-72 w-full p-0">
+      <Card className="w-full gap-0 overflow-hidden py-0">
+        <div
+          data-flow="video-hero"
+          className="bg-inset relative h-72 w-full shrink-0"
+        >
           <VideoText
             key={active.id}
             src={active.src}
@@ -79,7 +83,7 @@ function InteractiveVideoHero() {
           >
             {active.word}
           </VideoText>
-        </CardContent>
+        </div>
         <div className="border-line flex flex-wrap items-center justify-between gap-2 border-t px-6 py-3">
           <Typography variant="caption" color="muted">
             Autoplay disables automatically when prefers-reduced-motion is
@@ -134,17 +138,16 @@ export const Playground = meta.story({
       align="center"
       height="fit"
     >
-      <Card className="w-full max-w-3xl overflow-hidden">
-        <CardContent className="bg-inset relative h-64 w-full p-0">
+      <Card className="w-full max-w-3xl gap-0 overflow-hidden py-0">
+        <div className="bg-inset relative h-64 w-full shrink-0">
           <VideoText {...args} />
-        </CardContent>
+        </div>
       </Card>
     </Stage>
   ),
 });
 
 export const Showcase = meta.story({
-  tags: ["!test"],
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="flex flex-col gap-6">
@@ -174,7 +177,7 @@ export const Showcase = meta.story({
         <div className="mx-auto w-full max-w-5xl">
           <Matrix columns={3}>
             {PAIRINGS.map((item) => (
-              <Card key={item.id} className="h-full overflow-hidden">
+              <Card key={item.id} className="h-full overflow-hidden pb-0">
                 <CardHeader>
                   <div className="flex items-center justify-between gap-2">
                     <CardTitle>{item.label}</CardTitle>
@@ -184,15 +187,17 @@ export const Showcase = meta.story({
                   </div>
                   <CardDescription>{item.source}</CardDescription>
                 </CardHeader>
-                <CardContent className="bg-inset relative h-40 w-full p-0">
-                  <VideoText
-                    src={item.src}
-                    family={item.family}
-                    fontSize={10}
-                    fontWeight={800}
-                  >
-                    {item.word}
-                  </VideoText>
+                <CardContent className="px-0">
+                  <div className="bg-inset relative h-40 w-full shrink-0">
+                    <VideoText
+                      src={item.src}
+                      family={item.family}
+                      fontSize={12}
+                      fontWeight={900}
+                    >
+                      {item.word}
+                    </VideoText>
+                  </div>
                 </CardContent>
               </Card>
             ))}
@@ -201,4 +206,37 @@ export const Showcase = meta.story({
       </Stage>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const hero = canvasElement.querySelector<HTMLElement>(
+      '[data-flow="video-hero"]',
+    );
+    await expect(hero).not.toBeNull();
+    const region = within(canvasElement);
+    await waitFor(async () => {
+      const rect = (hero as HTMLElement).getBoundingClientRect();
+      await expect(rect.height).toBeGreaterThanOrEqual(200);
+      const videoText = hero?.querySelector<HTMLElement>(
+        '[data-slot="video-text"]',
+      );
+      await expect(videoText).not.toBeNull();
+      await expect(
+        (videoText as HTMLElement).getBoundingClientRect().height,
+      ).toBeGreaterThanOrEqual(200);
+      const masked = hero?.querySelector<HTMLElement>('[aria-hidden="true"]');
+      await expect(masked?.style.maskImage).toContain("OCEAN");
+    });
+
+    await userEvent.click(
+      region.getByRole("button", { name: "Botanical Bloom" }),
+    );
+    await waitFor(async () => {
+      const masked = hero?.querySelector<HTMLElement>('[aria-hidden="true"]');
+      await expect(masked?.style.maskImage).toContain("BLOOM");
+      const source = hero?.querySelector("source");
+      await expect(source).toHaveAttribute(
+        "src",
+        "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+      );
+    });
+  },
 });
