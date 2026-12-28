@@ -36,7 +36,11 @@ type ColorRole = (typeof COLOR_ROLES)[number];
 
 const ROLE_TOKENS: Record<
   ColorRole,
-  { dotColor: string; hoverColor: string; hoverTextColor: string }
+  {
+    dotColor: string;
+    hoverColor: string;
+    hoverTextColor: string;
+  }
 > = {
   primary: {
     dotColor: "var(--primary)",
@@ -124,6 +128,12 @@ const ROLE_TOKENS: Record<
     hoverTextColor: "var(--fuchsia-foreground)",
   },
 };
+
+function makeRoleBorder(role: ColorRole): string {
+  const token = ROLE_TOKENS[role].dotColor;
+  const weight = role === "secondary" ? 25 : 30;
+  return `color-mix(in oklab, ${token} ${weight}%, transparent)`;
+}
 
 const VARIANTS = [
   "subtle",
@@ -248,6 +258,7 @@ export const Showcase = meta.story({
                     dotColor={ROLE_TOKENS[role].dotColor}
                     hoverColor={ROLE_TOKENS[role].hoverColor}
                     hoverTextColor={ROLE_TOKENS[role].hoverTextColor}
+                    style={{ borderColor: makeRoleBorder(role) }}
                   >
                     {role}
                   </InteractiveHoverButton>

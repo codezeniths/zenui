@@ -27,7 +27,7 @@ export const buttonVariants = cva(
         "secondary-outline":
           "border bg-transparent text-secondary-ink hover:bg-secondary-subtle active:bg-secondary-muted",
         outline:
-          "border border-control bg-transparent text-foreground hover:bg-highlight active:bg-highlight",
+          "border border-line bg-transparent text-foreground hover:bg-highlight active:bg-highlight",
         subtle:
           "bg-inset text-foreground border border-line hover:bg-highlight active:bg-highlight",
         ghost:
@@ -131,7 +131,7 @@ export const BUTTON_ACTIVE_DISABLED_CLASSES: Record<ButtonVariant, string> = {
   "secondary-outline":
     "disabled:bg-transparent disabled:text-secondary-ink disabled:border-secondary-muted",
   outline:
-    "disabled:bg-transparent disabled:text-foreground disabled:border-control",
+    "disabled:bg-transparent disabled:text-foreground disabled:border-line",
   subtle: "disabled:bg-inset disabled:text-foreground disabled:border-line",
   ghost:
     "disabled:bg-transparent disabled:text-foreground disabled:border-transparent",

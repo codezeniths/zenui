@@ -36,7 +36,7 @@
 [data-slot="button"][data-variant="success-tint"],
 [data-slot="button"][data-variant="warning-tint"],
 [data-slot="button"][data-variant="info-tint"] {
-  --button-border: color-mix(in oklab, var(--button-accent) 30%, transparent);
+  --button-border: color-mix(in oklab, var(--button-accent) 25%, transparent);
   border-color: var(--button-border);
 }
 
@@ -46,7 +46,7 @@
 [data-slot="button"][data-variant="success-outline"],
 [data-slot="button"][data-variant="warning-outline"],
 [data-slot="button"][data-variant="info-outline"] {
-  --button-border: color-mix(in oklab, var(--button-accent) 45%, transparent);
+  --button-border: color-mix(in oklab, var(--button-accent) 30%, transparent);
   border-color: var(--button-border);
 }
 
