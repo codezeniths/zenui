@@ -8,7 +8,7 @@ import {
 } from "../typography";
 import { cn } from "#lib/cn";
 
-export const ANIMATED_GRADIENT_TEXT_PRESETS = [
+export const ANIMATED_GRADIENT_TEXT_ROLE_PRESETS = [
   "primary",
   "secondary",
   "success",
@@ -28,30 +28,51 @@ export const ANIMATED_GRADIENT_TEXT_PRESETS = [
   "fuchsia",
 ] as const;
 
+export const ANIMATED_GRADIENT_TEXT_NAV_PRESETS = [
+  "twilight",
+  "horizon",
+  "breeze",
+  "vernal",
+  "orchard",
+  "ember",
+  "prism",
+  "spectrum",
+] as const;
+
+export const ANIMATED_GRADIENT_TEXT_PRESETS = [
+  ...ANIMATED_GRADIENT_TEXT_ROLE_PRESETS,
+  ...ANIMATED_GRADIENT_TEXT_NAV_PRESETS,
+] as const;
+
 export type AnimatedGradientTextPreset =
   (typeof ANIMATED_GRADIENT_TEXT_PRESETS)[number];
 
-const PRESET_STOPS: Record<
-  AnimatedGradientTextPreset,
-  readonly [from: string, to: string]
-> = {
-  primary: ["var(--primary)", "var(--secondary-ink)"],
-  secondary: ["var(--secondary-ink)", "var(--primary)"],
-  success: ["var(--success)", "var(--emerald)"],
-  warning: ["var(--warning)", "var(--amber)"],
-  info: ["var(--info)", "var(--cyan)"],
-  destructive: ["var(--destructive)", "var(--rose)"],
-  rose: ["var(--rose)", "var(--fuchsia)"],
-  orange: ["var(--orange)", "var(--amber)"],
-  amber: ["var(--amber)", "var(--gold)"],
-  gold: ["var(--gold)", "var(--amber)"],
-  olive: ["var(--olive)", "var(--emerald)"],
-  emerald: ["var(--emerald)", "var(--teal)"],
-  teal: ["var(--teal)", "var(--cyan)"],
-  cyan: ["var(--cyan)", "var(--indigo)"],
-  indigo: ["var(--indigo)", "var(--violet)"],
+const PRESET_STOPS: Record<AnimatedGradientTextPreset, readonly string[]> = {
+  primary: ["var(--primary)", "var(--foreground-subtle)"],
+  secondary: ["var(--foreground-muted)", "var(--foreground-emphasis)"],
+  success: ["var(--success)", "var(--cyan)"],
+  warning: ["var(--warning)", "var(--orange)", "var(--rose)"],
+  info: ["var(--info)", "var(--violet)"],
+  destructive: ["var(--destructive)", "var(--amber)"],
+  rose: ["var(--rose)", "var(--amber)"],
+  orange: ["var(--orange)", "var(--rose)"],
+  amber: ["var(--amber)", "var(--destructive)"],
+  gold: ["var(--gold)", "var(--orange)"],
+  olive: ["var(--olive)", "var(--cyan)"],
+  emerald: ["var(--emerald)", "var(--info)"],
+  teal: ["var(--teal)", "var(--indigo)"],
+  cyan: ["var(--cyan)", "var(--violet)"],
+  indigo: ["var(--indigo)", "var(--cyan)"],
   violet: ["var(--violet)", "var(--fuchsia)"],
-  fuchsia: ["var(--fuchsia)", "var(--rose)"],
+  fuchsia: ["var(--fuchsia)", "var(--amber)"],
+  twilight: ["var(--primary)", "var(--violet)", "var(--info)"],
+  horizon: ["var(--primary)", "var(--info)", "var(--cyan)"],
+  breeze: ["var(--info)", "var(--cyan)", "var(--teal)"],
+  vernal: ["var(--emerald)", "var(--teal)", "var(--cyan)"],
+  orchard: ["var(--gold)", "var(--olive)", "var(--emerald)"],
+  ember: ["var(--amber)", "var(--orange)", "var(--rose)"],
+  prism: ["var(--indigo)", "var(--violet)", "var(--fuchsia)"],
+  spectrum: ["var(--info)", "var(--violet)", "var(--fuchsia)", "var(--rose)"],
 };
 
 function makeLinear(direction: string, ...stops: Array<string>): string {
@@ -62,7 +83,7 @@ export type AnimatedGradientTextProps<T extends TextTag = "span"> =
   TypographyOwnProps &
     Omit<React.ComponentProps<T>, keyof TypographyOwnProps | "color"> & {
       /**
-       * Semantic or categorical gradient preset across all 17 palette roles.
+       * Semantic, categorical, or navigation-progress gradient preset.
        * @defaultValue "primary"
        */
       preset?: AnimatedGradientTextPreset | undefined;
@@ -99,9 +120,13 @@ export function AnimatedGradientText<T extends TextTag = "span">({
   style,
   ...props
 }: AnimatedGradientTextProps<T>) {
-  const [presetFrom, presetTo] = PRESET_STOPS[preset];
-  const from = colorFrom ?? presetFrom;
-  const to = colorTo ?? presetTo;
+  const stops = PRESET_STOPS[preset];
+  const hasOverride = colorFrom !== undefined || colorTo !== undefined;
+  const from = colorFrom ?? stops[0] ?? "var(--primary)";
+  const to = colorTo ?? stops[stops.length - 1] ?? "var(--foreground-subtle)";
+  const backgroundImage = hasOverride
+    ? makeLinear("to right", from, to, from)
+    : makeLinear("to right", ...stops, stops[0] ?? "var(--primary)");
   const safeSpeed = Math.max(0.1, speed);
   const bgSize = `${Math.max(150, safeSpeed * 300)}%`;
 
@@ -110,7 +135,8 @@ export function AnimatedGradientText<T extends TextTag = "span">({
     "--color-from": from,
     "--color-to": to,
     "--gradient-duration": `${8 / safeSpeed}s`,
-    backgroundImage: makeLinear("to right", from, to, from),
+    color: "transparent",
+    backgroundImage,
     backgroundSize: `${bgSize} 100%`,
     backgroundClip: "text",
     WebkitBackgroundClip: "text",

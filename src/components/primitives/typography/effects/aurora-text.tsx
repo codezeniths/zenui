@@ -8,7 +8,7 @@ import {
 } from "../typography";
 import { cn } from "#lib/cn";
 
-export const AURORA_TEXT_PRESETS = [
+export const AURORA_TEXT_ROLE_PRESETS = [
   "primary",
   "secondary",
   "success",
@@ -28,15 +28,31 @@ export const AURORA_TEXT_PRESETS = [
   "fuchsia",
 ] as const;
 
+export const AURORA_TEXT_NAV_PRESETS = [
+  "twilight",
+  "horizon",
+  "breeze",
+  "vernal",
+  "orchard",
+  "ember",
+  "prism",
+  "spectrum",
+] as const;
+
+export const AURORA_TEXT_PRESETS = [
+  ...AURORA_TEXT_ROLE_PRESETS,
+  ...AURORA_TEXT_NAV_PRESETS,
+] as const;
+
 export type AuroraTextPreset = (typeof AURORA_TEXT_PRESETS)[number];
 
 const PRESET_COLORS: Record<AuroraTextPreset, readonly string[]> = {
   primary: ["var(--primary)", "var(--info)", "var(--violet)", "var(--fuchsia)"],
   secondary: [
-    "var(--secondary-ink)",
-    "var(--primary)",
+    "var(--foreground-subtle)",
     "var(--cyan)",
     "var(--indigo)",
+    "var(--primary)",
   ],
   success: ["var(--success)", "var(--emerald)", "var(--teal)", "var(--olive)"],
   warning: ["var(--warning)", "var(--amber)", "var(--gold)", "var(--orange)"],
@@ -58,6 +74,14 @@ const PRESET_COLORS: Record<AuroraTextPreset, readonly string[]> = {
   indigo: ["var(--indigo)", "var(--violet)", "var(--info)", "var(--cyan)"],
   violet: ["var(--violet)", "var(--fuchsia)", "var(--indigo)", "var(--rose)"],
   fuchsia: ["var(--fuchsia)", "var(--rose)", "var(--violet)", "var(--indigo)"],
+  twilight: ["var(--primary)", "var(--violet)", "var(--info)"],
+  horizon: ["var(--primary)", "var(--info)", "var(--cyan)"],
+  breeze: ["var(--info)", "var(--cyan)", "var(--teal)"],
+  vernal: ["var(--emerald)", "var(--teal)", "var(--cyan)"],
+  orchard: ["var(--gold)", "var(--olive)", "var(--emerald)"],
+  ember: ["var(--amber)", "var(--orange)", "var(--rose)"],
+  prism: ["var(--indigo)", "var(--violet)", "var(--fuchsia)"],
+  spectrum: ["var(--info)", "var(--violet)", "var(--fuchsia)", "var(--rose)"],
 };
 
 function makeLinear(direction: string, ...stops: Array<string>): string {
@@ -67,7 +91,7 @@ function makeLinear(direction: string, ...stops: Array<string>): string {
 export type AuroraTextProps<T extends TextTag = "span"> = TypographyOwnProps &
   Omit<React.ComponentProps<T>, keyof TypographyOwnProps | "color"> & {
     /**
-     * Semantic or categorical aurora palette preset across all 17 roles.
+     * Semantic, categorical, or navigation-progress aurora palette preset.
      * @defaultValue "primary"
      */
     preset?: AuroraTextPreset | undefined;
@@ -107,6 +131,7 @@ export function AuroraText<T extends TextTag = "span">({
 
   const gradientStyle = {
     "--aurora-duration": duration,
+    color: "transparent",
     backgroundImage: makeLinear("135deg", ...resolvedColors, firstColor),
     backgroundSize: "200% auto",
     backgroundClip: "text",

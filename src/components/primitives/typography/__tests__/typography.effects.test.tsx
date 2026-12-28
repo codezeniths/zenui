@@ -1,8 +1,8 @@
 import type * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { createRef, StrictMode } from "react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { axe } from "vitest-axe";
-import { createRef } from "react";
 import { MotionConfig } from "motion/react";
 
 let mockReducedMotion = false;
@@ -16,12 +16,25 @@ vi.mock("motion/react", async (importOriginal) => {
 });
 
 import {
+  ANIMATED_GRADIENT_TEXT_NAV_PRESETS,
   ANIMATED_GRADIENT_TEXT_PRESETS,
+  ANIMATED_GRADIENT_TEXT_ROLE_PRESETS,
   AnimatedGradientText,
 } from "../effects/animated-gradient-text";
-import { AURORA_TEXT_PRESETS, AuroraText } from "../effects/aurora-text";
 import {
+  ANIMATED_SHINY_TEXT_PRESETS,
+  AnimatedShinyText,
+} from "../effects/animated-shiny-text";
+import {
+  AURORA_TEXT_NAV_PRESETS,
+  AURORA_TEXT_PRESETS,
+  AURORA_TEXT_ROLE_PRESETS,
+  AuroraText,
+} from "../effects/aurora-text";
+import {
+  DIA_TEXT_REVEAL_NAV_PRESETS,
   DIA_TEXT_REVEAL_PRESETS,
+  DIA_TEXT_REVEAL_ROLE_PRESETS,
   DiaTextReveal,
 } from "../effects/dia-text-reveal";
 import {
@@ -29,7 +42,6 @@ import {
   type TextAnimateType,
   type TextAnimateVariant,
 } from "../effects/text-animate";
-import { AnimatedShinyText } from "../effects/animated-shiny-text";
 
 interface EffectContractEntry {
   name: string;
@@ -193,8 +205,10 @@ describe.each(EFFECTS)(
 );
 
 describe("Typography effects specific behavior", () => {
-  it("supports all 17 semantic and categorical presets on AnimatedGradientText", () => {
-    expect(ANIMATED_GRADIENT_TEXT_PRESETS).toHaveLength(17);
+  it("supports all 17 role presets and 8 nav-progress presets on AnimatedGradientText with distinct primary stops", () => {
+    expect(ANIMATED_GRADIENT_TEXT_ROLE_PRESETS).toHaveLength(17);
+    expect(ANIMATED_GRADIENT_TEXT_NAV_PRESETS).toHaveLength(8);
+    expect(ANIMATED_GRADIENT_TEXT_PRESETS).toHaveLength(25);
     const { container } = renderWithMotion(
       <div>
         {ANIMATED_GRADIENT_TEXT_PRESETS.map((preset) => (
@@ -204,13 +218,26 @@ describe("Typography effects specific behavior", () => {
         ))}
       </div>,
     );
-    expect(
-      container.querySelectorAll('[data-effect="animated-gradient-text"]'),
-    ).toHaveLength(17);
+    const nodes = container.querySelectorAll(
+      '[data-effect="animated-gradient-text"]',
+    );
+    expect(nodes).toHaveLength(25);
+    const primaryNode = nodes[0] as HTMLElement;
+    expect(primaryNode.style.backgroundImage).toContain("var(--primary)");
+    expect(primaryNode.style.backgroundImage).toContain(
+      "var(--foreground-subtle)",
+    );
+    const spectrumNode = nodes[nodes.length - 1] as HTMLElement;
+    expect(spectrumNode.style.backgroundImage).toContain("var(--info)");
+    expect(spectrumNode.style.backgroundImage).toContain("var(--violet)");
+    expect(spectrumNode.style.backgroundImage).toContain("var(--fuchsia)");
+    expect(spectrumNode.style.backgroundImage).toContain("var(--rose)");
   });
 
-  it("supports all 17 semantic and categorical presets on AuroraText", () => {
-    expect(AURORA_TEXT_PRESETS).toHaveLength(17);
+  it("supports all 17 role presets and 8 nav-progress presets on AuroraText", () => {
+    expect(AURORA_TEXT_ROLE_PRESETS).toHaveLength(17);
+    expect(AURORA_TEXT_NAV_PRESETS).toHaveLength(8);
+    expect(AURORA_TEXT_PRESETS).toHaveLength(25);
     const { container } = renderWithMotion(
       <div>
         {AURORA_TEXT_PRESETS.map((preset) => (
@@ -222,11 +249,13 @@ describe("Typography effects specific behavior", () => {
     );
     expect(
       container.querySelectorAll('[data-effect="aurora-text"]'),
-    ).toHaveLength(17);
+    ).toHaveLength(25);
   });
 
-  it("supports all 17 presets and cleans up on unmount for DiaTextReveal", () => {
-    expect(DIA_TEXT_REVEAL_PRESETS).toHaveLength(17);
+  it("supports all 17 role presets, 8 nav-progress presets, and cleans up on unmount for DiaTextReveal", () => {
+    expect(DIA_TEXT_REVEAL_ROLE_PRESETS).toHaveLength(17);
+    expect(DIA_TEXT_REVEAL_NAV_PRESETS).toHaveLength(8);
+    expect(DIA_TEXT_REVEAL_PRESETS).toHaveLength(25);
     const { unmount, container } = renderWithMotion(
       <div>
         {DIA_TEXT_REVEAL_PRESETS.map((preset) => (
@@ -241,8 +270,37 @@ describe("Typography effects specific behavior", () => {
     );
     expect(
       container.querySelectorAll('[data-effect="dia-text-reveal"]'),
-    ).toHaveLength(17);
+    ).toHaveLength(25);
     expect(() => unmount()).not.toThrow();
+  });
+
+  it("survives React StrictMode double-mount and completes sweep on DiaTextReveal", async () => {
+    mockReducedMotion = false;
+    const { container } = render(
+      <StrictMode>
+        <MotionConfig reducedMotion="user">
+          <DiaTextReveal
+            text="Strict mode reveal"
+            preset="twilight"
+            startOnView={false}
+            duration={0.05}
+          />
+        </MotionConfig>
+      </StrictMode>,
+    );
+    const root = container.querySelector(
+      '[data-effect="dia-text-reveal"]',
+    ) as HTMLElement;
+    expect(root).not.toBeNull();
+    expect(root.style.color).toBe("transparent");
+    await waitFor(
+      () => {
+        expect(root.style.backgroundImage).toContain(
+          "var(--foreground-emphasis)",
+        );
+      },
+      { timeout: 1000 },
+    );
   });
 
   it("renders AnimatedGradientText with CSS keyframes and --bg-size custom property", () => {
@@ -265,24 +323,61 @@ describe("Typography effects specific behavior", () => {
     expect(root.style.getPropertyValue("--gradient-duration")).toBe("4s");
   });
 
-  it("renders AnimatedShinyText with CSS keyframes, custom shimmerWidth, and shineColor", () => {
+  it("renders AnimatedShinyText with presets, transparent clipped text, angled gradient, and responsive shimmerWidth", () => {
+    expect(ANIMATED_SHINY_TEXT_PRESETS).toHaveLength(17);
     const { container } = renderWithMotion(
-      <AnimatedShinyText
-        shimmerWidth={140}
-        shineColor="var(--primary)"
-        duration={5}
-      >
-        Specular shimmer
-      </AnimatedShinyText>,
+      <div>
+        {ANIMATED_SHINY_TEXT_PRESETS.map((preset) => (
+          <AnimatedShinyText key={preset} preset={preset}>
+            {preset}
+          </AnimatedShinyText>
+        ))}
+        <AnimatedShinyText
+          shimmerWidth={100}
+          shineColor="var(--primary)"
+          duration={5}
+        >
+          Custom shimmer
+        </AnimatedShinyText>
+        <AnimatedShinyText shimmerWidth={60} preset="emerald">
+          Narrow emerald shimmer
+        </AnimatedShinyText>
+      </div>,
     );
-    const root = container.querySelector(
+    const nodes = container.querySelectorAll(
       '[data-effect="animated-shiny-text"]',
-    ) as HTMLElement;
-    expect(root).toHaveClass("zen-animate-shiny-text");
-    expect(root.style.backgroundSize).toBe("140px 100%");
-    expect(root.style.getPropertyValue("--shiny-width")).toBe("140px");
-    expect(root.style.getPropertyValue("--shiny-color")).toBe("var(--primary)");
-    expect(root.style.getPropertyValue("--shiny-duration")).toBe("5s");
+    );
+    expect(nodes).toHaveLength(19);
+
+    const secondaryNode = nodes[1] as HTMLElement;
+    expect(secondaryNode.style.getPropertyValue("--shiny-base")).toBe(
+      "var(--foreground-subtle)",
+    );
+    expect(secondaryNode.style.getPropertyValue("--shiny-glint")).toBe(
+      "light-dark(var(--card), var(--foreground-emphasis))",
+    );
+
+    const customNode = nodes[17] as HTMLElement;
+    expect(customNode).toHaveClass("zen-animate-shiny-text");
+    expect(customNode).toHaveClass("text-transparent");
+    expect(customNode).not.toHaveClass("text-foreground-muted");
+    expect(customNode.style.color).toBe("transparent");
+    expect(customNode.style.backgroundImage).toContain("110deg");
+    expect(customNode.style.backgroundImage).toContain("var(--shiny-base)");
+    expect(customNode.style.backgroundImage).toContain("var(--shiny-glint)");
+    expect(customNode.style.backgroundSize).toBe("240% 100%");
+    expect(customNode.style.getPropertyValue("--shiny-size")).toBe("240%");
+    expect(customNode.style.getPropertyValue("--shiny-width")).toBe("100px");
+    expect(customNode.style.getPropertyValue("--shiny-color")).toBe(
+      "var(--primary)",
+    );
+    expect(customNode.style.getPropertyValue("--shiny-duration")).toBe("5s");
+
+    const narrowEmerald = nodes[18] as HTMLElement;
+    expect(narrowEmerald.style.backgroundSize).toBe("272% 100%");
+    expect(narrowEmerald.style.getPropertyValue("--shiny-base")).toBe(
+      "var(--emerald-ink)",
+    );
   });
 
   it("renders AuroraText with CSS keyframes and --aurora-duration on visual layer", () => {

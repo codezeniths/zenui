@@ -15,7 +15,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Typography, type TypographyOwnProps } from "../typography";
 import { cn } from "#lib/cn";
 
-export const DIA_TEXT_REVEAL_PRESETS = [
+export const DIA_TEXT_REVEAL_ROLE_PRESETS = [
   "primary",
   "secondary",
   "success",
@@ -35,21 +35,37 @@ export const DIA_TEXT_REVEAL_PRESETS = [
   "fuchsia",
 ] as const;
 
+export const DIA_TEXT_REVEAL_NAV_PRESETS = [
+  "twilight",
+  "horizon",
+  "breeze",
+  "vernal",
+  "orchard",
+  "ember",
+  "prism",
+  "spectrum",
+] as const;
+
+export const DIA_TEXT_REVEAL_PRESETS = [
+  ...DIA_TEXT_REVEAL_ROLE_PRESETS,
+  ...DIA_TEXT_REVEAL_NAV_PRESETS,
+] as const;
+
 export type DiaTextRevealPreset = (typeof DIA_TEXT_REVEAL_PRESETS)[number];
 
 const PRESET_COLORS: Record<DiaTextRevealPreset, readonly string[]> = {
   primary: [
     "var(--primary)",
-    "var(--secondary-ink)",
+    "var(--foreground-subtle)",
     "var(--fuchsia)",
     "var(--amber)",
     "var(--info)",
   ],
   secondary: [
-    "var(--secondary-ink)",
-    "var(--primary)",
+    "var(--foreground-subtle)",
     "var(--cyan)",
     "var(--indigo)",
+    "var(--primary)",
   ],
   success: ["var(--success)", "var(--emerald)", "var(--teal)", "var(--olive)"],
   warning: ["var(--warning)", "var(--amber)", "var(--gold)", "var(--orange)"],
@@ -71,6 +87,14 @@ const PRESET_COLORS: Record<DiaTextRevealPreset, readonly string[]> = {
   indigo: ["var(--indigo)", "var(--violet)", "var(--info)", "var(--cyan)"],
   violet: ["var(--violet)", "var(--fuchsia)", "var(--indigo)", "var(--rose)"],
   fuchsia: ["var(--fuchsia)", "var(--rose)", "var(--violet)", "var(--indigo)"],
+  twilight: ["var(--primary)", "var(--violet)", "var(--info)"],
+  horizon: ["var(--primary)", "var(--info)", "var(--cyan)"],
+  breeze: ["var(--info)", "var(--cyan)", "var(--teal)"],
+  vernal: ["var(--emerald)", "var(--teal)", "var(--cyan)"],
+  orchard: ["var(--gold)", "var(--olive)", "var(--emerald)"],
+  ember: ["var(--amber)", "var(--orange)", "var(--rose)"],
+  prism: ["var(--indigo)", "var(--violet)", "var(--fuchsia)"],
+  spectrum: ["var(--info)", "var(--violet)", "var(--fuchsia)", "var(--rose)"],
 };
 
 const BAND_HALF = 17;
@@ -92,6 +116,9 @@ function buildGradient(
   const bandStart = pos - BAND_HALF;
   const bandEnd = pos + BAND_HALF;
 
+  if (bandEnd <= 0) {
+    return makeLinear("90deg", "transparent", "transparent");
+  }
   if (bandStart >= 100) {
     return makeLinear("90deg", textColor, textColor);
   }
@@ -286,6 +313,7 @@ export function DiaTextReveal({
 
   const indexRef = useRef(0);
   const hasPlayedRef = useRef(false);
+  const completedRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const playRef = useRef<() => void>(() => undefined);
   const stopRef = useRef<(() => void) | null>(null);
@@ -319,6 +347,7 @@ export function DiaTextReveal({
         texts: txs,
       } = optsRef.current;
 
+      completedRef.current = false;
       sweepPos.set(SWEEP_START);
 
       const controls = animate(sweepPos, SWEEP_END, {
@@ -326,6 +355,7 @@ export function DiaTextReveal({
         delay: dl,
         ease: sweepEase,
         onComplete() {
+          completedRef.current = true;
           if (!rp || txs.length === 0) return;
           timerRef.current = setTimeout(() => {
             const next = (indexRef.current + 1) % txs.length;
@@ -343,6 +373,7 @@ export function DiaTextReveal({
   useEffect(() => {
     if (asChild) return;
     if (prefersReducedMotion) {
+      completedRef.current = true;
       sweepPos.set(SWEEP_END);
       return;
     }
@@ -354,6 +385,9 @@ export function DiaTextReveal({
     return () => {
       stopRef.current?.();
       clearTimeout(timerRef.current);
+      if (!completedRef.current) {
+        hasPlayedRef.current = false;
+      }
     };
   }, [asChild, isInView, startOnView, once, prefersReducedMotion, sweepPos]);
 
@@ -401,6 +435,7 @@ export function DiaTextReveal({
         style={{
           transform: "translateY(-2px)",
           color: prefersReducedMotion ? textColor : "transparent",
+          WebkitTextFillColor: prefersReducedMotion ? textColor : "transparent",
           backgroundClip: "text",
           WebkitBackgroundClip: "text",
           backgroundSize: "100% 100%",

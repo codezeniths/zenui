@@ -144,7 +144,7 @@ describe("Spoiler and SpoilerText widgets", () => {
 });
 
 describe("TextHoverEffect widget", () => {
-  it("renders accessible sr-only text, forwards ref, handles hover, and supports 17 presets", async () => {
+  it("renders accessible sr-only text, updates numeric radialGradient cx/cy on hover move, reveals gradient text, and supports 17 presets", async () => {
     expect(TEXT_HOVER_EFFECT_PRESETS).toHaveLength(17);
     const ref = createRef<HTMLDivElement>();
     const { container } = render(
@@ -157,9 +157,39 @@ describe("TextHoverEffect widget", () => {
     expect(container.querySelector(".sr-only")).toHaveTextContent("SYSTEMS");
 
     const svg = container.querySelector("svg")!;
+    const linearGradient = svg.querySelector("linearGradient")!;
+    expect(linearGradient.querySelectorAll("stop")).toHaveLength(5);
+
+    const radialGradient = svg.querySelector("radialGradient")!;
+    expect(radialGradient.getAttribute("cx")).toBe("150");
+    expect(radialGradient.getAttribute("cy")).toBe("50");
+    expect(radialGradient.getAttribute("r")).toBe("65");
+
+    const revealText = svg.querySelector("text[mask]") as SVGTextElement;
+    expect(revealText.style.opacity).toBe("0");
+    expect(revealText.getAttribute("stroke-width")).toBe("0.6");
+
+    vi.spyOn(svg, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 600,
+      bottom: 200,
+      width: 600,
+      height: 200,
+      toJSON: () => ({}),
+    });
+
     fireEvent.mouseEnter(svg);
-    fireEvent.mouseMove(svg, { clientX: 50, clientY: 20 });
+    expect(revealText.style.opacity).toBe("1");
+
+    fireEvent.mouseMove(svg, { clientX: 120, clientY: 40 });
+    expect(radialGradient.getAttribute("cx")).toBe("60");
+    expect(radialGradient.getAttribute("cy")).toBe("20");
+
     fireEvent.mouseLeave(svg);
+    expect(revealText.style.opacity).toBe("0");
 
     expect(await axe(container)).toHaveNoViolations();
   });

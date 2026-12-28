@@ -5,6 +5,14 @@
 :root {
   --zen-typography-pos-start: 0% 50%;
   --zen-typography-pos-mid: 100% 50%;
+  --zen-typography-clip: text;
+  --zen-shiny-pos-start: 100% 0;
+  --zen-shiny-pos-end: 0% 0;
+  --zen-shiny-glint: var(--card);
+}
+
+:is(.dark, .dark *) {
+  --zen-shiny-glint: var(--foreground-emphasis);
 }
 
 @keyframes gradient {
@@ -18,13 +26,11 @@
 }
 
 @keyframes shiny-text {
-  0%,
-  90%,
-  100% {
+  0% {
     background-position: var(--zen-shiny-pos-start);
   }
-  30%,
-  60% {
+  75%,
+  100% {
     background-position: var(--zen-shiny-pos-end);
   }
 }
@@ -53,20 +59,21 @@
 
 .zen-animate-gradient {
   background-size: var(--bg-size, 300%) 100%;
+  background-clip: var(--zen-typography-clip);
   -webkit-background-clip: text;
   animation: gradient var(--gradient-duration, 8s) linear infinite;
 }
 
 .zen-animate-shiny-text {
-  --zen-shiny-pos-start: calc(-100% - var(--shiny-width, 100px)) 0;
-  --zen-shiny-pos-end: calc(100% + var(--shiny-width, 100px)) 0;
-  background-position: var(--zen-typography-pos-start, 0% 50%);
-  background-size: var(--shiny-width, 100px) 100%;
+  background-position: var(--zen-shiny-pos-start);
+  background-size: var(--shiny-size, 240%) 100%;
+  background-clip: var(--zen-typography-clip);
   -webkit-background-clip: text;
-  animation: shiny-text var(--shiny-duration, 8s) infinite;
+  animation: shiny-text var(--shiny-duration, 8s) linear infinite;
 }
 
 .zen-animate-aurora {
+  background-clip: var(--zen-typography-clip);
   -webkit-background-clip: text;
   animation: aurora var(--aurora-duration, 10s) linear infinite;
 }
@@ -77,9 +84,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .zen-animate-gradient,
-  .zen-animate-shiny-text,
   .zen-animate-aurora,
   .zen-animate-blink-cursor {
     animation: none;
+  }
+
+  .zen-animate-shiny-text {
+    animation: none;
+    background-position: var(--zen-shiny-pos-end);
   }
 }
