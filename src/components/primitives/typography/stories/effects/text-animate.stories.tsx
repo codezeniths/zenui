@@ -184,18 +184,20 @@ function ReplayableAnimationCard({
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="border-line bg-inset mx-6 mb-6 flex min-h-20 items-center rounded-lg border px-4 py-4">
-        <TextAnimate
-          key={`${externalRound}-${round}`}
-          variant="h5"
-          weight="semibold"
-          animation={animation}
-          by="word"
-          duration={0.45}
-          startOnView={false}
-        >
-          {info.sample}
-        </TextAnimate>
+      <CardContent>
+        <div className="border-line bg-inset flex min-h-20 items-center rounded-lg border px-4 py-4">
+          <TextAnimate
+            key={`${externalRound}-${round}`}
+            variant="h5"
+            weight="semibold"
+            animation={animation}
+            by="word"
+            duration={0.45}
+            startOnView={false}
+          >
+            {info.sample}
+          </TextAnimate>
+        </div>
       </CardContent>
     </Card>
   );
@@ -231,18 +233,20 @@ function ReplayableSplitCard({
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="border-line bg-inset mx-6 mb-6 flex min-h-20 items-center rounded-lg border px-4 py-4">
-        <TextAnimate
-          key={`${externalRound}-${round}`}
-          variant="h5"
-          weight="semibold"
-          by={by}
-          animation="slideUp"
-          duration={0.5}
-          startOnView={false}
-        >
-          {info.sample}
-        </TextAnimate>
+      <CardContent>
+        <div className="border-line bg-inset flex min-h-20 items-center rounded-lg border px-4 py-4">
+          <TextAnimate
+            key={`${externalRound}-${round}`}
+            variant="h5"
+            weight="semibold"
+            by={by}
+            animation="slideUp"
+            duration={0.5}
+            startOnView={false}
+          >
+            {info.sample}
+          </TextAnimate>
+        </div>
       </CardContent>
     </Card>
   );
