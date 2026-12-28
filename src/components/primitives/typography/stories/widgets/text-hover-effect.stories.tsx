@@ -1,3 +1,4 @@
+import { expect, fireEvent, waitFor } from "storybook/test";
 import { useState } from "react";
 
 import {
@@ -12,6 +13,7 @@ import { Badge } from "#components/primitives/badge";
 import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
+import { Typography } from "../../typography";
 
 import {
   TEXT_HOVER_EFFECT_PRESETS,
@@ -24,8 +26,16 @@ function InteractiveHoverStage() {
 
   return (
     <div className="flex w-full flex-col items-center gap-5">
-      <div className="border-line bg-card flex h-56 w-full max-w-3xl items-center justify-center rounded-2xl border px-6">
-        <TextHoverEffect text="CRAFT" preset={preset} />
+      <div
+        data-flow="text-hover-interactive"
+        className="border-line bg-card flex h-64 w-full max-w-3xl flex-col items-center justify-center gap-2 rounded-2xl border px-6 py-4"
+      >
+        <div className="flex w-full flex-1 items-center justify-center">
+          <TextHoverEffect text="CRAFT" preset={preset} />
+        </div>
+        <Typography variant="caption" color="subtle">
+          Move your cursor across the lettering
+        </Typography>
       </div>
       <div className="flex max-w-3xl flex-wrap items-center justify-center gap-1.5">
         {TEXT_HOVER_EFFECT_PRESETS.map((item) => (
@@ -77,15 +87,19 @@ export const Playground = meta.story({
       align="center"
       height="fit"
     >
-      <div className="border-line bg-card flex h-56 w-full max-w-3xl items-center justify-center rounded-2xl border px-6">
-        <TextHoverEffect {...args} />
+      <div className="border-line bg-card flex h-64 w-full max-w-3xl flex-col items-center justify-center gap-2 rounded-2xl border px-6 py-4">
+        <div className="flex w-full flex-1 items-center justify-center">
+          <TextHoverEffect {...args} />
+        </div>
+        <Typography variant="caption" color="subtle">
+          Move your cursor across the lettering
+        </Typography>
       </div>
     </Stage>
   ),
 });
 
 export const Showcase = meta.story({
-  tags: ["!test"],
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="flex flex-col gap-6">
@@ -94,7 +108,7 @@ export const Showcase = meta.story({
         subtitle="17 role switcher"
         title="Cursor-Tracking Radial Gradient"
         description="Hover across the letterforms to sweep the spotlight reveal mask across any of the 17 palette presets."
-        specs={["17 presets", "reduced-motion safe"]}
+        specs={["17 presets", "numeric viewBox", "reduced-motion safe"]}
         surface="ambient"
         align="center"
         height="fit"
@@ -161,4 +175,38 @@ export const Showcase = meta.story({
       </Stage>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const svg = canvasElement.querySelector<SVGSVGElement>(
+      '[data-flow="text-hover-interactive"] svg',
+    );
+    await expect(svg).not.toBeNull();
+
+    const target = svg!;
+    const rect = target.getBoundingClientRect();
+    const clientX = rect.left + rect.width * 0.28;
+    const clientY = rect.top + rect.height * 0.42;
+
+    await fireEvent.mouseOver(target);
+    await fireEvent.mouseEnter(target);
+    await fireEvent.pointerMove(target, { clientX, clientY });
+
+    await waitFor(async () => {
+      const grad = target.querySelector("radialGradient");
+      await expect(grad).not.toBeNull();
+
+      const cx = Number(grad!.getAttribute("cx"));
+      const cy = Number(grad!.getAttribute("cy"));
+      await expect(Number.isFinite(cx)).toBe(true);
+      await expect(Number.isFinite(cy)).toBe(true);
+      await expect(cx).toBeGreaterThan(0);
+      await expect(cx).toBeLessThan(300);
+      await expect(cy).toBeGreaterThan(0);
+      await expect(cy).toBeLessThan(100);
+      await expect(cx).not.toBe(150);
+
+      const revealText = target.querySelector<SVGTextElement>("text[mask]");
+      await expect(revealText).not.toBeNull();
+      await expect(getComputedStyle(revealText!).opacity).toBe("1");
+    });
+  },
 });

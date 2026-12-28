@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
   Card,
   CardContent,
@@ -7,13 +9,17 @@ import {
 } from "#components/panels/card";
 import { Matrix, Stage } from "#storybook/kit";
 import { Badge } from "#components/primitives/badge";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "../../typography";
 
 import {
+  ANIMATED_GRADIENT_TEXT_NAV_PRESETS,
   ANIMATED_GRADIENT_TEXT_PRESETS,
+  ANIMATED_GRADIENT_TEXT_ROLE_PRESETS,
   AnimatedGradientText,
+  type AnimatedGradientTextPreset,
 } from "../../effects/animated-gradient-text";
 
 const VARIANTS = [
@@ -45,6 +51,99 @@ const TAGS = [
 
 const SPEEDS = [0.5, 1, 2, 3] as const;
 
+const HERO_PRESETS: readonly AnimatedGradientTextPreset[] = [
+  "primary",
+  "twilight",
+  "horizon",
+  "breeze",
+  "vernal",
+  "orchard",
+  "ember",
+  "prism",
+  "spectrum",
+];
+
+type NavPreset = (typeof ANIMATED_GRADIENT_TEXT_NAV_PRESETS)[number];
+
+const NAV_META: Record<
+  NavPreset,
+  { phrase: string; stops: string; swatches: readonly string[] }
+> = {
+  twilight: {
+    phrase: "Dusk horizon",
+    stops: "primary → violet → info",
+    swatches: [
+      "size-2 rounded-full bg-primary",
+      "size-2 rounded-full bg-violet",
+      "size-2 rounded-full bg-info",
+    ],
+  },
+  horizon: {
+    phrase: "Open sky",
+    stops: "primary → info → cyan",
+    swatches: [
+      "size-2 rounded-full bg-primary",
+      "size-2 rounded-full bg-info",
+      "size-2 rounded-full bg-cyan",
+    ],
+  },
+  breeze: {
+    phrase: "Coastal mist",
+    stops: "info → cyan → teal",
+    swatches: [
+      "size-2 rounded-full bg-info",
+      "size-2 rounded-full bg-cyan",
+      "size-2 rounded-full bg-teal",
+    ],
+  },
+  vernal: {
+    phrase: "Spring canopy",
+    stops: "emerald → teal → cyan",
+    swatches: [
+      "size-2 rounded-full bg-emerald",
+      "size-2 rounded-full bg-teal",
+      "size-2 rounded-full bg-cyan",
+    ],
+  },
+  orchard: {
+    phrase: "Late harvest",
+    stops: "gold → olive → emerald",
+    swatches: [
+      "size-2 rounded-full bg-gold",
+      "size-2 rounded-full bg-olive",
+      "size-2 rounded-full bg-emerald",
+    ],
+  },
+  ember: {
+    phrase: "Warm ember",
+    stops: "amber → orange → rose",
+    swatches: [
+      "size-2 rounded-full bg-amber",
+      "size-2 rounded-full bg-orange",
+      "size-2 rounded-full bg-rose",
+    ],
+  },
+  prism: {
+    phrase: "Refracted light",
+    stops: "indigo → violet → fuchsia",
+    swatches: [
+      "size-2 rounded-full bg-indigo",
+      "size-2 rounded-full bg-violet",
+      "size-2 rounded-full bg-fuchsia",
+    ],
+  },
+  spectrum: {
+    phrase: "Full spectrum",
+    stops: "info → violet → fuchsia → rose",
+    swatches: [
+      "size-2 rounded-full bg-info",
+      "size-2 rounded-full bg-violet",
+      "size-2 rounded-full bg-fuchsia",
+      "size-2 rounded-full bg-rose",
+    ],
+  },
+};
+
 const CUSTOM_PAIRS = [
   {
     label: "Primary → Fuchsia",
@@ -62,6 +161,36 @@ const CUSTOM_PAIRS = [
     to: "var(--rose)",
   },
 ] as const;
+
+function HeroGradientSwitcher() {
+  const [preset, setPreset] = useState<AnimatedGradientTextPreset>("twilight");
+
+  return (
+    <div className="flex w-full max-w-4xl flex-col items-center gap-6 text-center">
+      <div className="flex flex-col items-center gap-3">
+        <AnimatedGradientText variant="display" weight="bold" preset={preset}>
+          Structured clarity in motion
+        </AnimatedGradientText>
+        <Typography variant="caption" color="muted">
+          The primary preset pairs primary and subtle ink tokens for crisp
+          contrast even on neutral monochrome palettes.
+        </Typography>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-1.5">
+        {HERO_PRESETS.map((item) => (
+          <Button
+            key={item}
+            size="xs"
+            variant={preset === item ? "primary" : "outline"}
+            onClick={() => setPreset(item)}
+          >
+            {item}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const meta = preview.meta({
   ...title("primitives", "typography", "Effects", "animated-gradient-text"),
@@ -104,8 +233,8 @@ export const Playground = meta.story({
       category="Effects"
       subtitle="AnimatedGradientText"
       title="Interactive Playground"
-      description="Tune gradient preset, custom color stops, sweep speed, typography scale tier, and semantic element tag."
-      specs={["CSS keyframes", "--bg-size", "17 presets"]}
+      description="Tune gradient preset across all 25 options, custom color stops, sweep speed, and semantic element tag."
+      specs={["CSS keyframes", "17 role presets", "8 nav presets"]}
       surface="ambient"
       align="center"
       height="fit"
@@ -127,41 +256,91 @@ export const Showcase = meta.story({
     <div className="flex flex-col gap-6">
       <Stage
         category="Base"
-        subtitle="Default sweep"
-        title="Primary Gradient Sweep"
-        description="Lightweight CSS-keyframe gradient sweep cycling cleanly between semantic primary and secondary stops."
+        subtitle="Interactive hero sweep"
+        title="Gradient Sweep Hero"
+        description="Switch between monochrome-safe primary and all eight navigation-progress blends across a fluid display headline."
         specs={["animate-gradient", "8s linear", "reduced-motion safe"]}
         surface="ambient"
         align="center"
         height="fit"
       >
-        <AnimatedGradientText variant="display" weight="bold">
-          Structured clarity in motion
-        </AnimatedGradientText>
+        <HeroGradientSwitcher />
       </Stage>
 
       <Stage
-        category="Palettes"
-        subtitle="17 color roles"
-        title="All 17 Semantic & Categorical Presets"
-        description="Every preset resolves exclusively to design-system CSS tokens and adapts across both light and dark modes."
-        specs={["2 hierarchy", "4 status", "11 categorical"]}
+        category="Navigation"
+        subtitle="8 nav-progress gradients"
+        title="Navigation Progress Gradients"
+        description="Multi-stop atmospheric blends designed for continuous navigation bars, loading rails, and expressive display accents."
+        specs={["2x4 matrix", "token-only stops", "light + dark"]}
         surface="flat"
         align="stretch"
         height="fit"
       >
         <div className="mx-auto w-full max-w-5xl">
           <Matrix columns={4}>
-            {ANIMATED_GRADIENT_TEXT_PRESETS.map((preset) => (
-              <Card key={preset} className="h-full">
+            {ANIMATED_GRADIENT_TEXT_NAV_PRESETS.map((preset) => {
+              const info = NAV_META[preset];
+              return (
+                <Card key={preset} className="h-full">
+                  <CardContent className="flex flex-col items-start gap-3 py-5">
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <Badge variant="surface" size="xs">
+                        {preset}
+                      </Badge>
+                      <div
+                        className="flex items-center gap-1"
+                        aria-hidden="true"
+                      >
+                        {info.swatches.map((swatch) => (
+                          <div key={swatch} className={swatch} />
+                        ))}
+                      </div>
+                    </div>
+                    <AnimatedGradientText
+                      variant="h4"
+                      weight="bold"
+                      preset={preset}
+                    >
+                      {info.phrase}
+                    </AnimatedGradientText>
+                    <Typography
+                      variant="fineprint"
+                      family="mono"
+                      color="subtle"
+                    >
+                      {info.stops}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </Matrix>
+        </div>
+      </Stage>
+
+      <Stage
+        category="Palettes"
+        subtitle="17 color roles"
+        title="All 17 Semantic & Categorical Presets"
+        description="Every role preset resolves exclusively to design-system CSS tokens and adapts cleanly across both light and dark modes."
+        specs={["2 hierarchy", "4 status", "11 categorical"]}
+        surface="ambient"
+        align="stretch"
+        height="fit"
+      >
+        <div className="mx-auto w-full max-w-5xl">
+          <Matrix columns={4}>
+            {ANIMATED_GRADIENT_TEXT_ROLE_PRESETS.map((role) => (
+              <Card key={role} className="h-full">
                 <CardContent className="flex flex-col items-start gap-2 py-5">
-                  <Badge variant="tint" color={preset} size="xs">
-                    {preset}
+                  <Badge variant="tint" color={role} size="xs">
+                    {role}
                   </Badge>
                   <AnimatedGradientText
                     variant="h5"
                     weight="bold"
-                    preset={preset}
+                    preset={role}
                   >
                     Token harmony
                   </AnimatedGradientText>
@@ -175,10 +354,10 @@ export const Showcase = meta.story({
       <Stage
         category="Tuning"
         subtitle="Custom stops & speed"
-        title="Dual Custom Stops & Speed Ladder"
-        description="Override preset stops with colorFrom/colorTo and scale sweep cadence using the speed multiplier."
+        title="Speed & Custom Pairs"
+        description="Override preset stops with colorFrom/colorTo and tune sweep cadence with the speed multiplier."
         specs={["colorFrom / colorTo", "0.5x–3x speed"]}
-        surface="ambient"
+        surface="flat"
         align="stretch"
         height="fit"
       >
@@ -214,7 +393,7 @@ export const Showcase = meta.story({
 
           <Card>
             <CardHeader>
-              <CardTitle>Speed Ladder</CardTitle>
+              <CardTitle>Speed Comparison</CardTitle>
               <CardDescription>
                 Higher multipliers tighten animation duration and expand
                 background size.
@@ -232,7 +411,7 @@ export const Showcase = meta.story({
                   <AnimatedGradientText
                     variant="h6"
                     weight="bold"
-                    preset="indigo"
+                    preset="prism"
                     speed={speed}
                   >
                     Kinetic sweep
@@ -242,52 +421,6 @@ export const Showcase = meta.story({
             </CardContent>
           </Card>
         </div>
-      </Stage>
-
-      <Stage
-        category="Scale"
-        subtitle="Typography tiers"
-        title="Display Through Caption Scale"
-        description="Inherits exact fluid type sizing and semantic tags directly from Typography."
-        specs={["display–caption", "polymorphic as"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-col gap-3 py-6">
-            {(
-              [
-                "display",
-                "h1",
-                "h2",
-                "h3",
-                "h4",
-                "h5",
-                "lead",
-                "caption",
-              ] as const
-            ).map((variant) => (
-              <div
-                key={variant}
-                className="border-line flex items-baseline justify-between gap-4 border-b pb-3 last:border-b-0 last:pb-0"
-              >
-                <AnimatedGradientText
-                  variant={variant}
-                  weight={variant === "caption" ? "medium" : "bold"}
-                  preset="violet"
-                >
-                  {variant === "caption"
-                    ? "Caption metadata tier"
-                    : "Kinetic typography"}
-                </AnimatedGradientText>
-                <Typography variant="fineprint" family="mono" color="subtle">
-                  {variant}
-                </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
       </Stage>
     </div>
   ),

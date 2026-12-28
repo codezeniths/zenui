@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
   Card,
   CardContent,
@@ -6,22 +8,99 @@ import {
   CardTitle,
 } from "#components/panels/card";
 import { Matrix, Stage } from "#storybook/kit";
+import { Badge } from "#components/primitives/badge";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "../../typography";
 
 import { VideoText } from "../../widgets/video-text";
 
-const SAMPLE_VIDEO_URL =
-  "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+const VIDEO_PRESETS = [
+  {
+    id: "ocean",
+    label: "Ocean Waves",
+    word: "OCEAN",
+    src: "https://cdn.magicui.design/ocean-small.webm",
+    source: "Aerial Ocean · WebM",
+    family: "sans",
+  },
+  {
+    id: "cosmos",
+    label: "Orion Nebula",
+    word: "COSMOS",
+    src: "https://images-assets.nasa.gov/video/JPL-20221122-SOLSYSf-0001-Orion%20Dust%20and%20Death/JPL-20221122-SOLSYSf-0001-Orion%20Dust%20and%20Death~preview.mp4",
+    source: "NASA Public Domain · MP4",
+    family: "mono",
+  },
+  {
+    id: "bloom",
+    label: "Botanical Bloom",
+    word: "BLOOM",
+    src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    source: "MDN CC0 · MP4",
+    family: "serif",
+  },
+] as const;
+
+type VideoPreset = (typeof VIDEO_PRESETS)[number];
+
+const PAIRINGS: readonly VideoPreset[] = [
+  VIDEO_PRESETS[0],
+  VIDEO_PRESETS[2],
+  VIDEO_PRESETS[1],
+];
+
+function InteractiveVideoHero() {
+  const [active, setActive] = useState<VideoPreset>(VIDEO_PRESETS[0]);
+
+  return (
+    <div className="flex w-full max-w-3xl flex-col items-center gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {VIDEO_PRESETS.map((item) => (
+          <Button
+            key={item.id}
+            size="xs"
+            variant={active.id === item.id ? "primary" : "outline"}
+            onClick={() => setActive(item)}
+          >
+            {item.label}
+          </Button>
+        ))}
+      </div>
+      <Card className="w-full overflow-hidden">
+        <CardContent className="bg-inset relative h-72 w-full p-0">
+          <VideoText
+            key={active.id}
+            src={active.src}
+            family={active.family}
+            fontSize={14}
+            fontWeight={900}
+          >
+            {active.word}
+          </VideoText>
+        </CardContent>
+        <div className="border-line flex flex-wrap items-center justify-between gap-2 border-t px-6 py-3">
+          <Typography variant="caption" color="muted">
+            Autoplay disables automatically when prefers-reduced-motion is
+            active.
+          </Typography>
+          <Badge variant="surface" size="xs">
+            {active.source}
+          </Badge>
+        </div>
+      </Card>
+    </div>
+  );
+}
 
 const meta = preview.meta({
   ...title("primitives", "typography", "Widgets", "video-text"),
   component: VideoText,
   tags: ["autodocs"],
   args: {
-    src: SAMPLE_VIDEO_URL,
-    children: "MOTION",
+    src: VIDEO_PRESETS[0].src,
+    children: VIDEO_PRESETS[0].word,
     fontSize: 14,
     fontWeight: "bold",
     family: "sans",
@@ -71,81 +150,48 @@ export const Showcase = meta.story({
     <div className="flex flex-col gap-6">
       <Stage
         category="Base"
-        subtitle="Looping SVG-masked media"
+        subtitle="Interactive video switcher"
         title="Hero Video Mask"
-        description="Renders video through crisp letterforms while preserving an accessible screen-reader fallback."
+        description="Switch between three live public-domain and CC0 video loops clipped cleanly through vector letterforms."
         specs={["autoPlay", "muted", "playsInline"]}
         surface="ambient"
         align="center"
         height="fit"
       >
-        <Card className="w-full max-w-3xl overflow-hidden">
-          <CardContent className="bg-inset relative h-64 w-full p-0">
-            <VideoText src={SAMPLE_VIDEO_URL} fontSize={14} fontWeight={900}>
-              MOTION
-            </VideoText>
-          </CardContent>
-          <div className="border-line border-t px-6 py-3">
-            <Typography variant="caption" color="muted">
-              Autoplay disables automatically when prefers-reduced-motion is
-              active.
-            </Typography>
-          </div>
-        </Card>
+        <InteractiveVideoHero />
       </Stage>
 
       <Stage
-        category="Scale & Weight"
-        subtitle="Mask typography variants"
-        title="Font Scale, Weight & Stack Comparisons"
-        description="Adjust fontSize, fontWeight, and family to tune stroke density for video texture visibility."
-        specs={["sans / serif / mono", "fontSize", "fontWeight"]}
+        category="Font Stacks"
+        subtitle="Video & family pairings"
+        title="Font Stack & Video Pairing"
+        description="Pair sans, serif, and mono letterforms with matching video textures at a consistent mask scale."
+        specs={["sans / serif / mono", "3 live loops"]}
         surface="flat"
         align="stretch"
         height="fit"
       >
         <div className="mx-auto w-full max-w-5xl">
           <Matrix columns={3}>
-            {(
-              [
-                {
-                  title: "Heavy Sans",
-                  family: "sans",
-                  fontSize: 10,
-                  fontWeight: 900,
-                  text: "BOLD",
-                },
-                {
-                  title: "Editorial Serif",
-                  family: "serif",
-                  fontSize: 9,
-                  fontWeight: 700,
-                  text: "CRAFT",
-                },
-                {
-                  title: "Technical Mono",
-                  family: "mono",
-                  fontSize: 9,
-                  fontWeight: 800,
-                  text: "0xFF",
-                },
-              ] as const
-            ).map((item) => (
-              <Card key={item.title} className="h-full overflow-hidden">
+            {PAIRINGS.map((item) => (
+              <Card key={item.id} className="h-full overflow-hidden">
                 <CardHeader>
-                  <CardTitle>{item.title}</CardTitle>
-                  <CardDescription>
-                    fontWeight: {item.fontWeight} · {item.family}
-                  </CardDescription>
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle>{item.label}</CardTitle>
+                    <Badge variant="surface" size="xs" className="font-mono">
+                      {item.family}
+                    </Badge>
+                  </div>
+                  <CardDescription>{item.source}</CardDescription>
                 </CardHeader>
-                <CardContent className="bg-inset relative h-36 w-full p-0">
+                <CardContent className="bg-inset relative h-40 w-full p-0">
                   <VideoText
-                    src={SAMPLE_VIDEO_URL}
+                    src={item.src}
                     family={item.family}
-                    fontSize={item.fontSize}
-                    fontWeight={item.fontWeight}
+                    fontSize={10}
+                    fontWeight={800}
                   >
-                    {item.text}
+                    {item.word}
                   </VideoText>
                 </CardContent>
               </Card>
