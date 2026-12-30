@@ -1,117 +1,215 @@
-import {
-  Activity,
-  Cpu,
-  Globe,
-  Layers,
-  type LucideIcon,
-  ShieldCheck,
-  Sparkles,
-  Zap,
-} from "lucide-react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { useState } from "react";
 
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
 import { CarouselContent, CarouselItem } from "../../index";
-import { Section, Stage } from "#storybook/kit";
+import { cn, type ColorRole } from "#lib/cn";
 import { Badge } from "#components/primitives/badge";
+import { Button } from "#components/primitives/button";
 import { Card } from "#components/panels/card";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
+import { BrandLogoMark, CLOUD_BRAND_LOGOS } from "../_shared/brand-logos";
+import { CAROUSEL_ROLE_THEMES } from "../_shared/cloud-slides";
 import { MarqueeCarousel } from "../../effects/marquee-carousel";
 
-interface TickerItem {
-  id: string;
-  label: string;
-  value: string;
-  tone: "primary" | "success" | "info" | "violet" | "cyan" | "amber";
-  icon: LucideIcon;
-}
+const DIRECTION_OPTIONS = [
+  { value: "forward", label: "Forward" },
+  { value: "backward", label: "Backward" },
+] as const;
 
-const TICKER_ITEMS: ReadonlyArray<TickerItem> = [
-  {
-    id: "t1",
-    label: "Edge API",
-    value: "99.99%",
-    tone: "primary",
-    icon: Zap,
-  },
-  {
-    id: "t2",
-    label: "TLS Mesh",
-    value: "Active",
-    tone: "success",
-    icon: ShieldCheck,
-  },
-  {
-    id: "t3",
-    label: "Ingress US",
-    value: "11ms",
-    tone: "info",
-    icon: Cpu,
-  },
-  {
-    id: "t4",
-    label: "Archive EU",
-    value: "18ms",
-    tone: "violet",
-    icon: Layers,
-  },
-  {
-    id: "t5",
-    label: "Telemetry",
-    value: "482 GB/s",
-    tone: "cyan",
-    icon: Activity,
-  },
-  {
-    id: "t6",
-    label: "Global Nodes",
-    value: "18 / 18",
-    tone: "amber",
-    icon: Globe,
-  },
-];
+const SPEED_OPTIONS = [
+  { value: "0.8", label: "Slow" },
+  { value: "1.6", label: "Balanced" },
+  { value: "3", label: "Fast" },
+  { value: "4.5", label: "Rapid" },
+] as const;
 
-function TickerCard({
-  item,
-  variant = "card",
-}: {
-  item: TickerItem;
-  variant?: "card" | "section";
-}) {
-  const Icon = item.icon;
+const HOVER_OPTIONS = [
+  { value: "off", label: "Off" },
+  { value: "600", label: "Quick" },
+  { value: "2500", label: "Smooth" },
+  { value: "6000", label: "Coast" },
+] as const;
+
+const ORIENTATION_OPTIONS = [
+  { value: "horizontal", label: "Horizontal" },
+  { value: "vertical", label: "Vertical" },
+] as const;
+
+function MarqueeWorkbench() {
+  const [tone, setTone] = useState<ColorRole>("primary");
+  const [direction, setDirection] = useState<"forward" | "backward">("forward");
+  const [speed, setSpeed] = useState<"0.8" | "1.6" | "3" | "4.5">("1.6");
+  const [hoverMode, setHoverMode] = useState<"off" | "600" | "2500" | "6000">(
+    "2500",
+  );
+  const [orientation, setOrientation] = useState<"horizontal" | "vertical">(
+    "horizontal",
+  );
+  const [showMeta, setShowMeta] = useState(true);
+
+  const theme = CAROUSEL_ROLE_THEMES[tone];
+  const stopOnHover = hoverMode !== "off";
+  const hoverStopDuration = stopOnHover ? Number(hoverMode) : 0;
+  const marqueeKey = orientation;
+
   return (
-    <Card
-      className={
-        variant === "section"
-          ? "border-line bg-section flex items-center justify-between gap-3 border px-4 py-3"
-          : "border-line bg-card flex items-center justify-between gap-3 border px-4 py-3"
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="overflow-x-hidden overflow-y-visible px-4 py-10 sm:px-10 sm:py-14"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<ColorRole>
+              label="Color role"
+              value={tone}
+              onValueChange={setTone}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Direction"
+              value={direction}
+              options={DIRECTION_OPTIONS}
+              onValueChange={setDirection}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Speed"
+              value={speed}
+              options={SPEED_OPTIONS}
+              onValueChange={setSpeed}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Hover deceleration"
+              value={hoverMode}
+              options={HOVER_OPTIONS}
+              onValueChange={setHoverMode}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectTabs
+              label="Orientation"
+              value={orientation}
+              options={ORIENTATION_OPTIONS}
+              onValueChange={setOrientation}
+            />
+            <BackgroundEffectDivider />
+            <div className="flex shrink-0 flex-col gap-1">
+              <Typography
+                as="span"
+                variant="fineprint"
+                className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+              >
+                Display
+              </Typography>
+              <div className="flex h-8 items-center">
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={showMeta ? "secondary" : "outline"}
+                  aria-pressed={showMeta}
+                  onClick={() => setShowMeta((prev) => !prev)}
+                >
+                  Tags & roles
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
       }
     >
-      <div className="flex items-center gap-2.5">
-        <Icon
-          aria-hidden="true"
-          className="text-foreground-muted size-4 shrink-0"
-        />
-        <Typography
-          as="span"
-          className={
-            variant === "section"
-              ? "font-mono text-xs font-medium"
-              : "text-sm font-medium"
-          }
+      <div
+        className={cn(
+          "mx-auto flex w-full flex-col items-center gap-4",
+          orientation === "vertical" ? "max-w-sm" : "max-w-6xl",
+        )}
+      >
+        <MarqueeCarousel
+          key={marqueeKey}
+          direction={direction}
+          speed={Number(speed)}
+          stopOnHover={stopOnHover}
+          hoverStopDuration={hoverStopDuration}
+          hoverResumeDuration={900}
+          startDelay={200}
+          orientation={orientation}
+          aria-label="Cloud ecosystem brand logo marquee"
+          className={orientation === "vertical" ? "h-96" : "w-full"}
         >
-          {item.label}
+          <CarouselContent className={orientation === "vertical" ? "h-96" : ""}>
+            {CLOUD_BRAND_LOGOS.map((brand) => (
+              <CarouselItem
+                key={brand.id}
+                className={cn(
+                  "shrink-0",
+                  orientation === "vertical" ? "basis-1/4" : "basis-auto pr-1",
+                )}
+              >
+                <Card
+                  radius="lg"
+                  className={cn(
+                    "border-line bg-card hover:border-control flex flex-row items-center gap-3.5 border px-5 py-4 transition-colors",
+                    orientation === "vertical" ? "w-full" : "w-64",
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "flex size-10 shrink-0 items-center justify-center rounded-lg border",
+                      theme.iconBoxClass,
+                    )}
+                  >
+                    <BrandLogoMark path={brand.path} className="size-5" />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <Typography
+                        as="span"
+                        variant="caption"
+                        weight="semibold"
+                        className="text-card-foreground truncate"
+                      >
+                        {brand.name}
+                      </Typography>
+                      {showMeta && (
+                        <Badge variant="tint" color={tone} size="xs">
+                          {brand.tag}
+                        </Badge>
+                      )}
+                    </div>
+                    {showMeta && (
+                      <Typography
+                        as="span"
+                        variant="fineprint"
+                        color="muted"
+                        className="truncate"
+                      >
+                        {brand.category}
+                      </Typography>
+                    )}
+                  </div>
+                </Card>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </MarqueeCarousel>
+
+        <Typography as="span" variant="fineprint" color="muted">
+          Logos from Simple Icons (CC0) · Drag freely or hover to feel momentum
+          braking
         </Typography>
       </div>
-      <Badge
-        variant={variant === "section" ? "outline" : "tint"}
-        color={variant === "section" ? undefined : item.tone}
-        size="xs"
-      >
-        {item.value}
-      </Badge>
-    </Card>
+    </BackgroundEffectStage>
   );
 }
 
@@ -119,38 +217,9 @@ const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "marquee-carousel"),
   component: MarqueeCarousel,
   tags: ["!autodocs"],
-  args: {
-    speed: 1.5,
-    direction: "forward",
-    playOnInit: true,
-    stopOnHover: true,
-    hoverStopDuration: 1500,
-    hoverResumeDuration: 900,
-    stopOnFocusIn: true,
-    stopOnInteraction: false,
-    startDelay: 300,
-    orientation: "horizontal",
-    opts: { loop: true, dragFree: true },
-  },
-  argTypes: {
-    speed: { control: { type: "range", min: 0.4, max: 5, step: 0.2 } },
-    direction: { control: "select", options: ["forward", "backward"] },
-    playOnInit: { control: "boolean" },
-    stopOnHover: { control: "boolean" },
-    hoverStopDuration: {
-      control: { type: "range", min: 200, max: 5000, step: 200 },
-    },
-    hoverResumeDuration: {
-      control: { type: "range", min: 200, max: 3000, step: 100 },
-    },
-    stopOnFocusIn: { control: "boolean" },
-    stopOnInteraction: { control: "boolean" },
-    startDelay: { control: { type: "range", min: 0, max: 2000, step: 100 } },
-    orientation: { control: "select", options: ["horizontal", "vertical"] },
-    opts: { control: "object" },
-    plugins: { control: false },
-    rootNode: { control: false },
-    setApi: { control: false },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -158,155 +227,21 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Marquee Carousel",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="MarqueeCarousel"
-        title="Interactive Playground"
-        description="Continuous linear marquee stream with C1-smooth momentum deceleration on hover or focus and seamless spin-up on leave."
-        specs={["data-effect=marquee", "stopOnHover", "direction"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <MarqueeCarousel
-          key={`${args.speed}-${args.direction}-${String(args.playOnInit)}-${String(args.stopOnHover)}-${args.hoverStopDuration}-${args.hoverResumeDuration}-${String(args.stopOnFocusIn)}-${String(args.stopOnInteraction)}-${args.startDelay}`}
-          {...args}
-          aria-label="Marquee carousel playground"
-        >
-          <CarouselContent>
-            {TICKER_ITEMS.map((item) => (
-              <CarouselItem
-                key={item.id}
-                className="basis-1/2 sm:basis-1/3 lg:basis-1/4"
-              >
-                <TickerCard item={item} />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-        </MarqueeCarousel>
-      </Stage>
+  render: () => <MarqueeWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("region", {
+        name: "Cloud ecosystem brand logo marquee",
+      }),
+    ).toBeVisible();
+    await expect(canvas.getByText("PostgreSQL")).toBeVisible();
 
-      <Stage
-        category="Direction"
-        subtitle="Forward vs. backward streams"
-        title="Opposing Marquee Ribbons"
-        description="Pair forward and backward MarqueeCarousel streams for balanced status tickers and partner strips."
-        specs={["direction='forward'", "direction='backward'"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="flex flex-col gap-4">
-          <MarqueeCarousel
-            direction="forward"
-            speed={1.4}
-            startDelay={200}
-            hoverStopDuration={1400}
-            aria-label="Forward marquee ribbon"
-          >
-            <CarouselContent>
-              {TICKER_ITEMS.map((item) => (
-                <CarouselItem
-                  key={item.id}
-                  className="basis-1/2 sm:basis-1/3 lg:basis-1/4"
-                >
-                  <TickerCard item={item} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </MarqueeCarousel>
-
-          <MarqueeCarousel
-            direction="backward"
-            speed={1.1}
-            startDelay={200}
-            hoverStopDuration={1400}
-            aria-label="Backward marquee ribbon"
-          >
-            <CarouselContent>
-              {TICKER_ITEMS.map((item) => (
-                <CarouselItem
-                  key={item.id}
-                  className="basis-1/2 sm:basis-1/3 lg:basis-1/4"
-                >
-                  <TickerCard item={item} variant="section" />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </MarqueeCarousel>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Interaction"
-        subtitle="Hover deceleration vs. steady glide"
-        title="Pause-on-Hover & Speed Comparison"
-        description="Hover over the top stream to feel smooth deceleration; the lower stream runs at higher cruising velocity without pausing."
-        specs={["stopOnHover=true", "stopOnHover=false", "speed: 0.9 vs 2.8"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="flex flex-col gap-6">
-          <Section
-            title="Slow with pause on hover (speed 0.9, hoverStopDuration 800ms)"
-            description="Decelerates smoothly to a full stop on mouse enter or keyboard focus inside a slide."
-          >
-            <MarqueeCarousel
-              speed={0.9}
-              stopOnHover
-              hoverStopDuration={800}
-              hoverResumeDuration={700}
-              startDelay={200}
-              aria-label="Hover-pausing marquee"
-            >
-              <CarouselContent>
-                {TICKER_ITEMS.map((item) => (
-                  <CarouselItem
-                    key={item.id}
-                    className="basis-1/2 sm:basis-1/3 lg:basis-1/4"
-                  >
-                    <TickerCard item={item} />
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-            </MarqueeCarousel>
-          </Section>
-
-          <Section
-            title="High-velocity continuous stream (speed 2.8, stopOnHover false)"
-            description="Maintains constant linear motion regardless of pointer position while still honoring prefers-reduced-motion."
-          >
-            <MarqueeCarousel
-              speed={2.8}
-              stopOnHover={false}
-              startDelay={200}
-              aria-label="High speed continuous marquee"
-            >
-              <CarouselContent>
-                {TICKER_ITEMS.map((item) => (
-                  <CarouselItem
-                    key={item.id}
-                    className="basis-1/2 sm:basis-1/3 lg:basis-1/5"
-                  >
-                    <Card className="border-line bg-card flex items-center gap-2 border px-3 py-2.5">
-                      <Sparkles
-                        aria-hidden="true"
-                        className="text-foreground-muted size-3.5 shrink-0"
-                      />
-                      <Typography as="span" className="text-xs font-medium">
-                        {item.label}
-                      </Typography>
-                    </Card>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-            </MarqueeCarousel>
-          </Section>
-        </div>
-      </Stage>
-    </div>
-  ),
+    await userEvent.click(canvas.getByRole("tab", { name: "Backward" }));
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole("tab", { name: "Backward" }),
+      ).toHaveAttribute("aria-selected", "true");
+    });
+  },
 });

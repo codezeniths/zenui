@@ -1,11 +1,20 @@
+import { create, themes } from "storybook/theming";
 import { addons } from "storybook/manager-api";
-import { create } from "storybook/theming";
+
+function createManagerTheme(isDark: boolean) {
+  return create({
+    ...(isDark ? themes.dark : themes.light),
+    brandTitle: "Component Library",
+  });
+}
+
+const colorSchemeQuery =
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : undefined;
 
 addons.setConfig({
-  theme: create({
-    base: "light",
-    brandTitle: "Component Library",
-  }),
+  theme: createManagerTheme(colorSchemeQuery?.matches ?? false),
   sidebar: {
     showRoots: true,
     collapsedRoots: [
@@ -19,4 +28,8 @@ addons.setConfig({
       "scenes",
     ],
   },
+});
+
+colorSchemeQuery?.addEventListener("change", (event) => {
+  addons.setConfig({ theme: createManagerTheme(event.matches) });
 });

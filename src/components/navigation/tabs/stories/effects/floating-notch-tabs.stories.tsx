@@ -1,3 +1,4 @@
+import { BackgroundEffectTabs, Matrix, Stage } from "#storybook/kit";
 import {
   Bell,
   Compass,
@@ -7,13 +8,13 @@ import {
   User,
   Utensils,
 } from "lucide-react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
-
 import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Badge } from "#components/primitives/badge";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
+import { Typography } from "#components/primitives/typography";
+import { useState } from "react";
 
 import {
   TAB_EFFECT_TONES,
@@ -22,7 +23,6 @@ import {
 } from "../../effects/_shared/shared";
 import { FloatingNotchTabs } from "../../effects/floating-notch-tabs";
 import type { TabsSize } from "../../types";
-import { Typography } from "#components/primitives/typography";
 
 const TONE_LABELS: Readonly<Record<TabEffectTone, string>> = {
   primary: "Primary",
@@ -109,8 +109,167 @@ const DELIVERY_ITEMS: TabEffectItem[] = [
   },
 ];
 
+type NotchStyleChoice = "notch" | "bubble";
+
 const NOTCH_STYLES = ["notch", "bubble"] as const;
+const NOTCH_STYLE_OPTIONS = [
+  { value: "notch", label: "Notch" },
+  { value: "bubble", label: "Bubble" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: NotchStyleChoice;
+}>;
 const SIZES: readonly TabsSize[] = ["sm", "md", "lg"];
+
+function NotchStyleSwitcher({
+  value,
+  onValueChange,
+}: {
+  value: NotchStyleChoice;
+  onValueChange: (next: NotchStyleChoice) => void;
+}) {
+  return (
+    <div className="mb-4 flex justify-center">
+      <BackgroundEffectTabs
+        label="Notch style"
+        value={value}
+        options={NOTCH_STYLE_OPTIONS}
+        onValueChange={onValueChange}
+      />
+    </div>
+  );
+}
+
+function HeroStage() {
+  const [notchStyle, setNotchStyle] = useState<NotchStyleChoice>("notch");
+
+  return (
+    <Stage
+      category="Stage 1"
+      subtitle="Carved concave notch & floating bubble orb"
+      title="Floating notch — text + icon"
+      description="Toggle between the dynamic SVG concave notch and the clean floating bubble orb above the active tab."
+      specs={[
+        "notchStyle='notch | bubble'",
+        "displayMode='both'",
+        "live panels",
+      ]}
+      surface="ambient"
+      align="stretch"
+      height="fit"
+    >
+      <div data-flow="floating-notch-hero" className="mx-auto w-full max-w-3xl">
+        <NotchStyleSwitcher value={notchStyle} onValueChange={setNotchStyle} />
+        <FloatingNotchTabs
+          defaultValue="orders"
+          notchStyle={notchStyle}
+          tone="rose"
+          items={DELIVERY_ITEMS}
+        />
+      </div>
+    </Stage>
+  );
+}
+
+function ToneRolesStage() {
+  const [notchStyle, setNotchStyle] = useState<NotchStyleChoice>("notch");
+
+  return (
+    <Stage
+      category="Stage 2"
+      subtitle="Full 17-role semantic & categorical palette"
+      title="All 17 tone roles"
+      description="Switch between carved notch and floating bubble styles to inspect every role across light and dark modes."
+      specs={["17 colors", "notch / bubble", "TABS_TONE_TOKENS"]}
+      surface="flat"
+      align="stretch"
+      height="fit"
+    >
+      <NotchStyleSwitcher value={notchStyle} onValueChange={setNotchStyle} />
+      <Matrix columns={3}>
+        {TAB_EFFECT_TONES.map((tone) => (
+          <Card key={tone} variant="default" className="h-full">
+            <CardContent className="flex flex-col items-center gap-4 py-6">
+              <FloatingNotchTabs
+                defaultValue="explore"
+                notchStyle={notchStyle}
+                tone={tone}
+                displayMode="icon"
+                items={CORE_ICON_ITEMS}
+              />
+              <Badge variant="tint" color={tone} size="xs">
+                {TONE_LABELS[tone]}
+              </Badge>
+            </CardContent>
+          </Card>
+        ))}
+      </Matrix>
+    </Stage>
+  );
+}
+
+function DisplayModesStage() {
+  const [notchStyle, setNotchStyle] = useState<NotchStyleChoice>("notch");
+
+  return (
+    <Stage
+      category="Stage 3"
+      subtitle="Display mode matrix"
+      title="Both, icon-only, and text-only (initials orb)"
+      description="Toggle notch or bubble to compare icon, combined, and two-letter initials orb modes."
+      specs={["both", "icon", "text", "notch / bubble"]}
+      surface="ambient"
+      align="stretch"
+      height="fit"
+    >
+      <NotchStyleSwitcher value={notchStyle} onValueChange={setNotchStyle} />
+      <Matrix columns={3}>
+        <Card variant="elevated" className="h-full">
+          <CardContent className="flex flex-col items-center gap-4 py-6">
+            <Badge variant="tint" color="primary" size="xs">
+              displayMode=&quot;both&quot;
+            </Badge>
+            <FloatingNotchTabs
+              defaultValue="explore"
+              notchStyle={notchStyle}
+              tone="primary"
+              displayMode="both"
+              items={CORE_ICON_ITEMS}
+            />
+          </CardContent>
+        </Card>
+        <Card variant="elevated" className="h-full">
+          <CardContent className="flex flex-col items-center gap-4 py-6">
+            <Badge variant="tint" color="teal" size="xs">
+              displayMode=&quot;icon&quot;
+            </Badge>
+            <FloatingNotchTabs
+              defaultValue="create"
+              notchStyle={notchStyle}
+              tone="teal"
+              displayMode="icon"
+              items={CORE_ICON_ITEMS}
+            />
+          </CardContent>
+        </Card>
+        <Card variant="elevated" className="h-full">
+          <CardContent className="flex flex-col items-center gap-4 py-6">
+            <Badge variant="tint" color="amber" size="xs">
+              displayMode=&quot;text&quot;
+            </Badge>
+            <FloatingNotchTabs
+              defaultValue="analytics"
+              notchStyle={notchStyle}
+              tone="amber"
+              displayMode="text"
+              items={TEXT_ONLY_ITEMS}
+            />
+          </CardContent>
+        </Card>
+      </Matrix>
+    </Stage>
+  );
+}
 
 const meta = preview.meta({
   ...title("navigation", "tabs", "Effects", "floating-notch-tabs"),
@@ -142,7 +301,7 @@ export const Overview = meta.story({
         category="Effects"
         subtitle="FloatingNotchTabs"
         title="Interactive Playground"
-        description="Switch between carved concave SVG notch and bouncy floating bubble modes across 17 palette roles."
+        description="Switch between carved concave SVG notch and clean floating bubble modes across 17 palette roles."
         specs={["data-effect='floating-notch'", "notch / bubble", "17 tones"]}
         surface="ambient"
         align="stretch"
@@ -154,116 +313,15 @@ export const Overview = meta.story({
       </Stage>
 
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <Stage
-          category="Stage 1"
-          subtitle="Carved concave notch & floating orb"
-          title="Carved concave notch — text + icon"
-          description="Dynamic SVG concave notch glides seamlessly along the top rail edge to cradle a floating orb above the active tab."
-          specs={["notchStyle='notch'", "displayMode='both'", "live panels"]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <div
-            data-flow="floating-notch-hero"
-            className="mx-auto w-full max-w-3xl"
-          >
-            <FloatingNotchTabs
-              defaultValue="orders"
-              notchStyle="notch"
-              tone="rose"
-              items={DELIVERY_ITEMS}
-            />
-          </div>
-        </Stage>
-
-        <Stage
-          category="Stage 2"
-          subtitle="Full 17-role semantic & categorical palette"
-          title="All 17 tone roles"
-          description="Every role styles the elevated orb, glow halo, and active trigger label across light and dark modes."
-          specs={["17 colors", "TABS_TONE_TOKENS"]}
-          surface="flat"
-          align="stretch"
-          height="fit"
-        >
-          <Matrix columns={3}>
-            {TAB_EFFECT_TONES.map((tone) => (
-              <Card key={tone} variant="default" className="h-full">
-                <CardContent className="flex flex-col items-center gap-4 py-6">
-                  <FloatingNotchTabs
-                    defaultValue="explore"
-                    tone={tone}
-                    displayMode="icon"
-                    items={CORE_ICON_ITEMS}
-                  />
-                  <Badge variant="tint" color={tone} size="xs">
-                    {TONE_LABELS[tone]}
-                  </Badge>
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </Stage>
-
-        <Stage
-          category="Stage 3"
-          subtitle="Display mode matrix"
-          title="Both, icon-only, and text-only (initials orb)"
-          description="Icons float into the orb when available; text-only mode automatically renders crisp two-letter initials inside the orb."
-          specs={["both", "icon", "text"]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <Matrix columns={3}>
-            <Card variant="elevated" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Badge variant="tint" color="primary" size="xs">
-                  displayMode=&quot;both&quot;
-                </Badge>
-                <FloatingNotchTabs
-                  defaultValue="explore"
-                  tone="primary"
-                  displayMode="both"
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-            <Card variant="elevated" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Badge variant="tint" color="teal" size="xs">
-                  displayMode=&quot;icon&quot;
-                </Badge>
-                <FloatingNotchTabs
-                  defaultValue="create"
-                  tone="teal"
-                  displayMode="icon"
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-            <Card variant="elevated" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Badge variant="tint" color="amber" size="xs">
-                  displayMode=&quot;text&quot;
-                </Badge>
-                <FloatingNotchTabs
-                  defaultValue="analytics"
-                  tone="amber"
-                  displayMode="text"
-                  items={TEXT_ONLY_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          </Matrix>
-        </Stage>
+        <HeroStage />
+        <ToneRolesStage />
+        <DisplayModesStage />
 
         <Stage
           category="Stage 4"
           subtitle="Notch vs bubble treatments"
-          title="Carved notch vs floating glass bubble"
-          description="Compare the carved SVG rail edge with the intact glass panel and tinted active slot bubble."
+          title="Carved notch vs floating bubble"
+          description="Compare the carved SVG rail edge with the intact rail and crisp cutout-ring bubble orb."
           specs={["notch", "bubble"]}
           surface="flat"
           align="stretch"
@@ -299,36 +357,6 @@ export const Overview = meta.story({
               </CardContent>
             </Card>
           </Matrix>
-        </Stage>
-
-        <Stage
-          category="Stage 5"
-          subtitle="Size scale"
-          title="Small, medium, and large rails"
-          description="Consistent orb clearance and notch curvature across all three sizes."
-          specs={["sm", "md", "lg"]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-            {SIZES.map((size) => (
-              <Card key={size} variant="section">
-                <CardContent className="flex flex-col items-center gap-3 py-5">
-                  <Badge variant="tint" color="cyan" size="xs">
-                    size=&quot;{size}&quot;
-                  </Badge>
-                  <FloatingNotchTabs
-                    defaultValue="explore"
-                    tone="cyan"
-                    notchStyle="notch"
-                    size={size}
-                    items={CORE_ICON_ITEMS}
-                  />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
         </Stage>
       </div>
     </div>

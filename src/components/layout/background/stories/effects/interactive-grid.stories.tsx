@@ -1,38 +1,60 @@
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
-import type { GridPatternVariant } from "../../effects/_shared/grid-variants";
-import { InteractiveGridPattern } from "../../effects/interactive-grid";
+import { useArgs } from "storybook/preview-api";
+
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectHero,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  resolveBadgeColor,
+} from "#storybook/kit";
+import {
+  GRID_PATTERN_NEUTRALS,
+  GRID_PATTERN_VARIANTS,
+  type GridPatternVariant,
+} from "../../effects/_shared/grid-variants";
+import {
+  InteractiveGridPattern,
+  type InteractiveGridPatternProps,
+} from "../../effects/interactive-grid";
 import type { PatternFade } from "../../effects/_shared/fade-mask";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
 
-const VARIANTS: readonly GridPatternVariant[] = [
-  "default",
-  "subtle",
-  "primary",
-  "secondary",
-  "muted",
-  "cyan",
-  "violet",
-];
+const FADE_OPTIONS = [
+  { value: "none", label: "None" },
+  { value: "radial", label: "Radial" },
+  { value: "edges", label: "Edges" },
+  { value: "center", label: "Center" },
+  { value: "top", label: "Top" },
+  { value: "bottom", label: "Bottom" },
+  { value: "horizontal", label: "Horizontal" },
+  { value: "vertical", label: "Vertical" },
+] as const;
 
-const FADES: readonly PatternFade[] = [
-  "none",
-  "radial",
-  "top",
-  "bottom",
-  "edges",
-  "center",
-  "horizontal",
-  "vertical",
-];
+const DENSITY_OPTIONS = [
+  { value: "airy", label: "Airy", cell: 64 },
+  { value: "standard", label: "Standard", cell: 40 },
+  { value: "dense", label: "Dense", cell: 24 },
+] as const;
+
+type DensityKey = (typeof DENSITY_OPTIONS)[number]["value"];
+
+function deriveDensityKey(width?: number): DensityKey {
+  if (width === undefined) return "standard";
+  if (width >= 54) return "airy";
+  if (width <= 30) return "dense";
+  return "standard";
+}
 
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "interactive-grid"),
   component: InteractiveGridPattern,
   tags: ["!autodocs"],
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+  },
   args: {
     width: 40,
     height: 40,
@@ -47,8 +69,8 @@ const meta = preview.meta({
     x: { control: { type: "number", min: -40, max: 40, step: 1 } },
     y: { control: { type: "number", min: -40, max: 40, step: 1 } },
     squares: { control: "object" },
-    variant: { control: "select", options: [...VARIANTS] },
-    fade: { control: "select", options: [...FADES] },
+    variant: { control: "select", options: [...GRID_PATTERN_VARIANTS] },
+    fade: { control: "select", options: FADE_OPTIONS.map((o) => o.value) },
     lineClassName: { control: "text" },
     squaresClassName: { control: "text" },
   },
@@ -56,141 +78,69 @@ const meta = preview.meta({
 
 export default meta;
 
+function InteractiveGridStage({
+  current,
+  updateArgs,
+}: {
+  current: InteractiveGridPatternProps;
+  updateArgs: (patch: Partial<InteractiveGridPatternProps>) => void;
+}) {
+  const activeVariant: GridPatternVariant = current.variant ?? "primary";
+  const activeFade: PatternFade = current.fade ?? "radial";
+  const activeDensity = deriveDensityKey(current.width);
+
+  const controls = (
+    <>
+      <BackgroundEffectRoleSelect<GridPatternVariant>
+        label="Color role"
+        value={activeVariant}
+        neutrals={GRID_PATTERN_NEUTRALS}
+        onValueChange={(variant) => updateArgs({ variant })}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<PatternFade>
+        label="Fade mask"
+        value={activeFade}
+        options={FADE_OPTIONS}
+        onValueChange={(fade) => updateArgs({ fade })}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<DensityKey>
+        label="Density"
+        value={activeDensity}
+        options={DENSITY_OPTIONS}
+        onValueChange={(key) => {
+          const preset = DENSITY_OPTIONS.find((item) => item.value === key);
+          if (preset) updateArgs({ width: preset.cell, height: preset.cell });
+        }}
+      />
+    </>
+  );
+
+  return (
+    <BackgroundEffectStage controls={controls}>
+      <InteractiveGridPattern {...current} />
+      <BackgroundEffectHero
+        badge={`Interactive · ${activeVariant}`}
+        badgeColor={resolveBadgeColor(activeVariant)}
+        heading="Responsive geometry on hover"
+        subtext="Move the pointer across the grid to illuminate cells instantly and watch them decay back to rest."
+        primaryAction="Get started"
+        secondaryAction="Learn more"
+      />
+    </BackgroundEffectStage>
+  );
+}
+
 export const Overview = meta.story({
   name: "Interactive Grid",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-        <InteractiveGridPattern {...args} />
-        <Card
-          variant="elevated"
-          className="pointer-events-none relative max-w-md"
-        >
-          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-            <Badge variant="tint" color="primary" size="xs">
-              interactive-grid
-            </Badge>
-            <Typography variant="h4" color="heading">
-              Hover across the grid
-            </Typography>
-            <Typography variant="subtext" color="muted">
-              Cells illuminate instantly under the pointer and fade smoothly
-              back to rest.
-            </Typography>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Stage
-        category="Effects"
-        subtitle="Pointer hover illumination"
-        title="InteractiveGridPattern hero stage"
-        description="Dynamic ResizeObserver sizing fills any container cleanly with pure CSS hover transitions."
-        specs={["ResizeObserver", "CSS hover trail", "reduced-motion"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="bg-background border-line relative flex h-80 w-full items-center justify-center overflow-hidden rounded-xl border">
-          <InteractiveGridPattern variant="cyan" fade="radial" />
-          <div className="pointer-events-none relative flex max-w-md flex-col items-center gap-2 px-6 text-center">
-            <Badge variant="tint" color="cyan" size="xs">
-              Move pointer
-            </Badge>
-            <Typography variant="h2" color="heading">
-              Responsive geometry
-            </Typography>
-            <Typography variant="lead" color="muted">
-              Fast enter, slow decay cell illumination without JavaScript mouse
-              state churn.
-            </Typography>
-          </div>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Variants"
-        subtitle="All 7 semantic roles"
-        title="Hover illumination variant matrix"
-        description="Hover each tile to inspect its semantic stroke and fill illumination."
-        specs={["7 variants"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={4}>
-          {VARIANTS.map((variant) => (
-            <div
-              key={variant}
-              className="bg-background border-line relative h-36 overflow-hidden rounded-lg border"
-            >
-              <InteractiveGridPattern
-                variant={variant}
-                fade="edges"
-                width={28}
-                height={28}
-                squares={[10, 6]}
-              />
-              <div className="pointer-events-none relative flex h-full items-end p-2">
-                <Badge variant="outline" size="xs">
-                  {variant}
-                </Badge>
-              </div>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Density & Masks"
-        subtitle="Fixed cells & directional fades"
-        title="Cell sizing and fade presets"
-        description="Pass fixed [cols, rows] or let ResizeObserver compute exact cell counts automatically."
-        specs={["squares", "fade", "width / height"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {[
-            {
-              label: "Fine 24px · radial",
-              width: 24,
-              fade: "radial" as const,
-              variant: "violet" as const,
-            },
-            {
-              label: "Standard 40px · edges",
-              width: 40,
-              fade: "edges" as const,
-              variant: "primary" as const,
-            },
-            {
-              label: "Wide 60px · bottom",
-              width: 60,
-              fade: "bottom" as const,
-              variant: "secondary" as const,
-            },
-          ].map((preset) => (
-            <div
-              key={preset.label}
-              className="bg-background border-line relative h-40 overflow-hidden rounded-lg border"
-            >
-              <InteractiveGridPattern
-                variant={preset.variant}
-                fade={preset.fade}
-                width={preset.width}
-                height={preset.width}
-              />
-              <div className="pointer-events-none relative flex h-full items-end p-2">
-                <Badge variant="tint" color="primary" size="xs">
-                  {preset.label}
-                </Badge>
-              </div>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-    </div>
-  ),
+  render: function Render(args) {
+    const [liveArgs, updateArgs] = useArgs<InteractiveGridPatternProps>();
+    return (
+      <InteractiveGridStage
+        current={{ ...args, ...liveArgs }}
+        updateArgs={updateArgs}
+      />
+    );
+  },
 });

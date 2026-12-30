@@ -58,6 +58,7 @@ export function ShineBorder({
 
   return (
     <div
+      key={duration}
       aria-hidden="true"
       style={
         {

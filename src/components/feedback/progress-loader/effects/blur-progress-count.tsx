@@ -3,4 +3,4 @@
 export {
   BlurProgressCount,
   type BlurProgressCountProps,
-} from "./_shared/blur-count";
+} from "../_shared/blur-count";

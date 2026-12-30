@@ -50,6 +50,7 @@ export function Interactive3DCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "interactive-3d"}
       data-effect="interactive-3d"
       opts={{
         loop: true,

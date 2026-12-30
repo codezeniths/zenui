@@ -1,27 +1,71 @@
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
-import preview from "#.storybook/preview";
-import { Spotlight } from "../../effects/spotlight";
-import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
+import { useArgs } from "storybook/preview-api";
 
-const makeGradient = (a: string, b: string, aPct = 18, bPct = 8) =>
-  `radial-gradient(68.54% 68.72% at 55.02% 31.46%, color-mix(in oklab, var(--${a}) ${aPct}%, transparent) 0, color-mix(in oklab, var(--${b}) ${bPct}%, transparent) 50%, transparent 80%)`;
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectHero,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  resolveBadgeColor,
+} from "#storybook/kit";
+import {
+  Spotlight,
+  SPOTLIGHT_NEUTRALS,
+  SPOTLIGHT_VARIANTS,
+  type SpotlightProps,
+  type SpotlightVariant,
+} from "../../effects/spotlight";
+import preview from "#.storybook/preview";
+import { title } from "#storybook/title";
+
+const SPEED_OPTIONS = [
+  { value: "calm", label: "Calm", duration: 14, xOffset: 60 },
+  { value: "balanced", label: "Balanced", duration: 8, xOffset: 110 },
+  { value: "dynamic", label: "Dynamic", duration: 4, xOffset: 180 },
+] as const;
+
+const WIDTH_OPTIONS = [
+  { value: "focused", label: "Focused", width: 360, smallWidth: 180 },
+  { value: "standard", label: "Standard", width: 560, smallWidth: 240 },
+  { value: "wide", label: "Wide", width: 820, smallWidth: 340 },
+] as const;
+
+type SpeedKey = (typeof SPEED_OPTIONS)[number]["value"];
+type WidthKey = (typeof WIDTH_OPTIONS)[number]["value"];
+
+function deriveSpeedKey(duration?: number): SpeedKey {
+  if (duration === undefined) return "balanced";
+  if (duration >= 11) return "calm";
+  if (duration <= 5.5) return "dynamic";
+  return "balanced";
+}
+
+function deriveWidthKey(width?: number): WidthKey {
+  if (width === undefined) return "standard";
+  if (width <= 440) return "focused";
+  if (width >= 700) return "wide";
+  return "standard";
+}
 
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "spotlight"),
   component: Spotlight,
   tags: ["!autodocs"],
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+  },
   args: {
+    variant: "primary",
     translateY: -350,
     width: 560,
     height: 1380,
     smallWidth: 240,
     duration: 8,
-    xOffset: 100,
+    xOffset: 110,
   },
   argTypes: {
+    variant: { control: "select", options: [...SPOTLIGHT_VARIANTS] },
     translateY: { control: { type: "range", min: -600, max: 0, step: 25 } },
     width: { control: { type: "range", min: 200, max: 900, step: 20 } },
     height: { control: { type: "range", min: 600, max: 1800, step: 40 } },
@@ -36,135 +80,83 @@ const meta = preview.meta({
 
 export default meta;
 
+function SpotlightStage({
+  current,
+  updateArgs,
+}: {
+  current: SpotlightProps;
+  updateArgs: (patch: Partial<SpotlightProps>) => void;
+}) {
+  const activeVariant: SpotlightVariant = current.variant ?? "primary";
+  const activeSpeed = deriveSpeedKey(current.duration);
+  const activeWidth = deriveWidthKey(current.width);
+
+  const controls = (
+    <>
+      <BackgroundEffectRoleSelect<SpotlightVariant>
+        label="Color role"
+        value={activeVariant}
+        neutrals={SPOTLIGHT_NEUTRALS}
+        onValueChange={(variant) =>
+          updateArgs({
+            variant,
+            gradientFirst: undefined,
+            gradientSecond: undefined,
+            gradientThird: undefined,
+          })
+        }
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<SpeedKey>
+        label="Sweep"
+        value={activeSpeed}
+        options={SPEED_OPTIONS}
+        onValueChange={(key) => {
+          const preset = SPEED_OPTIONS.find((item) => item.value === key);
+          if (preset) {
+            updateArgs({ duration: preset.duration, xOffset: preset.xOffset });
+          }
+        }}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<WidthKey>
+        label="Cone width"
+        value={activeWidth}
+        options={WIDTH_OPTIONS}
+        onValueChange={(key) => {
+          const preset = WIDTH_OPTIONS.find((item) => item.value === key);
+          if (preset) {
+            updateArgs({ width: preset.width, smallWidth: preset.smallWidth });
+          }
+        }}
+      />
+    </>
+  );
+
+  return (
+    <BackgroundEffectStage controls={controls}>
+      <Spotlight {...current} />
+      <BackgroundEffectHero
+        badge={`Spotlight · ${activeVariant}`}
+        badgeColor={resolveBadgeColor(activeVariant)}
+        heading="Focus where it matters"
+        subtext="Symmetrical sweeping radial cones frame hero copy softly using semantic color roles."
+        primaryAction="Get started"
+        secondaryAction="Learn more"
+      />
+    </BackgroundEffectStage>
+  );
+}
+
 export const Overview = meta.story({
   name: "Spotlight",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-        <Spotlight {...args} />
-        <Card variant="elevated" className="relative max-w-md">
-          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-            <Badge variant="tint" color="primary" size="xs">
-              spotlight
-            </Badge>
-            <Typography variant="h4" color="heading">
-              Sweeping dual spotlights
-            </Typography>
-            <Typography variant="subtext" color="muted">
-              Layered radial cones gently sway across top corners with CSS token
-              stops and reduced-motion stillness.
-            </Typography>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Stage
-        category="Effects"
-        subtitle="Sweeping ambient light"
-        title="Spotlight hero stage"
-        description="Symmetrical drifting light cones create subtle depth behind centered hero typography."
-        specs={["3 radial layers", "left + right sweep", "reduced-motion"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="bg-background border-line relative flex h-80 w-full items-center justify-center overflow-hidden rounded-xl border">
-          <Spotlight />
-          <div className="relative flex max-w-lg flex-col items-center gap-3 px-6 text-center">
-            <Badge variant="tint" color="primary" size="xs">
-              Ambient Glow
-            </Badge>
-            <Typography variant="h2" color="heading">
-              Focus where it matters
-            </Typography>
-            <Typography variant="lead" color="muted">
-              Smooth opposing light sweeps keep attention centered on your
-              message.
-            </Typography>
-          </div>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Palettes"
-        subtitle="Custom CSS variable gradients"
-        title="Role-tinted spotlight presets"
-        description="Override gradientFirst, gradientSecond, and gradientThird using semantic CSS variables."
-        specs={["gradientFirst / Second / Third"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {[
-            {
-              label: "Cyan / Teal",
-              first: makeGradient("cyan", "teal"),
-              second: makeGradient("cyan", "emerald", 14, 6),
-              third: makeGradient("teal", "cyan", 12, 5),
-            },
-            {
-              label: "Violet / Fuchsia",
-              first: makeGradient("violet", "fuchsia"),
-              second: makeGradient("indigo", "violet", 14, 6),
-              third: makeGradient("fuchsia", "rose", 12, 5),
-            },
-            {
-              label: "Amber / Gold",
-              first: makeGradient("amber", "gold"),
-              second: makeGradient("orange", "amber", 14, 6),
-              third: makeGradient("gold", "warning", 12, 5),
-            },
-          ].map((preset) => (
-            <div
-              key={preset.label}
-              className="bg-background border-line relative h-44 overflow-hidden rounded-lg border"
-            >
-              <Spotlight
-                gradientFirst={preset.first}
-                gradientSecond={preset.second}
-                gradientThird={preset.third}
-                duration={10}
-              />
-              <div className="relative flex h-full items-end p-2">
-                <Badge variant="outline" size="xs">
-                  {preset.label}
-                </Badge>
-              </div>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Cadence"
-        subtitle="duration & xOffset"
-        title="Sweep speed comparison"
-        description="Compare calm atmospheric breathing against narrower, faster sweeps."
-        specs={["duration", "xOffset", "width"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <div className="bg-background border-line relative h-40 overflow-hidden rounded-lg border">
-            <Spotlight duration={16} xOffset={40} />
-            <div className="relative flex h-full items-end p-2">
-              <Badge variant="outline" size="xs">
-                Slow drift (16s · 40px)
-              </Badge>
-            </div>
-          </div>
-          <div className="bg-background border-line relative h-40 overflow-hidden rounded-lg border">
-            <Spotlight duration={4} xOffset={160} width={360} />
-            <div className="relative flex h-full items-end p-2">
-              <Badge variant="tint" color="primary" size="xs">
-                Fast wide sweep (4s · 160px)
-              </Badge>
-            </div>
-          </div>
-        </Matrix>
-      </Stage>
-    </div>
-  ),
+  render: function Render(args) {
+    const [liveArgs, updateArgs] = useArgs<SpotlightProps>();
+    return (
+      <SpotlightStage
+        current={{ ...args, ...liveArgs }}
+        updateArgs={updateArgs}
+      />
+    );
+  },
 });

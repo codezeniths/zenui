@@ -20,15 +20,13 @@ import {
   MotionLoader,
   type MotionLoaderVariant,
 } from "../effects/motion-loader";
+import { PULSE_ARC_ROLES, PulseArcSpinner } from "../effects/pulse-arc-spinner";
 import { ConcentricSpinner } from "../effects/concentric-spinner";
-import { DestructiveSpinner } from "../effects/destructive-spinner";
 import { DotsRingSpinner } from "../effects/dots-ring-spinner";
 import { LiquidWaveSpinner } from "../effects/liquid-wave-spinner";
 import { OrbitalSpinner } from "../effects/orbital-spinner";
 import { SparkSpinner } from "../effects/spark-spinner";
 import type { SpinnerEffectColor } from "../effects/_shared/spinner-colors";
-import { SuccessSpinner } from "../effects/success-spinner";
-import { WarningSpinner } from "../effects/warning-spinner";
 
 function renderWithMotion(ui: React.ReactElement) {
   return render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -45,13 +43,13 @@ const EFFECT_CASES = [
     }) => <ConcentricSpinner {...props} />,
   },
   {
-    name: "DestructiveSpinner",
-    effect: "destructive",
+    name: "PulseArcSpinner",
+    effect: "pulse-arc",
     renderEl: (props: {
       ref?: React.Ref<HTMLDivElement>;
       className?: string;
       label?: string;
-    }) => <DestructiveSpinner {...props} />,
+    }) => <PulseArcSpinner {...props} />,
   },
   {
     name: "DotsRingSpinner",
@@ -97,24 +95,6 @@ const EFFECT_CASES = [
       className?: string;
       label?: string;
     }) => <SparkSpinner {...props} />,
-  },
-  {
-    name: "SuccessSpinner",
-    effect: "success",
-    renderEl: (props: {
-      ref?: React.Ref<HTMLDivElement>;
-      className?: string;
-      label?: string;
-    }) => <SuccessSpinner {...props} />,
-  },
-  {
-    name: "WarningSpinner",
-    effect: "warning",
-    renderEl: (props: {
-      ref?: React.Ref<HTMLDivElement>;
-      className?: string;
-      label?: string;
-    }) => <WarningSpinner {...props} />,
   },
 ] as const;
 
@@ -246,10 +226,11 @@ describe("spinner.css custom property inheritance", () => {
 });
 
 describe("Spinner effect behaviors & cleanup", () => {
-  it("DestructiveSpinner overlay cycles steps and clears interval on unmount", () => {
+  it("PulseArcSpinner supports all 18 roles, cycles overlay steps, and clears interval on unmount", () => {
     vi.useFakeTimers();
-    const { unmount } = renderWithMotion(
-      <DestructiveSpinner
+    const { rerender, unmount } = renderWithMotion(
+      <PulseArcSpinner
+        color="destructive"
         mode="overlay"
         icon="trash"
         steps={["Step one", "Step two"]}
@@ -262,6 +243,17 @@ describe("Spinner effect behaviors & cleanup", () => {
       vi.advanceTimersByTime(500);
     });
     expect(screen.getByText("Step two")).toBeInTheDocument();
+
+    for (const role of PULSE_ARC_ROLES) {
+      rerender(
+        <MotionConfig reducedMotion="always">
+          <PulseArcSpinner color={role} mode="inline" label={`Arc ${role}`} />
+        </MotionConfig>,
+      );
+      expect(
+        screen.getByRole("status", { name: `Arc ${role}` }),
+      ).toHaveAttribute("data-color", role);
+    }
 
     unmount();
     expect(vi.getTimerCount()).toBe(0);

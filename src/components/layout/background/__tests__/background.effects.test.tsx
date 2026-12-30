@@ -32,7 +32,6 @@ import { getPatternFadeStyle } from "../effects/_shared/fade-mask";
 import { InkBackground } from "../effects/ink-background";
 import { InteractiveGridPattern } from "../effects/interactive-grid";
 import { LightRays } from "../effects/light-rays";
-import { LiquidGlass } from "../effects/liquid-glass";
 import { MaskContainer } from "../effects/mask-container";
 import { NoiseTexture } from "../effects/noise-texture";
 import { RetroGrid } from "../effects/retro-grid";
@@ -104,12 +103,6 @@ const EFFECTS: ReadonlyArray<EffectEntry> = [
     render: (className) => <LightRays count={3} className={className} />,
   },
   {
-    name: "liquid-glass",
-    render: (className) => (
-      <LiquidGlass className={className}>Glass content</LiquidGlass>
-    ),
-  },
-  {
     name: "mask-container",
     render: (className) => (
       <MaskContainer revealText="Revealed" className={className}>
@@ -176,7 +169,7 @@ describe("background effect shared helpers", () => {
   });
 });
 
-describe("background effects contract (20 effects)", () => {
+describe("background effects contract (19 effects)", () => {
   const disconnectResize = vi.fn();
   const disconnectIntersection = vi.fn();
   const disconnectMutation = vi.fn();

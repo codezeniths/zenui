@@ -15,6 +15,7 @@ import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
 import { FloatingDock, type FloatingDockItem } from "../widgets/floating-dock";
+import { CollapsibleDock } from "../widgets/collapsible-dock";
 import { ToolDock } from "../widgets/tool-dock";
 
 const GALLERY_ITEMS: FloatingDockItem[] = [
@@ -64,8 +65,8 @@ export const Gallery = meta.story({
       category="Widgets"
       subtitle="Interactive dock compositions"
       title="Dock widgets gallery"
-      description="Pointer-magnified navigation dock and draggable four-edge canvas tool dock built with semantic tokens and reduced-motion support."
-      specs={["FloatingDock", "ToolDock", "spring physics", "keyboard flow"]}
+      description="Pointer-magnified navigation dock, standalone collapsible launcher dock, and draggable four-edge canvas tool dock built with semantic tokens and reduced-motion support."
+      specs={["FloatingDock", "CollapsibleDock", "ToolDock", "spring physics"]}
       surface="ambient"
       align="stretch"
       height="fit"
@@ -86,7 +87,32 @@ export const Gallery = meta.story({
             </div>
             <Typography variant="caption" color="muted">
               Spring-magnified launcher bar with horizontal/vertical layouts,
-              tooltip positioning, and mobile collapse drawer.
+              edge alignment, tooltip placement, and speed presets.
+            </Typography>
+          </CardContent>
+        </Card>
+
+        <Card variant="elevated">
+          <CardContent className="flex flex-col gap-4 py-6">
+            <div className="flex w-full items-center justify-between gap-2">
+              <Typography variant="label" color="heading" weight="semibold">
+                CollapsibleDock
+              </Typography>
+              <Badge variant="tint" color="info" size="xs">
+                collapsible-dock
+              </Badge>
+            </div>
+            <div className="border-line bg-section flex min-h-28 w-full items-center justify-start rounded-xl border p-6">
+              <CollapsibleDock
+                items={GALLERY_ITEMS.slice(0, 4)}
+                orientation="horizontal"
+                expandSide="right"
+              />
+            </div>
+            <Typography variant="caption" color="muted">
+              Standalone animated toggle dock supporting horizontal or vertical
+              orientation, four expand directions, Escape dismissal, and speed
+              presets.
             </Typography>
           </CardContent>
         </Card>

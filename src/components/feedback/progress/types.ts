@@ -12,11 +12,22 @@ export type ProgressVariant = "solid" | "tinted" | "gradient";
 
 export type ProgressColor =
   | "primary"
+  | "secondary"
   | "success"
   | "warning"
   | "destructive"
   | "info"
+  | "rose"
+  | "orange"
+  | "amber"
+  | "gold"
+  | "olive"
+  | "emerald"
+  | "teal"
+  | "cyan"
+  | "indigo"
   | "violet"
+  | "fuchsia"
   | "neutral";
 
 export type ProgressTrackVariant = "default" | "well" | "subtle";

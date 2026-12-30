@@ -40,6 +40,7 @@ export function ScaleCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "scale"}
       data-effect="scale"
       opts={{
         loop: true,
@@ -48,7 +49,7 @@ export function ScaleCarousel({
         ...(reducedMotion ? { duration: 0 } : {}),
       }}
       plugins={reducedMotion ? plugins : [plugin, ...plugins]}
-      className={cn("w-full overflow-hidden", className)}
+      className={cn("w-full", className)}
       {...props}
     >
       {children}

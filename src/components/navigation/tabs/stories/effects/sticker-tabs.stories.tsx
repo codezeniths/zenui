@@ -286,35 +286,6 @@ export const Overview = meta.story({
             ))}
           </Matrix>
         </Stage>
-
-        <Stage
-          category="Stage 5"
-          subtitle="Size scale"
-          title="Small, medium, and large rails"
-          description="Tactile corner peel proportions stay crisp across every trigger size."
-          specs={["sm", "md", "lg"]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-            {SIZES.map((size) => (
-              <Card key={size} variant="section">
-                <CardContent className="flex flex-col items-center gap-3 py-5">
-                  <Badge variant="tint" color="orange" size="xs">
-                    size=&quot;{size}&quot;
-                  </Badge>
-                  <StickerTabs
-                    defaultValue="explore"
-                    tone="orange"
-                    size={size}
-                    items={CORE_ICON_ITEMS}
-                  />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </Stage>
       </div>
     </div>
   ),

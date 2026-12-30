@@ -111,8 +111,10 @@ export function CometCard({
   const glareX = useTransform(mouseXSpring, [-0.5, 0.5], [0, 100]);
   const glareY = useTransform(mouseYSpring, [-0.5, 0.5], [0, 100]);
 
-  const resolvedGlare = glareColor ?? toneAlpha(resolveCardToneColor(tone), 28);
-  const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, ${resolvedGlare} 0%, color-mix(in oklab, var(--line) 40%, transparent) 30%, transparent ${glareSize}%)`;
+  const toneVar = resolveCardToneColor(tone, "var(--primary)");
+  const resolvedGlare =
+    glareColor ?? `color-mix(in oklab, white 52%, ${toneVar})`;
+  const glareBackground = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, ${resolvedGlare} 0%, ${toneAlpha(toneVar, 36)} 32%, transparent ${glareSize}%)`;
 
   const handleMouseMove = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
@@ -137,19 +139,19 @@ export function CometCard({
   }, [x, y]);
 
   return (
-    <div className="zen-card-perspective-distant zen-card-preserve-3d inline-block w-full">
+    <div
+      ref={stageRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className="zen-card-perspective-distant zen-card-preserve-3d inline-block w-full cursor-pointer"
+    >
       <motion.div
-        ref={stageRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
         style={{
           rotateX: prefersReducedMotion ? 0 : rotateX,
           rotateY: prefersReducedMotion ? 0 : rotateY,
           translateX: prefersReducedMotion ? 0 : translateX,
           translateY: prefersReducedMotion ? 0 : translateY,
-          boxShadow: SHADOW_MAP[shadowDepth],
-          borderRadius: "inherit",
         }}
         animate={
           prefersReducedMotion
@@ -168,6 +170,7 @@ export function CometCard({
           variant={variant}
           size={size}
           radius={radius}
+          style={{ boxShadow: SHADOW_MAP[shadowDepth] }}
           className={cn(
             "relative cursor-pointer overflow-hidden transition-none",
             className,
@@ -186,7 +189,7 @@ export function CometCard({
               </div>
               <motion.div
                 aria-hidden="true"
-                className="z-decor pointer-events-none absolute inset-0 size-full mix-blend-overlay transition-opacity duration-300"
+                className="z-decor pointer-events-none absolute inset-0 size-full mix-blend-normal transition-opacity duration-300 dark:mix-blend-screen"
                 style={{
                   borderRadius: "inherit",
                   background: glareBackground,

@@ -48,6 +48,7 @@ export function FlipCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "flip"}
       data-effect="flip"
       opts={{
         loop: true,

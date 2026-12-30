@@ -43,6 +43,7 @@ export function CardsCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "cards"}
       data-effect="cards"
       opts={{
         loop: false,

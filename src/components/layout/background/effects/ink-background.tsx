@@ -3,15 +3,50 @@
 import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 import { Button } from "#components/primitives/button";
-import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
+
+import { useReducedMotion } from "./_shared/use-reduced-motion";
+
+export const INK_BACKGROUND_NEUTRALS = ["default"] as const;
+export type InkBackgroundNeutral = (typeof INK_BACKGROUND_NEUTRALS)[number];
+
+export const INK_BACKGROUND_VARIANTS = [
+  ...INK_BACKGROUND_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type InkBackgroundVariant = InkBackgroundNeutral | ColorRole;
+
+const INK_ACCENT_TOKENS: Record<InkBackgroundVariant, string | null> = {
+  default: null,
+  primary: "var(--primary)",
+  secondary: "var(--secondary-ink-muted)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  info: "var(--info)",
+  destructive: "var(--destructive)",
+  rose: "var(--rose)",
+  orange: "var(--orange)",
+  amber: "var(--amber)",
+  gold: "var(--gold)",
+  olive: "var(--olive)",
+  emerald: "var(--emerald)",
+  teal: "var(--teal)",
+  cyan: "var(--cyan)",
+  indigo: "var(--indigo)",
+  violet: "var(--violet)",
+  fuchsia: "var(--fuchsia)",
+};
 
 export interface InkBackgroundProps extends ComponentProps<"div"> {
   /** The headline written in ink. It bleeds when stirred and gathers again. @defaultValue "Write freely." */
   text?: string;
-  /** Color of the ink a click drops. Defaults to the headline ink color. */
-  accent?: string;
+  /** Semantic color role for the ink droplet accent. @defaultValue "default" */
+  variant?: InkBackgroundVariant;
+  /** Optional raw CSS color or variable override for click droplets. */
+  accent?: string | undefined;
   /** Content over the ink, under the headline. */
   children?: ReactNode;
   /** Set false for a still backdrop. @defaultValue true */
@@ -623,6 +658,7 @@ function drawMask(
  */
 export function InkBackground({
   text = "Write freely.",
+  variant = "default",
   accent,
   children,
   interactive = true,
@@ -634,8 +670,12 @@ export function InkBackground({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const paperRef = useRef<HTMLDivElement | null>(null);
   const inkRef = useRef<HTMLDivElement | null>(null);
+  const accentRef = useRef<HTMLDivElement | null>(null);
+  const reduceMotion = useReducedMotion();
   const [failed, setFailed] = useState(false);
   const [contentTop, setContentTop] = useState<number | null>(null);
+
+  const resolvedAccentToken = accent ?? INK_ACCENT_TOKENS[variant] ?? undefined;
 
   const setRef = (node: HTMLDivElement | null) => {
     rootRef.current = node;
@@ -686,9 +726,6 @@ export function InkBackground({
       return;
     }
 
-    const reduceMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const maskCanvas = document.createElement("canvas");
 
     let width = 0;
@@ -705,17 +742,21 @@ export function InkBackground({
     const readColors = () => {
       const paperEl = paperRef.current;
       const inkEl = inkRef.current;
+      const accentEl = accentRef.current;
       if (!paperEl || !inkEl) return false;
       const paper = getComputedStyle(paperEl).color;
       const ink = getComputedStyle(inkEl).color;
-      const key = `${paper}|${ink}|${accent ?? ""}`;
+      const computedAccent =
+        resolvedAccentToken && accentEl
+          ? getComputedStyle(accentEl).color
+          : ink;
+      const key = `${paper}|${ink}|${computedAccent}`;
       if (key === colorKey) return false;
       colorKey = key;
-      const inkRgb = toRgb(ink, probe);
       fluid.setColors(
         toRgb(paper, probe),
-        inkRgb,
-        accent ? toRgb(accent, probe) : inkRgb,
+        toRgb(ink, probe),
+        toRgb(computedAccent, probe),
       );
       return true;
     };
@@ -833,12 +874,18 @@ export function InkBackground({
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    const colorTimer = window.setInterval(() => {
-      if (!visible) return;
-      if (readColors() && !raf) {
-        fluid.draw();
-      }
-    }, 500);
+    const themeObserver =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            if (readColors() && !raf) {
+              fluid.draw();
+            }
+          })
+        : null;
+    themeObserver?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", `${"data"}-theme`],
+    });
 
     const local = (event: PointerEvent) => {
       const rect = root.getBoundingClientRect();
@@ -920,8 +967,8 @@ export function InkBackground({
       if (raf) cancelAnimationFrame(raf);
       resizeObserver?.disconnect();
       intersection?.disconnect();
+      themeObserver?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
-      window.clearInterval(colorTimer);
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);
       root.removeEventListener("pointerdown", onDown);
@@ -929,14 +976,14 @@ export function InkBackground({
       root.removeEventListener("pointercancel", onUp);
       fluid.destroy();
     };
-  }, [text, accent, interactive]);
+  }, [text, resolvedAccentToken, interactive, reduceMotion]);
 
   return (
     <div
       ref={setRef}
       data-effect="ink-background"
       className={cn(
-        "bg-background text-foreground relative min-h-140 w-full touch-pan-y overflow-hidden",
+        "bg-background text-foreground relative size-full touch-pan-y overflow-hidden",
         className,
       )}
       {...props}
@@ -950,6 +997,12 @@ export function InkBackground({
         aria-hidden="true"
         className="text-foreground-emphasis hidden"
         ref={inkRef}
+      />
+      <div
+        aria-hidden="true"
+        className="hidden"
+        style={resolvedAccentToken ? { color: resolvedAccentToken } : undefined}
+        ref={accentRef}
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <canvas

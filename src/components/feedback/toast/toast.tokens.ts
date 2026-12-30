@@ -59,6 +59,56 @@ export const TOAST_COLOR_TOKENS: Record<ToastColor, ToastColorTokens> = {
     onColorVar: "var(--violet-foreground)",
     inkVar: "var(--violet-ink)",
   },
+  rose: {
+    colorVar: "var(--rose)",
+    onColorVar: "var(--rose-foreground)",
+    inkVar: "var(--rose-ink)",
+  },
+  orange: {
+    colorVar: "var(--orange)",
+    onColorVar: "var(--orange-foreground)",
+    inkVar: "var(--orange-ink)",
+  },
+  amber: {
+    colorVar: "var(--amber)",
+    onColorVar: "var(--amber-foreground)",
+    inkVar: "var(--amber-ink)",
+  },
+  gold: {
+    colorVar: "var(--gold)",
+    onColorVar: "var(--gold-foreground)",
+    inkVar: "var(--gold-ink)",
+  },
+  olive: {
+    colorVar: "var(--olive)",
+    onColorVar: "var(--olive-foreground)",
+    inkVar: "var(--olive-ink)",
+  },
+  emerald: {
+    colorVar: "var(--emerald)",
+    onColorVar: "var(--emerald-foreground)",
+    inkVar: "var(--emerald-ink)",
+  },
+  teal: {
+    colorVar: "var(--teal)",
+    onColorVar: "var(--teal-foreground)",
+    inkVar: "var(--teal-ink)",
+  },
+  cyan: {
+    colorVar: "var(--cyan)",
+    onColorVar: "var(--cyan-foreground)",
+    inkVar: "var(--cyan-ink)",
+  },
+  indigo: {
+    colorVar: "var(--indigo)",
+    onColorVar: "var(--indigo-foreground)",
+    inkVar: "var(--indigo-ink)",
+  },
+  fuchsia: {
+    colorVar: "var(--fuchsia)",
+    onColorVar: "var(--fuchsia-foreground)",
+    inkVar: "var(--fuchsia-ink)",
+  },
 };
 
 export function getColorProgressColor(color?: ToastColor): string {

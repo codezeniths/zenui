@@ -50,6 +50,7 @@ export function CoverflowCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "coverflow"}
       data-effect="coverflow"
       opts={{
         loop: true,

@@ -1,193 +1,164 @@
-import { Cpu, Layers, type LucideIcon, ShieldCheck, Zap } from "lucide-react";
-import Autoplay from "embla-carousel-autoplay";
-import { useMemo } from "react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { useMemo, useState } from "react";
 
 import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import {
-  CarouselAutoplayToggle,
-  CarouselContent,
-  CarouselDots,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-  CarouselProgress,
-} from "../../index";
-import { Matrix, Section, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
-import { cn } from "#lib/cn";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
+import { CarouselContent, CarouselItem } from "../../index";
+import { cn, type ColorRole } from "#lib/cn";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
+import {
+  ARROWS_OPTIONS,
+  type CarouselArrowsMode,
+  CarouselBottomControls,
+  type CarouselDotsMode,
+  CarouselOverlayArrows,
+  CloudImageSlideCard,
+  DOTS_OPTIONS,
+  useWorkbenchCarousel,
+} from "../_shared/cloud-slide-card";
+import {
+  CAROUSEL_ROLE_THEMES,
+  CLOUD_CAROUSEL_SLIDES,
+} from "../_shared/cloud-slides";
 import { FadeCarousel } from "../../effects/fade-carousel";
 
-interface FadeSlide {
-  id: string;
-  tag: string;
-  title: string;
-  description: string;
-  metric: string;
-  metricLabel: string;
-  icon: LucideIcon;
-  tone: "primary" | "info" | "success" | "violet";
-  iconClass: string;
-}
+const SPEED_OPTIONS = [
+  { value: "15", label: "Crisp" },
+  { value: "30", label: "Balanced" },
+  { value: "55", label: "Slow" },
+] as const;
 
-const SLIDES: ReadonlyArray<FadeSlide> = [
-  {
-    id: "edge",
-    tag: "Routing",
-    title: "Edge propagation",
-    description:
-      "Anycast ingress balances requests across distributed clusters with minimal tail latency.",
-    metric: "12ms",
-    metricLabel: "Median p50",
-    icon: Zap,
-    tone: "primary",
-    iconClass: "bg-primary-subtle text-primary-ink border-line",
-  },
-  {
-    id: "tls",
-    tag: "Security",
-    title: "Automated mutual TLS",
-    description:
-      "Short-lived service identities rotate transparently across internal mesh nodes.",
-    metric: "100%",
-    metricLabel: "Encrypted",
-    icon: ShieldCheck,
-    tone: "success",
-    iconClass: "bg-success-subtle text-success-ink border-line",
-  },
-  {
-    id: "compute",
-    tag: "Compute",
-    title: "Elastic burst pools",
-    description:
-      "Lightweight isolates scale out automatically in response to queue pressure.",
-    metric: "300ms",
-    metricLabel: "Cold boot",
-    icon: Cpu,
-    tone: "info",
-    iconClass: "bg-info-subtle text-info-ink border-line",
-  },
-  {
-    id: "mesh",
-    tag: "Topology",
-    title: "Multi-zone replication",
-    description:
-      "Consensus-backed storage spans independent failure domains with health probes.",
-    metric: "99.99%",
-    metricLabel: "Target SLA",
-    icon: Layers,
-    tone: "violet",
-    iconClass: "bg-violet-subtle text-violet-ink border-line",
-  },
-];
+function FadeWorkbench() {
+  const [tone, setTone] = useState<ColorRole>("primary");
+  const [duration, setDuration] = useState<"15" | "30" | "55">("30");
+  const [arrows, setArrows] = useState<CarouselArrowsMode>("outside");
+  const [dotsVariant, setDotsVariant] = useState<CarouselDotsMode>("bullets");
+  const [loop, setLoop] = useState(true);
+  const [autoplay, setAutoplay] = useState(false);
 
-function SlideCard({
-  slide,
-  compact = false,
-}: {
-  slide: FadeSlide;
-  compact?: boolean;
-}) {
-  const Icon = slide.icon;
+  const { setApi, triggerAutoplayAdvance, autoplayPlugins } =
+    useWorkbenchCarousel(autoplay, 2600);
+  const opts = useMemo(
+    () => ({ loop, duration: Number(duration) }),
+    [loop, duration],
+  );
+  const theme = CAROUSEL_ROLE_THEMES[tone];
+
   return (
-    <Card
-      data-slide-target
-      className={cn(
-        "border-control bg-card flex h-full flex-col justify-between border",
-        compact ? "min-h-40" : "min-h-56",
-      )}
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="overflow-x-hidden overflow-y-visible px-4 py-6 sm:px-8 sm:py-8"
+      controls={
+        <div className="flex w-full flex-wrap items-end gap-3">
+          <BackgroundEffectRoleSelect<ColorRole>
+            label="Color role"
+            value={tone}
+            onValueChange={setTone}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Transition"
+            value={duration}
+            options={SPEED_OPTIONS}
+            onValueChange={setDuration}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Arrows"
+            value={arrows}
+            options={ARROWS_OPTIONS}
+            onValueChange={setArrows}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Dots"
+            value={dotsVariant}
+            options={DOTS_OPTIONS}
+            onValueChange={setDotsVariant}
+          />
+          <BackgroundEffectDivider />
+          <div className="flex shrink-0 flex-col gap-1">
+            <Typography
+              as="span"
+              variant="fineprint"
+              className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+            >
+              Playback
+            </Typography>
+            <div className="flex h-8 items-center gap-1.5">
+              <Button
+                type="button"
+                size="xs"
+                variant={loop ? "secondary" : "outline"}
+                aria-pressed={loop}
+                onClick={() => setLoop((prev) => !prev)}
+              >
+                Loop
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant={autoplay ? "secondary" : "outline"}
+                aria-pressed={autoplay}
+                onClick={() => {
+                  setAutoplay((prev) => {
+                    const next = !prev;
+                    if (next) triggerAutoplayAdvance();
+                    return next;
+                  });
+                }}
+              >
+                Autoplay
+              </Button>
+            </div>
+          </div>
+        </div>
+      }
     >
-      <CardHeader className="gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <div
-            className={cn(
-              "flex items-center justify-center rounded-lg border",
-              compact ? "size-8" : "size-10",
-              slide.iconClass,
-            )}
-          >
-            <Icon
-              aria-hidden="true"
-              className={compact ? "size-4" : "size-5"}
-            />
-          </div>
-          <Badge variant="tint" color={slide.tone} size="sm">
-            {slide.tag}
-          </Badge>
-        </div>
-        <CardTitle as="h3" className={compact ? "text-base" : "text-lg"}>
-          {slide.title}
-        </CardTitle>
-        {!compact && (
-          <CardDescription className="text-foreground-muted leading-relaxed">
-            {slide.description}
-          </CardDescription>
+      <div
+        className={cn(
+          "mx-auto w-full max-w-3xl overflow-hidden py-2",
+          arrows === "outside" ? "px-16 sm:px-20" : "px-2 sm:px-4",
         )}
-      </CardHeader>
-      <CardFooter className="border-line flex items-baseline justify-between gap-2 border-t pt-3">
-        <Typography
-          as="span"
-          className={cn(
-            "text-foreground-emphasis font-mono font-bold",
-            compact ? "text-base" : "text-xl",
-          )}
-        >
-          {slide.metric}
-        </Typography>
-        <Typography
-          as="span"
-          variant="caption"
-          className="text-foreground-muted"
-        >
-          {slide.metricLabel}
-        </Typography>
-      </CardFooter>
-    </Card>
-  );
-}
-
-function AutoplayFadeShowcase() {
-  const plugins = useMemo(
-    () => [Autoplay({ delay: 2800, stopOnInteraction: false })],
-    [],
-  );
-
-  return (
-    <div className="mx-auto w-full max-w-lg">
-      <FadeCarousel
-        plugins={plugins}
-        opts={{ loop: true, duration: 35 }}
-        aria-label="Autoplay fade carousel"
       >
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <CarouselDots variant="fraction" />
-          <div className="flex items-center gap-2">
-            <CarouselAutoplayToggle />
-            <CarouselPrevious placement="inline" size="icon-sm-full" />
-            <CarouselNext placement="inline" size="icon-sm-full" />
-          </div>
-        </div>
-        <CarouselContent>
-          {SLIDES.map((slide) => (
-            <CarouselItem key={slide.id}>
-              <SlideCard slide={slide} />
-            </CarouselItem>
-          ))}
-        </CarouselContent>
-        <div className="mt-4">
-          <CarouselProgress mode="steps" size="sm" showLabel />
-        </div>
-      </FadeCarousel>
-    </div>
+        <FadeCarousel
+          setApi={setApi}
+          opts={opts}
+          plugins={autoplayPlugins}
+          aria-label="Cloud platform fade carousel"
+        >
+          <CarouselContent className="py-2">
+            {CLOUD_CAROUSEL_SLIDES.slice(0, 6).map((slide) => (
+              <CarouselItem key={slide.id} className="basis-full">
+                <CloudImageSlideCard
+                  slide={slide}
+                  tone={tone}
+                  theme={theme}
+                  imageRatio={2.35}
+                />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+
+          <CarouselOverlayArrows arrows={arrows} theme={theme} />
+          <CarouselBottomControls
+            arrows={arrows}
+            dotsVariant={dotsVariant}
+            autoplay={autoplay}
+            theme={theme}
+          />
+        </FadeCarousel>
+      </div>
+    </BackgroundEffectStage>
   );
 }
 
@@ -195,15 +166,9 @@ const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "fade-carousel"),
   component: FadeCarousel,
   tags: ["!autodocs"],
-  args: {
-    orientation: "horizontal",
-    opts: { loop: true, duration: 30 },
-  },
-  argTypes: {
-    orientation: { control: "select", options: ["horizontal", "vertical"] },
-    opts: { control: "object" },
-    plugins: { control: false },
-    setApi: { control: false },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -211,147 +176,18 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Fade Carousel",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="FadeCarousel"
-        title="Interactive Playground"
-        description="Stack-pinned opacity crossfade carousel that transitions slides smoothly in place with zero lateral slide displacement."
-        specs={["data-effect=fade", "loop=true", "duration=30"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-lg">
-          <FadeCarousel
-            key={`${args.orientation}-${args.opts?.duration}-${String(args.opts?.loop)}`}
-            {...args}
-            aria-label="Fade carousel playground"
-          >
-            <CarouselContent>
-              {SLIDES.map((slide) => (
-                <CarouselItem key={slide.id}>
-                  <SlideCard slide={slide} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <div className="mt-4 flex items-center justify-between gap-2">
-              <CarouselDots variant="bars" />
-              <div className="flex items-center gap-2">
-                <CarouselPrevious placement="inline" size="icon-sm-full" />
-                <CarouselNext placement="inline" size="icon-sm-full" />
-              </div>
-            </div>
-          </FadeCarousel>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Base"
-        subtitle="Default crossfade"
-        title="In-Place Opacity Crossfade"
-        description="Slides occupy the same visual slot while opacity interpolates smoothly across drag and step transitions."
-        specs={["opts.loop=true", "opts.duration=30"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-lg">
-          <FadeCarousel aria-label="Default fade carousel">
-            <CarouselContent>
-              {SLIDES.map((slide) => (
-                <CarouselItem key={slide.id}>
-                  <SlideCard slide={slide} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <div className="mt-4 flex items-center justify-between gap-2">
-              <CarouselDots variant="bars" />
-              <div className="flex items-center gap-2">
-                <CarouselPrevious placement="inline" size="icon-sm-full" />
-                <CarouselNext placement="inline" size="icon-sm-full" />
-              </div>
-            </div>
-          </FadeCarousel>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Timing"
-        subtitle="Transition duration comparison"
-        title="Snappy vs. Cinematic Crossfade"
-        description="Tune Embla opts.duration to adjust crossfade velocity between quick UI swaps and relaxed hero banners."
-        specs={["duration: 15 vs 55"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <Section
-            title="Snappy (duration 15)"
-            description="Fast fade transition suited for dense utility panels."
-          >
-            <FadeCarousel
-              opts={{ loop: true, duration: 15 }}
-              aria-label="Snappy fade carousel"
-            >
-              <CarouselContent>
-                {SLIDES.map((slide) => (
-                  <CarouselItem key={slide.id}>
-                    <SlideCard slide={slide} compact />
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <div className="mt-4 flex items-center justify-between">
-                <CarouselDots variant="bullets" />
-                <div className="flex items-center gap-1.5">
-                  <CarouselPrevious placement="inline" size="icon-sm-full" />
-                  <CarouselNext placement="inline" size="icon-sm-full" />
-                </div>
-              </div>
-            </FadeCarousel>
-          </Section>
-
-          <Section
-            title="Cinematic (duration 55)"
-            description="Slower blend ideal for editorial hero announcements."
-          >
-            <FadeCarousel
-              opts={{ loop: true, duration: 55 }}
-              aria-label="Slow fade carousel"
-            >
-              <CarouselContent>
-                {SLIDES.map((slide) => (
-                  <CarouselItem key={slide.id}>
-                    <SlideCard slide={slide} compact />
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <div className="mt-4 flex items-center justify-between">
-                <CarouselDots variant="bullets" />
-                <div className="flex items-center gap-1.5">
-                  <CarouselPrevious placement="inline" size="icon-sm-full" />
-                  <CarouselNext placement="inline" size="icon-sm-full" />
-                </div>
-              </div>
-            </FadeCarousel>
-          </Section>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Controls"
-        subtitle="Autoplay & toggle"
-        title="Autoplay Crossfade with Pause Control"
-        description="Pair FadeCarousel with embla-carousel-autoplay and CarouselAutoplayToggle for accessible rotating spotlights."
-        specs={["Autoplay", "CarouselAutoplayToggle", "CarouselProgress"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <AutoplayFadeShowcase />
-      </Stage>
-    </div>
-  ),
+  render: () => <FadeWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("region", { name: "Cloud platform fade carousel" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "Slow" }));
+    await waitFor(async () => {
+      await expect(canvas.getByRole("tab", { name: "Slow" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+  },
 });

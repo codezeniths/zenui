@@ -34,14 +34,6 @@ const COLORS: readonly SpinnerEffectColor[] = [
   "fuchsia",
 ];
 
-const SIZE_LADDER = [
-  { token: "xs", size: 16, dotSize: 3 },
-  { token: "sm", size: 24, dotSize: 4 },
-  { token: "md", size: 36, dotSize: 5 },
-  { token: "lg", size: 48, dotSize: 6 },
-  { token: "xl", size: 64, dotSize: 8 },
-] as const;
-
 const SPEED_OPTIONS = [
   { label: "Slow", duration: 2.6, note: "2.6s loop" },
   { label: "Default", duration: 1.4, note: "1.4s loop" },
@@ -138,30 +130,6 @@ export const Overview = meta.story({
                 >
                   {role}
                 </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Sizes"
-        subtitle="xs through xl ladder"
-        title="Optical Size Ladder"
-        description="Pair ring size and dotSize proportionally from compact badges to full-panel loaders."
-        specs={["16px", "24px", "36px", "48px", "64px"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-wrap items-end justify-around gap-8 py-8">
-            {SIZE_LADDER.map(({ token, size, dotSize }) => (
-              <div key={token} className="flex flex-col items-center gap-3">
-                <DotsRingSpinner size={size} dotSize={dotSize} color="cyan" />
-                <Badge variant="surface" size="xs" className="font-mono">
-                  {token} ({size}px)
-                </Badge>
               </div>
             ))}
           </CardContent>

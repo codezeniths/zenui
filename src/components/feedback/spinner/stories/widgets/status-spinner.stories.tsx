@@ -1,14 +1,13 @@
-import { expect, userEvent, within } from "storybook/test";
-import { useState } from "react";
-
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { Play, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "#components/primitives/badge";
 import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
@@ -16,79 +15,252 @@ import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
 import {
+  SPINNER_EFFECT_COLOR_VARS,
+  type SpinnerEffectColor,
+} from "../../effects/_shared/spinner-colors";
+import {
   StatusSpinner,
   type StatusSpinnerState,
   type StatusSpinnerVariant,
 } from "../../widgets/status-spinner";
 
-const STATES: readonly StatusSpinnerState[] = [
-  "loading",
-  "success",
-  "error",
-  "warning",
-];
+type OutcomeState = Exclude<StatusSpinnerState, "loading">;
+type RoleChoice = "default" | Exclude<SpinnerEffectColor, "current" | "muted">;
+type TimerChoice = "off" | "3000" | "5000";
 
-const VARIANTS: readonly StatusSpinnerVariant[] = [
-  "morph",
-  "pathDraw",
-  "elasticPop",
-  "flipStamp",
-];
+const OUTCOME_OPTIONS = [
+  { value: "success", label: "Success" },
+  { value: "error", label: "Error" },
+  { value: "warning", label: "Warning" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: OutcomeState;
+}>;
 
-const SIZE_LADDER = [
-  { token: "xs", size: 16 },
-  { token: "sm", size: 20 },
-  { token: "md", size: 28 },
-  { token: "lg", size: 36 },
-  { token: "xl", size: 48 },
-] as const;
+const VARIANT_OPTIONS = [
+  { value: "morph", label: "Morph" },
+  { value: "pathDraw", label: "Path Draw" },
+  { value: "elasticPop", label: "Elastic Pop" },
+  { value: "flipStamp", label: "Flip Stamp" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: StatusSpinnerVariant;
+}>;
 
-const COUNTDOWN_STEPS = [1, 0.75, 0.5, 0.25, 0] as const;
+const TIMER_OPTIONS = [
+  { value: "off", label: "Off" },
+  { value: "3000", label: "3s" },
+  { value: "5000", label: "5s" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: TimerChoice;
+}>;
 
-function InteractiveStatusCycle() {
-  const [status, setStatus] = useState<StatusSpinnerState>("loading");
-  const [variant, setVariant] = useState<StatusSpinnerVariant>("morph");
+const DEFAULT_ROLE_CHOICE: RoleChoice = "default";
+
+function resolveSpinnerColor(choice: RoleChoice): string | undefined {
+  if (choice === "default") return undefined;
+  return SPINNER_EFFECT_COLOR_VARS[choice];
+}
+
+function StatusSpinnerWorkbench() {
+  const [targetStatus, setTargetStatus] = useState<OutcomeState>("success");
+  const [selectedVariant, setSelectedVariant] =
+    useState<StatusSpinnerVariant>("morph");
+  const [roleChoice, setRoleChoice] = useState<RoleChoice>(DEFAULT_ROLE_CHOICE);
+  const [timerChoice, setTimerChoice] = useState<TimerChoice>("off");
+
+  const [activeStatus, setActiveStatus] =
+    useState<StatusSpinnerState>("loading");
+  const [activeVariant, setActiveVariant] =
+    useState<StatusSpinnerVariant>("morph");
+  const [runCount, setRunCount] = useState(0);
+  const [countdownProgress, setCountdownProgress] = useState<
+    number | undefined
+  >(undefined);
+
+  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const countdownFrameRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const clearTimers = useCallback(() => {
+    if (transitionTimerRef.current !== null) {
+      clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+    if (countdownFrameRef.current !== null) {
+      clearInterval(countdownFrameRef.current);
+      countdownFrameRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearTimers, [clearTimers]);
+
+  const startCountdown = useCallback((durationMs: number) => {
+    const start = Date.now();
+    setCountdownProgress(1);
+    countdownFrameRef.current = setInterval(() => {
+      const elapsed = Date.now() - start;
+      const remaining = Math.max(0, 1 - elapsed / durationMs);
+      setCountdownProgress(remaining);
+      if (remaining <= 0) {
+        if (countdownFrameRef.current !== null) {
+          clearInterval(countdownFrameRef.current);
+          countdownFrameRef.current = null;
+        }
+        setActiveStatus("loading");
+        setCountdownProgress(undefined);
+      }
+    }, 50);
+  }, []);
+
+  const commitRun = useCallback(() => {
+    setActiveVariant(selectedVariant);
+    setActiveStatus(targetStatus);
+    setRunCount((prev) => prev + 1);
+    if (timerChoice !== "off") {
+      startCountdown(Number.parseInt(timerChoice, 10));
+    } else {
+      setCountdownProgress(undefined);
+    }
+  }, [selectedVariant, startCountdown, targetStatus, timerChoice]);
+
+  const handleRun = () => {
+    clearTimers();
+    if (activeStatus === "loading") {
+      commitRun();
+      return;
+    }
+    setActiveStatus("loading");
+    setCountdownProgress(undefined);
+    transitionTimerRef.current = setTimeout(() => {
+      transitionTimerRef.current = null;
+      commitRun();
+    }, 350);
+  };
+
+  const handleReset = () => {
+    clearTimers();
+    setActiveStatus("loading");
+    setCountdownProgress(undefined);
+  };
+
+  const activeColor = resolveSpinnerColor(roleChoice);
 
   return (
-    <div
-      data-flow="status-spinner-cycle"
-      className="flex flex-col items-center gap-6"
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-6 sm:p-10"
+      controls={
+        <>
+          <BackgroundEffectTabs
+            label="Target state"
+            value={targetStatus}
+            options={OUTCOME_OPTIONS}
+            onValueChange={setTargetStatus}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Transition"
+            value={selectedVariant}
+            options={VARIANT_OPTIONS}
+            onValueChange={setSelectedVariant}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectRoleSelect
+            label="Color role"
+            value={roleChoice}
+            neutrals={["default", "neutral"]}
+            onValueChange={setRoleChoice}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Countdown"
+            value={timerChoice}
+            options={TIMER_OPTIONS}
+            onValueChange={setTimerChoice}
+          />
+          <BackgroundEffectDivider />
+          <div className="flex shrink-0 flex-col gap-1">
+            <Typography
+              as="span"
+              variant="fineprint"
+              className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+            >
+              Playback
+            </Typography>
+            <div className="flex h-8 items-center gap-1.5">
+              <Button
+                type="button"
+                size="sm"
+                variant="primary"
+                onClick={handleRun}
+              >
+                <Play aria-hidden="true" className="size-3.5" />
+                Run
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-label="Reset to loading"
+                onClick={handleReset}
+                disabled={
+                  activeStatus === "loading" && countdownProgress === undefined
+                }
+              >
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                Reset
+              </Button>
+            </div>
+          </div>
+        </>
+      }
     >
-      <div className="border-line bg-inset flex size-24 items-center justify-center rounded-2xl border">
-        <StatusSpinner
-          status={status}
-          variant={variant}
-          size={44}
-          label={`Status: ${status}`}
-        />
-      </div>
+      <div className="flex flex-col items-center gap-6 text-center">
+        <div className="border-line bg-card flex size-40 items-center justify-center rounded-3xl border">
+          <StatusSpinner
+            key={runCount}
+            status={activeStatus}
+            variant={activeVariant}
+            size={64}
+            color={activeColor}
+            countdownProgress={countdownProgress}
+            label={`Status: ${activeStatus}`}
+          />
+        </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {STATES.map((item) => (
-          <Button
-            key={item}
-            size="sm"
-            variant={status === item ? "primary" : "outline"}
-            onClick={() => setStatus(item)}
-          >
-            {item}
-          </Button>
-        ))}
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Badge
+              variant={activeStatus === "loading" ? "surface" : "tint"}
+              color={
+                activeStatus === "success"
+                  ? "success"
+                  : activeStatus === "error"
+                    ? "destructive"
+                    : activeStatus === "warning"
+                      ? "warning"
+                      : "primary"
+              }
+              size="xs"
+              className="font-mono"
+            >
+              {activeStatus}
+            </Badge>
+            <Badge variant="surface" size="xs" className="font-mono">
+              {activeStatus === "loading"
+                ? `next: ${targetStatus} · ${selectedVariant}`
+                : `${activeVariant}${timerChoice !== "off" ? ` · ${Number.parseInt(timerChoice, 10) / 1000}s timer` : ""}`}
+            </Badge>
+          </div>
+          <Typography variant="caption" color="muted">
+            {activeStatus === "loading"
+              ? "Select a target state, transition variant, or color above, then click Run."
+              : "Click Run to replay from loading or Reset to return to the spinning state."}
+          </Typography>
+        </div>
       </div>
-
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {VARIANTS.map((item) => (
-          <Button
-            key={item}
-            size="xs"
-            variant={variant === item ? "secondary" : "ghost"}
-            onClick={() => setVariant(item)}
-          >
-            {item}
-          </Button>
-        ))}
-      </div>
-    </div>
+    </BackgroundEffectStage>
   );
 }
 
@@ -96,20 +268,9 @@ const meta = preview.meta({
   ...title("feedback", "spinner", "Widgets", "status-spinner"),
   component: StatusSpinner,
   tags: ["!autodocs"],
-  args: {
-    status: "loading",
-    variant: "morph",
-    size: 32,
-  },
-  argTypes: {
-    status: { control: "select", options: [...STATES] },
-    variant: { control: "select", options: [...VARIANTS] },
-    size: { control: { type: "range", min: 16, max: 64, step: 2 } },
-    countdownProgress: {
-      control: { type: "range", min: 0, max: 1, step: 0.05 },
-    },
-    color: { control: "text" },
-    label: { control: "text" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -117,152 +278,32 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Status Spinner",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Widgets"
-        subtitle="StatusSpinner"
-        title="Interactive Playground"
-        description="Switch reactive status, morph choreography variant, optical diameter, countdown ring progress, and accessible announcement."
-        specs={["4 states", "4 morph variants", "countdown ring"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <StatusSpinner {...args} />
-      </Stage>
-
-      <Stage
-        category="State machine"
-        subtitle="Live transition cycle"
-        title="Loading → Success / Error / Warning Morph"
-        description="Switch between reactive states or toggle morph variants to inspect ring closure and glyph drawing choreography."
-        specs={["loading → success", "error shake", "warning pulse"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-xl">
-          <CardHeader>
-            <CardTitle>Interactive Transition Cycle</CardTitle>
-            <CardDescription>
-              Use the state and variant controls below to preview every
-              transition live.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="py-6">
-            <InteractiveStatusCycle />
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Variants"
-        subtitle="Transition choreography"
-        title="Morph, PathDraw, ElasticPop & FlipStamp"
-        description="Compare all four motion profiles side by side across resolved outcome states."
-        specs={["morph", "pathDraw", "elasticPop", "flipStamp"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={4}>
-          {VARIANTS.map((variant) => (
-            <Card key={variant} className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6 text-center">
-                <div className="flex items-center gap-3">
-                  <StatusSpinner status="success" variant={variant} size={28} />
-                  <StatusSpinner status="error" variant={variant} size={28} />
-                  <StatusSpinner status="warning" variant={variant} size={28} />
-                </div>
-                <Badge variant="surface" size="xs" className="font-mono">
-                  {variant}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Timer"
-        subtitle="Draining perimeter ring"
-        title="Countdown Ring Progress"
-        description="Pass countdownProgress between 1.0 and 0.0 on terminal states to render a visual reset timer around the glyph."
-        specs={["1.0 → 0.0", "CIRCUMFERENCE 56.55"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-wrap items-center justify-around gap-6 py-8">
-            {COUNTDOWN_STEPS.map((progress) => (
-              <div key={progress} className="flex flex-col items-center gap-3">
-                <StatusSpinner
-                  status="success"
-                  size={36}
-                  countdownProgress={progress}
-                  label={`Success ${Math.round(progress * 100)}% remaining`}
-                />
-                <Typography
-                  as="span"
-                  className="text-foreground-muted font-mono text-xs"
-                >
-                  {Math.round(progress * 100)}%
-                </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Sizes"
-        subtitle="xs through xl ladder"
-        title="Optical Size Ladder"
-        description="Stroke geometry and glyph alignment stay crisp from compact button badges up to standalone modal feedback."
-        specs={["16px", "20px", "28px", "36px", "48px"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-wrap items-end justify-around gap-8 py-8">
-            {SIZE_LADDER.map(({ token, size }) => (
-              <div key={token} className="flex flex-col items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <StatusSpinner status="loading" size={size} />
-                  <StatusSpinner status="success" size={size} />
-                </div>
-                <Badge variant="surface" size="xs" className="font-mono">
-                  {token} ({size}px)
-                </Badge>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-    </div>
-  ),
+  render: () => <StatusSpinnerWorkbench />,
   play: async ({ canvasElement }) => {
-    const scope = canvasElement.querySelector<HTMLElement>(
-      '[data-flow="status-spinner-cycle"]',
-    );
-    await expect(scope).not.toBeNull();
-    const region = within(scope as HTMLElement);
-    const indicator = region.getByRole("status");
+    const canvas = within(canvasElement);
+    const indicator = canvas.getByRole("status");
+
     await expect(indicator).toHaveAttribute("data-status", "loading");
 
-    await userEvent.click(region.getByRole("button", { name: "success" }));
-    await expect(indicator).toHaveAttribute("data-status", "success");
+    await userEvent.click(canvas.getByRole("tab", { name: "Error" }));
+    await userEvent.click(canvas.getByRole("tab", { name: "Flip Stamp" }));
+    await expect(indicator).toHaveAttribute("data-status", "loading");
 
-    await userEvent.click(region.getByRole("button", { name: "error" }));
-    await expect(indicator).toHaveAttribute("data-status", "error");
+    await userEvent.click(canvas.getByRole("button", { name: "Run" }));
+    await waitFor(async () => {
+      const updated = canvas.getByRole("status");
+      await expect(updated).toHaveAttribute("data-status", "error");
+      await expect(updated).toHaveAttribute("data-variant", "flipStamp");
+    });
 
-    await userEvent.click(region.getByRole("button", { name: "warning" }));
-    await expect(indicator).toHaveAttribute("data-status", "warning");
-
-    await userEvent.click(region.getByRole("button", { name: "flipStamp" }));
-    await expect(indicator).toHaveAttribute("data-variant", "flipStamp");
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Reset to loading" }),
+    );
+    await waitFor(async () => {
+      await expect(canvas.getByRole("status")).toHaveAttribute(
+        "data-status",
+        "loading",
+      );
+    });
   },
 });

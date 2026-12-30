@@ -1,22 +1,6 @@
-export const LOADER_COLOR_ROLES = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "info",
-  "destructive",
-  "rose",
-  "orange",
-  "amber",
-  "gold",
-  "olive",
-  "emerald",
-  "teal",
-  "cyan",
-  "indigo",
-  "violet",
-  "fuchsia",
-] as const;
+import { COLOR_FAMILIES } from "#lib/cn";
+
+export const LOADER_COLOR_ROLES = COLOR_FAMILIES;
 
 export type LoaderEffectColor = (typeof LOADER_COLOR_ROLES)[number] | "neutral";
 

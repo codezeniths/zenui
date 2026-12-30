@@ -28,6 +28,7 @@ export function FadeCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "fade"}
       data-effect="fade"
       opts={{
         loop: true,
@@ -36,7 +37,7 @@ export function FadeCarousel({
         ...(reducedMotion ? { duration: 0 } : {}),
       }}
       plugins={reducedMotion ? plugins : [plugin, ...plugins]}
-      className={cn("w-full overflow-hidden", className)}
+      className={cn("w-full", className)}
       {...props}
     >
       {children}

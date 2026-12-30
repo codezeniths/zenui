@@ -3,13 +3,54 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { useEffect, useRef } from "react";
 
-import { cn } from "#lib/cn";
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
+
+import { useReducedMotion } from "./_shared/use-reduced-motion";
+
+export const BACKGROUND_PATHS_NEUTRALS = [
+  "default",
+  "subtle",
+  "muted",
+] as const;
+export type BackgroundPathsNeutral = (typeof BACKGROUND_PATHS_NEUTRALS)[number];
+
+export const BACKGROUND_PATHS_VARIANTS = [
+  ...BACKGROUND_PATHS_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type BackgroundPathsVariant = BackgroundPathsNeutral | ColorRole;
+
+const PATH_VARIANT_CLASSES: Record<BackgroundPathsVariant, string> = {
+  default: "text-foreground",
+  subtle: "text-foreground-subtle",
+  muted: "text-foreground-muted",
+  primary: "text-primary",
+  secondary: "text-secondary-ink-muted",
+  success: "text-success",
+  warning: "text-warning",
+  info: "text-info",
+  destructive: "text-destructive",
+  rose: "text-rose",
+  orange: "text-orange",
+  amber: "text-amber",
+  gold: "text-gold",
+  olive: "text-olive",
+  emerald: "text-emerald",
+  teal: "text-teal",
+  cyan: "text-cyan",
+  indigo: "text-indigo",
+  violet: "text-violet",
+  fuchsia: "text-fuchsia",
+};
 
 export interface BackgroundPathsProps extends ComponentProps<"div"> {
   className?: string;
   /** Content shown over the lines. Pass `null` for a bare background. */
   children?: ReactNode;
+  /** Semantic color role for the ribbon lines. @defaultValue "default" */
+  variant?: BackgroundPathsVariant;
   /** Number of lines, shared across the three depth layers. @defaultValue 42 */
   count?: number;
   /** How far the ribbon fans out, as a share of the height. @defaultValue 1 */
@@ -38,9 +79,9 @@ interface Layer {
 }
 
 const LAYERS: Layer[] = [
-  { width: 1, opacity: 0.16, phase: 0.6, pace: 0.7, part: 0.45 },
-  { width: 1.25, opacity: 0.26, phase: 0.3, pace: 0.85, part: 0.75 },
-  { width: 1.5, opacity: 0.4, phase: 0, pace: 1, part: 1 },
+  { width: 1, opacity: 0.22, phase: 0.6, pace: 0.7, part: 0.45 },
+  { width: 1.25, opacity: 0.34, phase: 0.3, pace: 0.85, part: 0.75 },
+  { width: 1.5, opacity: 0.5, phase: 0, pace: 1, part: 1 },
 ];
 
 interface Pointer {
@@ -161,11 +202,12 @@ const EASE_OUT = (t: number) => 1 - (1 - t) ** 3;
 
 /**
  * Flowing multi-layered canvas ribbon of lines that gently part around the cursor.
- * Respects `prefers-reduced-motion` by painting a calm static ribbon.
+ * Respects `prefers-reduced-motion` dynamically via `useReducedMotion`.
  */
 export function BackgroundPaths({
   className,
   children,
+  variant = "default",
   count = 42,
   spread = 1,
   angle = -8,
@@ -176,6 +218,7 @@ export function BackgroundPaths({
 }: BackgroundPathsProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const setRef = (node: HTMLDivElement | null) => {
     rootRef.current = node;
@@ -198,9 +241,6 @@ export function BackgroundPaths({
     if (!root || !canvas || !ctx) {
       return;
     }
-    const reduceMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const shape: Shape = {
       count,
       spread,
@@ -213,7 +253,7 @@ export function BackgroundPaths({
       width: 0,
       height: 0,
       time: 40,
-      drawn: new Array<number>(total).fill(reduceMotion ? 1 : 0),
+      drawn: new Array<number>(total).fill(reduceMotion || speed === 0 ? 1 : 0),
       pointer: { x: 0, y: 0, amount: 0, on: false },
     };
     let color = getComputedStyle(canvas).color;
@@ -270,6 +310,14 @@ export function BackgroundPaths({
       }
     };
 
+    const syncColor = () => {
+      const next = getComputedStyle(canvas).color;
+      if (next !== color) {
+        color = next;
+        paint();
+      }
+    };
+
     resize();
     canvas.style.opacity = "1";
 
@@ -290,6 +338,15 @@ export function BackgroundPaths({
         : null;
     intersection?.observe(root);
 
+    const themeObserver =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => syncColor())
+        : null;
+    themeObserver?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", `${"data"}-theme`],
+    });
+
     const onVisibility = () => {
       visible = onScreen && !document.hidden;
       if (visible) {
@@ -297,17 +354,6 @@ export function BackgroundPaths({
       }
     };
     document.addEventListener("visibilitychange", onVisibility);
-
-    const colorTimer = window.setInterval(() => {
-      if (!visible) {
-        return;
-      }
-      const next = getComputedStyle(canvas).color;
-      if (next !== color) {
-        color = next;
-        paint();
-      }
-    }, 500);
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse" || !shape.interactive) {
@@ -325,7 +371,9 @@ export function BackgroundPaths({
     };
     root.addEventListener("pointermove", onMove);
     root.addEventListener("pointerleave", onLeave);
-    play();
+    if (speed > 0 || !reduceMotion) {
+      play();
+    }
 
     return () => {
       if (raf) {
@@ -333,19 +381,23 @@ export function BackgroundPaths({
       }
       resizeObserver?.disconnect();
       intersection?.disconnect();
+      themeObserver?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
-      window.clearInterval(colorTimer);
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);
     };
-  }, [count, spread, angle, speed, interactive]);
+  }, [count, spread, angle, speed, interactive, variant, reduceMotion]);
+
+  const colorClass =
+    PATH_VARIANT_CLASSES[variant] ?? PATH_VARIANT_CLASSES.default;
 
   return (
     <div
       ref={setRef}
       data-effect="background-paths"
       className={cn(
-        "bg-background text-foreground relative flex min-h-140 w-full items-center justify-center overflow-hidden",
+        "bg-background relative flex size-full items-center justify-center overflow-hidden",
+        colorClass,
         className,
       )}
       {...props}

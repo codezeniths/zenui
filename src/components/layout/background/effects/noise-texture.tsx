@@ -9,13 +9,13 @@ import { getPatternFadeStyle, type PatternFade } from "./_shared/fade-mask";
 
 export interface NoiseTextureProps extends ComponentProps<"svg"> {
   className?: string;
-  /** `baseFrequency` for `feTurbulence`; higher values yield finer-grained noise. @defaultValue 0.4 */
+  /** `baseFrequency` for `feTurbulence`; higher values yield finer-grained noise. @defaultValue 0.65 */
   frequency?: number;
-  /** `numOctaves` for `feTurbulence`; more octaves add detail at smaller scales. @defaultValue 6 */
+  /** `numOctaves` for `feTurbulence`; more octaves add detail at smaller scales. @defaultValue 4 */
   octaves?: number;
-  /** Linear slope on each channel after desaturation; adjusts contrast. @defaultValue 0.15 */
+  /** Linear slope on each channel after desaturation; adjusts contrast. @defaultValue 0.22 */
   slope?: number;
-  /** Opacity of the noise layer. @defaultValue 0.4 */
+  /** Opacity of the noise layer. @defaultValue 0.52 */
   noiseOpacity?: number;
   /** Directional edge or radial fade mask. @defaultValue "none" */
   fade?: PatternFade;
@@ -26,10 +26,10 @@ export interface NoiseTextureProps extends ComponentProps<"svg"> {
  */
 export function NoiseTexture({
   className,
-  frequency = 0.4,
-  octaves = 6,
-  slope = 0.15,
-  noiseOpacity = 0.4,
+  frequency = 0.65,
+  octaves = 4,
+  slope = 0.22,
+  noiseOpacity = 0.52,
   fade = "none",
   style,
   ...props
@@ -42,7 +42,7 @@ export function NoiseTexture({
       aria-hidden="true"
       data-effect="noise-texture"
       className={cn(
-        "z-base pointer-events-none absolute inset-0 size-full opacity-45 select-none",
+        "z-base pointer-events-none absolute inset-0 size-full select-none",
         className,
       )}
       style={fadeStyle ? { ...fadeStyle, ...style } : style}

@@ -9,13 +9,12 @@ import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
-import {
-  PROGRESS_LOADER_COLOR_ROLES,
-  type ProgressLoaderEffectTint,
-} from "../../effects/_shared/tint-colors";
 import { BlurProgressCount } from "../../effects/blur-progress-count";
+import { PROGRESS_LOADER_COLOR_ROLES } from "../../_shared/tint-colors";
+import { ProgressBar } from "../../progress-bar";
+import type { ProgressLoaderTint } from "../../types";
 
-const ALL_TINTS: readonly Exclude<ProgressLoaderEffectTint, "default">[] = [
+const ALL_TINTS: readonly Exclude<ProgressLoaderTint, "default">[] = [
   ...PROGRESS_LOADER_COLOR_ROLES,
   "neutral",
 ];
@@ -77,7 +76,7 @@ function BlurCountRampShowcase() {
 
   return (
     <Card variant="elevated" className="mx-auto w-full max-w-4xl">
-      <CardContent className="flex flex-col items-center gap-6 py-8">
+      <CardContent className="flex flex-col items-center gap-8 py-8">
         <div className="flex flex-wrap items-center justify-center gap-12">
           <div className="flex flex-col items-center gap-2">
             <BlurProgressCount
@@ -113,6 +112,77 @@ function BlurCountRampShowcase() {
             <Typography variant="caption" color="muted">
               Custom formatter &amp; unit
             </Typography>
+          </div>
+        </div>
+
+        {/* Combined with both base ProgressBar variants */}
+        <div className="border-line flex w-full max-w-2xl flex-col gap-5 border-t pt-6">
+          <div className="flex flex-col gap-1.5">
+            <Typography variant="caption" color="muted" family="mono">
+              ProgressBar (linear · solid) + BlurProgressCount
+            </Typography>
+            <ProgressBar
+              value={value}
+              variant="linear"
+              appearance="solid"
+              tint="primary"
+              showValue
+              aria-label="Linear progress with blur counter"
+              renderValue={(val) => (
+                <BlurProgressCount
+                  value={val}
+                  className="shrink-0 font-mono text-xs font-medium"
+                  unitClassName="text-xs"
+                />
+              )}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Typography variant="caption" color="muted" family="mono">
+              ProgressBar (linear · tinted) + BlurProgressCount
+            </Typography>
+            <ProgressBar
+              value={value}
+              variant="linear"
+              appearance="tinted"
+              tint="info"
+              showValue
+              aria-label="Tinted linear progress with blur counter"
+              renderValue={(val) => (
+                <BlurProgressCount
+                  value={val}
+                  tint="info"
+                  unit=" MB"
+                  formatValue={(v) => String(v * 2)}
+                  className="shrink-0 font-mono text-xs font-medium"
+                  unitClassName="text-xs"
+                />
+              )}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Typography variant="caption" color="muted" family="mono">
+              ProgressBar (blocks · gradient) + BlurProgressCount
+            </Typography>
+            <ProgressBar
+              value={value}
+              variant="blocks"
+              appearance="gradient"
+              tint="teal"
+              blockSpacing="tight"
+              showValue
+              aria-label="Blocks progress with blur counter"
+              renderValue={(val) => (
+                <BlurProgressCount
+                  value={val}
+                  tint="teal"
+                  className="shrink-0 font-mono text-xs font-medium"
+                  unitClassName="text-xs"
+                />
+              )}
+            />
           </div>
         </div>
 
@@ -196,11 +266,11 @@ export const Overview = meta.story({
       </Stage>
 
       <Stage
-        category="Motion"
-        subtitle="Smooth ramp controls"
-        title="Optical Blur vs Crisp Static Counter"
-        description="Jump between presets or animate smoothly to 100% to compare velocity-coupled optical blur, crisp static updates, and custom unit formatting."
-        specs={["20% | 58% | 86%", "Animate 100%", "blur=false"]}
+        category="Combinations"
+        subtitle="Standalone + Linear & Blocks bars"
+        title="Optical Blur Readout With Both ProgressBar Variants"
+        description="Jump between presets or animate to 100% to see BlurProgressCount standalone and driving the numeric readout inside both linear and segmented blocks ProgressBar variants."
+        specs={["standalone", "linear", "blocks", "Animate 100%"]}
         surface="ambient"
         align="stretch"
         height="fit"

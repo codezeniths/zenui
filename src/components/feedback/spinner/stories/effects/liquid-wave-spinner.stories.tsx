@@ -11,10 +11,7 @@ import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
-import {
-  LiquidWaveSpinner,
-  type LiquidWaveSpinnerSize,
-} from "../../effects/liquid-wave-spinner";
+import { LiquidWaveSpinner } from "../../effects/liquid-wave-spinner";
 import type { SpinnerEffectColor } from "../../effects/_shared/spinner-colors";
 
 const COLORS: readonly SpinnerEffectColor[] = [
@@ -37,8 +34,6 @@ const COLORS: readonly SpinnerEffectColor[] = [
   "fuchsia",
 ];
 
-const SIZES: readonly LiquidWaveSpinnerSize[] = ["sm", "md", "lg"];
-
 const CADENCE_OPTIONS = [
   { label: "Slow", interval: 3600, note: "3600ms morph" },
   { label: "Default", interval: 2200, note: "2200ms morph" },
@@ -59,7 +54,7 @@ const meta = preview.meta({
     label: "Loading",
   },
   argTypes: {
-    size: { control: "inline-radio", options: [...SIZES] },
+    size: { control: "inline-radio", options: ["sm", "md", "lg"] },
     color: {
       control: "select",
       options: [...COLORS, "neutral", "muted", "current"],
@@ -137,30 +132,6 @@ export const Overview = meta.story({
                 >
                   {role}
                 </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Sizes"
-        subtitle="sm / md / lg presets"
-        title="Vessel Size Ladder"
-        description="Optical sizing scales SVG diameter, spacing, and morphing caption size together."
-        specs={["sm 80px", "md 120px", "lg 160px"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-wrap items-end justify-around gap-8 py-8">
-            {SIZES.map((size) => (
-              <div key={size} className="flex flex-col items-center gap-3">
-                <LiquidWaveSpinner size={size} color="teal" hideText />
-                <Badge variant="surface" size="xs" className="font-mono">
-                  {size}
-                </Badge>
               </div>
             ))}
           </CardContent>

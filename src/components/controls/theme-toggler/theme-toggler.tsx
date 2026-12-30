@@ -70,7 +70,10 @@ export function ThemeToggler({
       data-size={size}
       aria-label={ariaLabel}
       onClick={handleToggle}
-      className={cn(themeTogglerVariants({ variant, size, shape }), className)}
+      className={cn(
+        themeTogglerVariants({ variant, size, shape, showLabel }),
+        className,
+      )}
       {...props}
     >
       {mounted ? (
@@ -79,19 +82,19 @@ export function ThemeToggler({
             <Sun
               aria-hidden="true"
               data-slot="theme-icon-sun"
-              className="transition-transform duration-300 hover:rotate-45"
+              className="shrink-0 transition-transform duration-300 hover:rotate-45"
             />
           ) : (
             <Moon
               aria-hidden="true"
               data-slot="theme-icon-moon"
-              className="transition-transform duration-300 hover:-rotate-12"
+              className="shrink-0 transition-transform duration-300 hover:-rotate-12"
             />
           )}
           {showLabel && (
             <Typography
               as="span"
-              className="text-foreground-emphasis ml-2 font-sans font-medium"
+              className="font-sans font-medium text-current"
             >
               {isDark ? "Light" : "Dark"}
             </Typography>

@@ -41,6 +41,7 @@ export function ParallaxCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "parallax"}
       data-effect="parallax"
       opts={{
         loop: true,
@@ -50,7 +51,7 @@ export function ParallaxCarousel({
         ...(reducedMotion ? { duration: 0 } : {}),
       }}
       plugins={reducedMotion ? plugins : [plugin, ...plugins]}
-      className={cn("w-full overflow-hidden", className)}
+      className={cn("w-full", className)}
       {...props}
     >
       {children}

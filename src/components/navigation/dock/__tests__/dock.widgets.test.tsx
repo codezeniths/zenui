@@ -14,6 +14,7 @@ import { MotionGlobalConfig } from "motion/react";
 import userEvent from "@testing-library/user-event";
 
 import { FloatingDock, type FloatingDockItem } from "../widgets/floating-dock";
+import { CollapsibleDock } from "../widgets/collapsible-dock";
 import { ToolDock } from "../widgets/tool-dock";
 
 let prevSkipAnimations: boolean | undefined;
@@ -59,28 +60,38 @@ const FLOATING_ITEMS: FloatingDockItem[] = [
 ];
 
 describe("FloatingDock widget", () => {
-  it("renders horizontal and vertical orientations with semantic slots", () => {
+  it("renders horizontal and vertical orientations, alignment, and speed presets", () => {
     const { container, rerender } = render(
       <FloatingDock items={FLOATING_ITEMS} orientation="horizontal" />,
     );
 
-    expect(
-      container.querySelector('[data-slot="floating-dock"]'),
-    ).toHaveAttribute("data-orientation", "horizontal");
-    expect(
-      container.querySelector('[data-slot="floating-dock-desktop"]'),
-    ).not.toBeNull();
-    expect(
-      container.querySelector('[data-slot="floating-dock-mobile"]'),
-    ).not.toBeNull();
+    const root = container.querySelector('[data-slot="floating-dock"]');
+    expect(root).toHaveAttribute("data-orientation", "horizontal");
+    expect(root).toHaveAttribute("data-align", "end");
+    expect(root).toHaveAttribute("data-speed", "balanced");
+    expect(root).toHaveAttribute("data-tooltip-side", "top");
 
-    rerender(<FloatingDock items={FLOATING_ITEMS} orientation="vertical" />);
-    expect(
-      container.querySelector('[data-slot="floating-dock"]'),
-    ).toHaveAttribute("data-orientation", "vertical");
+    rerender(
+      <FloatingDock
+        items={FLOATING_ITEMS}
+        orientation="vertical"
+        align="end"
+        speed="slow"
+      />,
+    );
+    expect(root).toHaveAttribute("data-orientation", "vertical");
+    expect(root).toHaveAttribute("data-align", "end");
+    expect(root).toHaveAttribute("data-speed", "slow");
+    expect(root).toHaveAttribute("data-tooltip-side", "left");
+
+    rerender(
+      <FloatingDock items={FLOATING_ITEMS} speed="fast" tooltipSide="bottom" />,
+    );
+    expect(root).toHaveAttribute("data-speed", "fast");
+    expect(root).toHaveAttribute("data-tooltip-side", "bottom");
   });
 
-  it("shows tooltip on hover and expands mobile drawer on toggle", async () => {
+  it("shows tooltip on hover", async () => {
     const user = userEvent.setup();
     render(<FloatingDock items={FLOATING_ITEMS} />);
 
@@ -90,21 +101,62 @@ describe("FloatingDock widget", () => {
       expect(screen.getByText("Home")).toBeInTheDocument();
     });
     await user.unhover(homeLink);
-
-    const toggle = screen.getByRole("button", {
-      name: "Toggle Navigation Dock",
-    });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-
-    await user.click(toggle);
-    await waitFor(() => {
-      expect(toggle).toHaveAttribute("aria-expanded", "true");
-      expect(screen.getAllByRole("link", { name: "Settings" }).length).toBe(2);
-    });
   });
 
   it("has no accessibility violations", async () => {
     const { container } = render(<FloatingDock items={FLOATING_ITEMS} />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("CollapsibleDock widget", () => {
+  it("expands and collapses items, supports Escape dismissal, and reports orientation/expandSide", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const { container, rerender } = render(
+      <CollapsibleDock items={FLOATING_ITEMS} onOpenChange={onOpenChange} />,
+    );
+
+    const root = container.querySelector('[data-slot="collapsible-dock"]');
+    expect(root).toHaveAttribute("data-orientation", "vertical");
+    expect(root).toHaveAttribute("data-expand-side", "top");
+    expect(root).toHaveAttribute("data-speed", "balanced");
+    expect(root).toHaveAttribute("data-open", "false");
+
+    const toggle = screen.getByRole("button", {
+      name: "Toggle Navigation Dock",
+    });
+    await user.click(toggle);
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    await waitFor(() => {
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+      expect(
+        screen.getByRole("link", { name: "Settings" }),
+      ).toBeInTheDocument();
+    });
+
+    await user.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    await waitFor(() => {
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+    });
+
+    rerender(
+      <CollapsibleDock
+        items={FLOATING_ITEMS}
+        orientation="horizontal"
+        speed="slow"
+      />,
+    );
+    expect(root).toHaveAttribute("data-orientation", "horizontal");
+    expect(root).toHaveAttribute("data-expand-side", "right");
+    expect(root).toHaveAttribute("data-speed", "slow");
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = render(
+      <CollapsibleDock items={FLOATING_ITEMS} defaultOpen />,
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 });

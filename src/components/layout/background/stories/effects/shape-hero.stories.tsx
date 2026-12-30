@@ -1,62 +1,62 @@
-import { type HeroShape, ShapeHero } from "../../effects/shape-hero";
-import { Matrix, Stage } from "#storybook/kit";
+import { useArgs } from "storybook/preview-api";
+
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  getBackgroundHeroButtonClasses,
+  resolveBadgeColor,
+} from "#storybook/kit";
+import {
+  SHAPE_HERO_NEUTRALS,
+  SHAPE_HERO_VARIANTS,
+  ShapeHero,
+  type ShapeHeroProps,
+  type ShapeHeroVariant,
+} from "../../effects/shape-hero";
 import { Badge } from "#components/primitives/badge";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 
-const CUSTOM_SHAPES: HeroShape[] = [
-  {
-    id: "tokens",
-    content: "Tokens",
-    className:
-      "h-12 px-6 text-sm font-medium bg-primary text-primary-foreground",
-  },
-  {
-    id: "aria",
-    content: "ARIA",
-    className:
-      "h-12 px-6 text-sm font-medium border border-line bg-card text-card-foreground",
-  },
-  { id: "dot-a", className: "size-12 bg-cyan text-cyan-foreground" },
-  {
-    id: "motion",
-    content: "Motion",
-    className:
-      "h-12 px-6 text-sm font-medium border border-line bg-section text-section-foreground",
-  },
-  {
-    id: "rtl",
-    content: "RTL",
-    className: "h-12 px-6 text-sm font-medium bg-violet text-violet-foreground",
-  },
-  {
-    id: "dot-b",
-    className: "size-14 border border-line bg-card text-card-foreground",
-  },
-  {
-    id: "radix",
-    content: "Radix",
-    className:
-      "h-12 px-6 text-sm font-medium border border-line bg-card text-card-foreground",
-  },
-];
+const FILL_OPTIONS = [
+  { value: "light", label: "Light", fill: 0.14 },
+  { value: "standard", label: "Standard", fill: 0.28 },
+  { value: "full", label: "Dense", fill: 0.45 },
+] as const;
+
+type FillKey = (typeof FILL_OPTIONS)[number]["value"];
+
+function deriveFillKey(fill?: number): FillKey {
+  if (fill === undefined) return "standard";
+  if (fill <= 0.19) return "light";
+  if (fill >= 0.36) return "full";
+  return "standard";
+}
 
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "shape-hero"),
   component: ShapeHero,
   tags: ["!autodocs"],
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+  },
   args: {
-    as: "h2",
+    as: "h1",
+    variant: "primary",
     title: "Components with a little gravity",
     description:
       "Interactive surfaces with gentle physics. Grab a shape and throw it.",
-    fill: 0.3,
+    fill: 0.28,
   },
   argTypes: {
     as: { control: "inline-radio", options: ["h1", "h2", "h3", "p"] },
+    variant: { control: "select", options: [...SHAPE_HERO_VARIANTS] },
     title: { control: "text" },
     description: { control: "text" },
-    fill: { control: { type: "range", min: 0.1, max: 0.6, step: 0.05 } },
+    fill: { control: { type: "range", min: 0.1, max: 0.55, step: 0.05 } },
     eyebrow: { control: false },
     actions: { control: false },
     shapes: { control: false },
@@ -65,71 +65,81 @@ const meta = preview.meta({
 
 export default meta;
 
+function ShapeHeroStage({
+  current,
+  updateArgs,
+}: {
+  current: ShapeHeroProps;
+  updateArgs: (patch: Partial<ShapeHeroProps>) => void;
+}) {
+  const activeVariant: ShapeHeroVariant = current.variant ?? "primary";
+  const activeFill = deriveFillKey(current.fill);
+
+  const controls = (
+    <>
+      <BackgroundEffectRoleSelect<ShapeHeroVariant>
+        label="Accent role"
+        value={activeVariant}
+        neutrals={SHAPE_HERO_NEUTRALS}
+        onValueChange={(variant) => updateArgs({ variant })}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<FillKey>
+        label="Pile density"
+        value={activeFill}
+        options={FILL_OPTIONS}
+        onValueChange={(key) => {
+          const preset = FILL_OPTIONS.find((item) => item.value === key);
+          if (preset) updateArgs({ fill: preset.fill });
+        }}
+      />
+    </>
+  );
+
+  const badgeColor = resolveBadgeColor(activeVariant);
+  const buttonClasses = getBackgroundHeroButtonClasses(badgeColor);
+
+  return (
+    <BackgroundEffectStage controls={controls}>
+      <ShapeHero
+        {...current}
+        eyebrow={
+          <Badge variant="tint" color={badgeColor} size="sm">
+            {`Gravity · ${activeVariant}`}
+          </Badge>
+        }
+        actions={
+          <>
+            <Button
+              variant="primary"
+              radius="full"
+              className={buttonClasses.primary}
+            >
+              Browse components
+            </Button>
+            <Button
+              variant="outline"
+              radius="full"
+              className={buttonClasses.outline}
+            >
+              Read the docs
+            </Button>
+          </>
+        }
+      />
+    </BackgroundEffectStage>
+  );
+}
+
 export const Overview = meta.story({
   name: "Shape Hero",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <div className="border-line overflow-hidden rounded-xl border">
-        <ShapeHero
-          {...args}
-          className="h-120 min-h-0 pt-12 pb-12"
-          eyebrow={
-            <Badge variant="tint" color="primary" size="xs">
-              Drag & toss
-            </Badge>
-          }
-        />
-      </div>
-
-      <Stage
-        category="Effects"
-        subtitle="Rigid-body capsule physics"
-        title="ShapeHero default composition"
-        description="Capsules drop with gravity, stack smoothly, and can be dragged or thrown. Under prefers-reduced-motion, the pile pre-settles immediately."
-        specs={["rigid-body physics", "pointer drag", "prefers-reduced-motion"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="border-line overflow-hidden rounded-xl border">
-          <ShapeHero className="h-120 min-h-0 pt-12 pb-12" as="h2" />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Customization"
-        subtitle="Custom shapes & density"
-        title="Custom token-styled capsule sets"
-        description="Pass any array of HeroShape descriptors with semantic surface and accent classes."
-        specs={["shapes", "fill", "eyebrow", "actions"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <div className="border-line overflow-hidden rounded-lg border">
-            <ShapeHero
-              className="h-80 min-h-0 pt-8 pb-8"
-              as="h3"
-              title="Custom stack"
-              description="Semantic role pills."
-              actions={null}
-              shapes={CUSTOM_SHAPES}
-              fill={0.4}
-            />
-          </div>
-          <div className="border-line overflow-hidden rounded-lg border">
-            <ShapeHero
-              className="h-80 min-h-0 pt-8 pb-8"
-              as="h3"
-              title="Minimal fill"
-              description="Low fill cap (0.15)."
-              actions={null}
-              fill={0.15}
-            />
-          </div>
-        </Matrix>
-      </Stage>
-    </div>
-  ),
+  render: function Render(args) {
+    const [liveArgs, updateArgs] = useArgs<ShapeHeroProps>();
+    return (
+      <ShapeHeroStage
+        current={{ ...args, ...liveArgs }}
+        updateArgs={updateArgs}
+      />
+    );
+  },
 });

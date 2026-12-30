@@ -4,7 +4,11 @@ type Kind = "Base" | "Effects" | "Widgets" | "Showcase";
 const display = (slug: string) =>
   slug
     .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) =>
+      word.toLowerCase() === "3d"
+        ? "3D"
+        : word.charAt(0).toUpperCase() + word.slice(1),
+    )
     .join(" ");
 export function title<D extends Domain>(
   domain: D,

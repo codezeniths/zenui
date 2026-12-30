@@ -44,14 +44,6 @@ const PLACEMENTS: readonly OrbitalSpinnerMessagePlacement[] = [
   "right",
 ];
 
-const SIZE_LADDER = [
-  { token: "xs", size: 24 },
-  { token: "sm", size: 32 },
-  { token: "md", size: 44 },
-  { token: "lg", size: 56 },
-  { token: "xl", size: 72 },
-] as const;
-
 const SPEED_OPTIONS = [
   { label: "Slow", speed: 2.4, note: "2.4s orbit" },
   { label: "Default", speed: 1.2, note: "1.2s orbit" },
@@ -175,30 +167,6 @@ export const Overview = meta.story({
                 >
                   {role}
                 </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Sizes"
-        subtitle="xs through xl ladder"
-        title="Optical Size Ladder"
-        description="Inner (16% inset) and core (32% inset) orbits remain proportionally spaced at every diameter."
-        specs={["24px", "32px", "44px", "56px", "72px"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-wrap items-end justify-around gap-8 py-8">
-            {SIZE_LADDER.map(({ token, size }) => (
-              <div key={token} className="flex flex-col items-center gap-3">
-                <OrbitalSpinner size={size} color="indigo" />
-                <Badge variant="surface" size="xs" className="font-mono">
-                  {token} ({size}px)
-                </Badge>
               </div>
             ))}
           </CardContent>

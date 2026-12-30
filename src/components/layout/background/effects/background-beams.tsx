@@ -1,75 +1,165 @@
 "use client";
 
+import { memo, useId } from "react";
 import type { ComponentProps } from "react";
-import { memo } from "react";
-import { motion } from "motion/react";
 
-import { cn } from "#lib/cn";
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 
 import { useReducedMotion } from "./_shared/use-reduced-motion";
 
-export interface BackgroundBeamsProps extends ComponentProps<"div"> {
-  className?: string;
-  /** Primary glow color for beams. @defaultValue "var(--primary)" */
-  colorFrom?: string;
-  /** Secondary mid-stop color. @defaultValue "var(--secondary)" */
-  colorVia?: string;
-  /** End-stop accent color. @defaultValue "var(--indigo)" */
-  colorTo?: string;
+export const BACKGROUND_BEAMS_NEUTRALS = ["default"] as const;
+export type BackgroundBeamsNeutral = (typeof BACKGROUND_BEAMS_NEUTRALS)[number];
+
+export const BACKGROUND_BEAMS_VARIANTS = [
+  ...BACKGROUND_BEAMS_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type BackgroundBeamsVariant = BackgroundBeamsNeutral | ColorRole;
+
+interface BeamPalette {
+  from: string;
+  via: string;
+  to: string;
+  track: string;
 }
 
-const PATHS = [
-  "M-380 -189C-380 -189 -312 216 152 343C616 470 684 875 684 875",
-  "M-373 -197C-373 -197 -305 208 159 335C623 462 691 867 691 867",
-  "M-366 -205C-366 -205 -298 200 166 327C630 454 698 859 698 859",
-  "M-359 -213C-359 -213 -291 192 173 319C637 446 705 851 705 851",
-  "M-352 -221C-352 -221 -284 184 180 311C644 438 712 843 712 843",
-  "M-345 -229C-345 -229 -277 176 187 303C651 430 719 835 719 835",
-  "M-338 -237C-338 -237 -270 168 194 295C658 422 726 827 726 827",
-  "M-331 -245C-331 -245 -263 160 201 287C665 414 733 819 733 819",
-  "M-324 -253C-324 -253 -256 152 208 279C672 406 740 811 740 811",
-  "M-317 -261C-317 -261 -249 144 215 271C679 398 747 803 747 803",
-  "M-310 -269C-310 -269 -242 136 222 263C686 390 754 795 754 795",
-  "M-303 -277C-303 -277 -235 128 229 255C693 382 761 787 761 787",
-  "M-296 -285C-296 -285 -228 120 236 247C700 374 768 779 768 779",
-  "M-289 -293C-289 -293 -221 112 243 239C707 366 775 771 775 771",
-  "M-282 -301C-282 -301 -214 104 250 231C714 358 782 763 782 763",
-  "M-275 -309C-275 -309 -207 96 257 223C721 350 789 755 789 755",
-  "M-268 -317C-268 -317 -200 88 264 215C728 342 796 747 796 747",
-  "M-261 -325C-261 -325 -193 80 271 207C735 334 803 739 803 739",
-  "M-254 -333C-254 -333 -186 72 278 199C742 326 810 731 810 731",
-  "M-247 -341C-247 -341 -179 64 285 191C749 318 817 723 817 723",
-  "M-240 -349C-240 -349 -172 56 292 183C756 310 824 715 824 715",
-  "M-233 -357C-233 -357 -165 48 299 175C763 302 831 707 831 707",
-  "M-226 -365C-226 -365 -158 40 306 167C770 294 838 699 838 699",
-  "M-219 -373C-219 -373 -151 32 313 159C777 286 845 691 845 691",
-  "M-212 -381C-212 -381 -144 24 320 151C784 278 852 683 852 683",
-  "M-205 -389C-205 -389 -137 16 327 143C791 270 859 675 859 675",
-  "M-198 -397C-198 -397 -130 8 334 135C798 262 866 667 866 667",
-  "M-191 -405C-191 -405 -123 0 341 127C805 254 873 659 873 659",
-  "M-184 -413C-184 -413 -116 -8 348 119C812 246 880 651 880 651",
-  "M-177 -421C-177 -421 -109 -16 355 111C819 238 887 643 887 643",
-  "M-170 -429C-170 -429 -102 -24 362 103C826 230 894 635 894 635",
-  "M-163 -437C-163 -437 -95 -32 369 95C833 222 901 627 901 627",
-  "M-156 -445C-156 -445 -88 -40 376 87C840 214 908 619 908 619",
-  "M-149 -453C-149 -453 -81 -48 383 79C847 206 915 611 915 611",
-  "M-142 -461C-142 -461 -74 -56 390 71C854 198 922 603 922 603",
-  "M-135 -469C-135 -469 -67 -64 397 63C861 190 929 595 929 595",
-  "M-128 -477C-128 -477 -60 -72 404 55C868 182 936 587 936 587",
-  "M-121 -485C-121 -485 -53 -80 411 47C875 174 943 579 943 579",
-  "M-114 -493C-114 -493 -46 -88 418 39C882 166 950 571 950 571",
-  "M-107 -501C-107 -501 -39 -96 425 31C889 158 957 563 957 563",
-  "M-100 -509C-100 -509 -32 -104 432 23C896 150 964 555 964 555",
-  "M-93 -517C-93 -517 -25 -112 439 15C903 142 971 547 971 547",
-  "M-86 -525C-86 -525 -18 -120 446 7C910 134 978 539 978 539",
-  "M-79 -533C-79 -533 -11 -128 453 -1C917 126 985 531 985 531",
-  "M-72 -541C-72 -541 -4 -136 460 -9C924 118 992 523 992 523",
-  "M-65 -549C-65 -549 3 -144 467 -17C931 110 999 515 999 515",
-  "M-58 -557C-58 -557 10 -152 474 -25C938 102 1006 507 1006 507",
-  "M-51 -565C-51 -565 17 -160 481 -33C945 94 1013 499 1013 499",
-  "M-44 -573C-44 -573 24 -168 488 -41C952 86 1020 491 1020 491",
-  "M-37 -581C-37 -581 31 -176 495 -49C959 78 1027 483 1027 483",
-];
+const BEAM_PALETTES: Record<BackgroundBeamsVariant, BeamPalette> = {
+  default: {
+    from: "var(--primary)",
+    via: "var(--foreground-muted)",
+    to: "var(--primary)",
+    track: "var(--control)",
+  },
+  primary: {
+    from: "var(--primary)",
+    via: "var(--primary-ink)",
+    to: "var(--primary)",
+    track: "var(--primary)",
+  },
+  secondary: {
+    from: "var(--foreground-muted)",
+    via: "var(--secondary-emphasis)",
+    to: "var(--foreground-muted)",
+    track: "var(--control)",
+  },
+  success: {
+    from: "var(--success)",
+    via: "var(--success-ink)",
+    to: "var(--success)",
+    track: "var(--success)",
+  },
+  warning: {
+    from: "var(--warning)",
+    via: "var(--warning-ink)",
+    to: "var(--warning)",
+    track: "var(--warning)",
+  },
+  info: {
+    from: "var(--info)",
+    via: "var(--info-ink)",
+    to: "var(--info)",
+    track: "var(--info)",
+  },
+  destructive: {
+    from: "var(--destructive)",
+    via: "var(--destructive-ink)",
+    to: "var(--destructive)",
+    track: "var(--destructive)",
+  },
+  rose: {
+    from: "var(--rose)",
+    via: "var(--rose-ink)",
+    to: "var(--rose)",
+    track: "var(--rose)",
+  },
+  orange: {
+    from: "var(--orange)",
+    via: "var(--orange-ink)",
+    to: "var(--orange)",
+    track: "var(--orange)",
+  },
+  amber: {
+    from: "var(--amber)",
+    via: "var(--amber-ink)",
+    to: "var(--amber)",
+    track: "var(--amber)",
+  },
+  gold: {
+    from: "var(--gold)",
+    via: "var(--gold-ink)",
+    to: "var(--gold)",
+    track: "var(--gold)",
+  },
+  olive: {
+    from: "var(--olive)",
+    via: "var(--olive-ink)",
+    to: "var(--olive)",
+    track: "var(--olive)",
+  },
+  emerald: {
+    from: "var(--emerald)",
+    via: "var(--emerald-ink)",
+    to: "var(--emerald)",
+    track: "var(--emerald)",
+  },
+  teal: {
+    from: "var(--teal)",
+    via: "var(--teal-ink)",
+    to: "var(--teal)",
+    track: "var(--teal)",
+  },
+  cyan: {
+    from: "var(--cyan)",
+    via: "var(--cyan-ink)",
+    to: "var(--cyan)",
+    track: "var(--cyan)",
+  },
+  indigo: {
+    from: "var(--indigo)",
+    via: "var(--indigo-ink)",
+    to: "var(--indigo)",
+    track: "var(--indigo)",
+  },
+  violet: {
+    from: "var(--violet)",
+    via: "var(--violet-ink)",
+    to: "var(--violet)",
+    track: "var(--violet)",
+  },
+  fuchsia: {
+    from: "var(--fuchsia)",
+    via: "var(--fuchsia-ink)",
+    to: "var(--fuchsia)",
+    track: "var(--fuchsia)",
+  },
+};
+
+export interface BackgroundBeamsProps extends ComponentProps<"div"> {
+  className?: string;
+  /** Semantic color role preset covering default + all 17 ColorRole values. @defaultValue "default" */
+  variant?: BackgroundBeamsVariant;
+  /** Beam gradient span relative to each curve bounding box (0.03–0.25). Matches reference at 0.05. @defaultValue 0.05 */
+  trailLength?: number;
+  /** Travel speed multiplier for animated beams. @defaultValue 1 */
+  speed?: number;
+  /** Opacity of the static spline tracks behind the beams (0–1). @defaultValue 0.2 */
+  pathOpacity?: number;
+  /** Optional head/primary glow color override (CSS variable or token). */
+  colorFrom?: string | undefined;
+  /** Optional mid-stop trail color override (CSS variable or token). */
+  colorVia?: string | undefined;
+  /** Optional tail-stop fade color override (CSS variable or token). */
+  colorTo?: string | undefined;
+}
+
+/** Generate parallel splines spanning from the bottom-left corner (-34) past the top-right (+54). */
+const PATHS: string[] = Array.from({ length: 89 }, (_, i) => {
+  const k = i - 34;
+  const dx = k * 7;
+  const dy = k * -8;
+  return `M${-380 + dx} ${-189 + dy}C${-380 + dx} ${-189 + dy} ${-312 + dx} ${216 + dy} ${152 + dx} ${343 + dy}C${616 + dx} ${470 + dy} ${684 + dx} ${875 + dy} ${684 + dx} ${875 + dy}`;
+});
 
 const COMPONENT_PATHS = PATHS.join("");
 
@@ -78,23 +168,49 @@ function pseudoUnit(seed: number): number {
   return value - Math.floor(value);
 }
 
-const BEAM_TIMINGS = PATHS.map((_, index) => ({
-  y2End: `${93 + pseudoUnit(index + 1) * 8}%`,
-  duration: pseudoUnit(index + 51) * 10 + 10,
-  delay: pseudoUnit(index + 101) * 8,
-}));
+const BEAM_TIMINGS = PATHS.map((_, index) => {
+  const baseDuration = 10 + pseudoUnit(index + 17) * 10;
+  return {
+    index,
+    baseDuration,
+    phase: pseudoUnit(index + 73) * baseDuration,
+    yJitter: pseudoUnit(index + 131) * 8,
+    staticPos: 22 + pseudoUnit(index + 211) * 62,
+  };
+});
 
 /**
- * Animated radiant light beams traveling along SVG spline paths.
+ * Animated radiant light beams traveling along full-bleed SVG spline paths
+ * covering every corner including bottom-left. Replicates the exact reference
+ * `<linearGradient>` sweep (`0% -> 100%` vs `0% -> (100 - span)%` with the
+ * 0% -> solid -> 35% via -> 100% fade ramp) using native SVG SMIL negative
+ * phase delays so beams glide across the entire canvas from frame 0.
  */
 export const BackgroundBeams = memo(function BackgroundBeams({
   className,
-  colorFrom = "var(--primary)",
-  colorVia = "var(--secondary)",
-  colorTo = "var(--indigo)",
+  variant = "default",
+  trailLength = 0.05,
+  speed = 1,
+  pathOpacity = 0.2,
+  colorFrom,
+  colorVia,
+  colorTo,
   ...props
 }: BackgroundBeamsProps) {
+  const uid = useId().replace(/:/g, "");
   const prefersReducedMotion = useReducedMotion();
+
+  const palette = BEAM_PALETTES[variant] ?? BEAM_PALETTES.default;
+  const resolvedFrom = colorFrom ?? palette.from;
+  const resolvedVia = colorVia ?? palette.via;
+  const resolvedTo = colorTo ?? palette.to;
+
+  const clampedSpan = Math.max(0.03, Math.min(0.25, trailLength));
+  const spanPct = Math.round(clampedSpan * 100);
+  const endX2 = 100 - spanPct;
+  const baseEndY2 = endX2 - 2;
+  const effectiveSpeed = Math.max(0.1, speed);
+  const trackGradientId = `beams-track-${uid}`;
 
   return (
     <div
@@ -110,14 +226,15 @@ export const BackgroundBeams = memo(function BackgroundBeams({
         className="z-base pointer-events-none absolute size-full"
         width="100%"
         height="100%"
-        viewBox="0 0 696 316"
+        viewBox="-60 -40 820 560"
+        preserveAspectRatio="xMidYMid slice"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
         <path
           d={COMPONENT_PATHS}
-          stroke="url(#paint0_radial_beams)"
-          strokeOpacity="0.08"
+          stroke={`url(#${trackGradientId})`}
+          strokeOpacity={pathOpacity}
           strokeWidth="0.5"
         />
 
@@ -125,75 +242,116 @@ export const BackgroundBeams = memo(function BackgroundBeams({
           <path
             key={`beam-path-${index}`}
             d={path}
-            stroke={`url(#linearGradient-beam-${index})`}
-            strokeOpacity="0.45"
-            strokeWidth="0.6"
+            stroke={`url(#beams-grad-${uid}-${index})`}
+            strokeOpacity="0.68"
+            strokeWidth="0.65"
           />
         ))}
 
         <defs>
-          {PATHS.map((_, index) => {
-            const timing = BEAM_TIMINGS[index];
-            if (prefersReducedMotion || !timing) {
+          {BEAM_TIMINGS.map(
+            ({ index, baseDuration, phase, yJitter, staticPos }) => {
+              const gradId = `beams-grad-${uid}-${index}`;
+              const y2End = Number((baseEndY2 + yJitter).toFixed(2));
+              const duration = baseDuration / effectiveSpeed;
+              const beginOffset = `-${(phase / effectiveSpeed).toFixed(2)}s`;
+
+              if (prefersReducedMotion) {
+                const startX1 = staticPos;
+                const startX2 = Math.max(0, staticPos - spanPct);
+                const startY2 = Math.max(
+                  0,
+                  staticPos - spanPct - (yJitter - 4) * 0.25,
+                );
+                return (
+                  <linearGradient
+                    id={gradId}
+                    key={`static-${gradId}-${spanPct}`}
+                    x1={`${startX1}%`}
+                    x2={`${startX2}%`}
+                    y1={`${startX1}%`}
+                    y2={`${startY2}%`}
+                  >
+                    <stop stopColor={resolvedFrom} stopOpacity="0" />
+                    <stop stopColor={resolvedFrom} />
+                    <stop offset="35%" stopColor={resolvedVia} />
+                    <stop
+                      offset="100%"
+                      stopColor={resolvedTo}
+                      stopOpacity="0"
+                    />
+                  </linearGradient>
+                );
+              }
+
               return (
                 <linearGradient
-                  id={`linearGradient-beam-${index}`}
-                  key={`gradient-beam-${index}`}
+                  id={gradId}
+                  key={`live-${gradId}-${spanPct}-${effectiveSpeed}`}
                   x1="0%"
-                  x2="100%"
+                  x2="0%"
                   y1="0%"
-                  y2="100%"
+                  y2="0%"
                 >
-                  <stop stopColor={colorFrom} stopOpacity="0" />
-                  <stop offset="25%" stopColor={colorFrom} />
-                  <stop offset="55%" stopColor={colorVia} />
-                  <stop offset="100%" stopColor={colorTo} stopOpacity="0" />
+                  <animate
+                    attributeName="x1"
+                    values="0%;100%"
+                    dur={`${duration.toFixed(2)}s`}
+                    begin={beginOffset}
+                    calcMode="spline"
+                    keySplines="0.42 0 0.58 1"
+                    keyTimes="0;1"
+                    repeatCount="indefinite"
+                  />
+                  <animate
+                    attributeName="x2"
+                    values={`0%;${endX2}%`}
+                    dur={`${duration.toFixed(2)}s`}
+                    begin={beginOffset}
+                    calcMode="spline"
+                    keySplines="0.42 0 0.58 1"
+                    keyTimes="0;1"
+                    repeatCount="indefinite"
+                  />
+                  <animate
+                    attributeName="y1"
+                    values="0%;100%"
+                    dur={`${duration.toFixed(2)}s`}
+                    begin={beginOffset}
+                    calcMode="spline"
+                    keySplines="0.42 0 0.58 1"
+                    keyTimes="0;1"
+                    repeatCount="indefinite"
+                  />
+                  <animate
+                    attributeName="y2"
+                    values={`0%;${y2End}%`}
+                    dur={`${duration.toFixed(2)}s`}
+                    begin={beginOffset}
+                    calcMode="spline"
+                    keySplines="0.42 0 0.58 1"
+                    keyTimes="0;1"
+                    repeatCount="indefinite"
+                  />
+                  <stop stopColor={resolvedFrom} stopOpacity="0" />
+                  <stop stopColor={resolvedFrom} />
+                  <stop offset="35%" stopColor={resolvedVia} />
+                  <stop offset="100%" stopColor={resolvedTo} stopOpacity="0" />
                 </linearGradient>
               );
-            }
-
-            return (
-              <motion.linearGradient
-                id={`linearGradient-beam-${index}`}
-                key={`gradient-beam-${index}`}
-                initial={{
-                  x1: "0%",
-                  x2: "0%",
-                  y1: "0%",
-                  y2: "0%",
-                }}
-                animate={{
-                  x1: ["0%", "100%"],
-                  x2: ["0%", "95%"],
-                  y1: ["0%", "100%"],
-                  y2: ["0%", timing.y2End],
-                }}
-                transition={{
-                  duration: timing.duration,
-                  ease: "easeInOut",
-                  repeat: Infinity,
-                  delay: timing.delay,
-                }}
-              >
-                <stop stopColor={colorFrom} stopOpacity="0" />
-                <stop stopColor={colorFrom} />
-                <stop offset="35%" stopColor={colorVia} />
-                <stop offset="100%" stopColor={colorTo} stopOpacity="0" />
-              </motion.linearGradient>
-            );
-          })}
+            },
+          )}
 
           <radialGradient
-            id="paint0_radial_beams"
-            cx="0"
-            cy="0"
-            r="1"
-            gradientUnits="userSpaceOnUse"
-            gradientTransform="translate(352 34) rotate(90) scale(555 1560.62)"
+            id={trackGradientId}
+            cx="50%"
+            cy="50%"
+            r="75%"
+            gradientUnits="objectBoundingBox"
           >
-            <stop offset="0.06" stopColor="var(--control)" />
-            <stop offset="0.25" stopColor="var(--line)" />
-            <stop offset="0.45" stopColor="var(--line)" stopOpacity="0" />
+            <stop offset="0%" stopColor={palette.track} stopOpacity="1" />
+            <stop offset="65%" stopColor={palette.track} stopOpacity="0.6" />
+            <stop offset="100%" stopColor={palette.track} stopOpacity="0.22" />
           </radialGradient>
         </defs>
       </svg>

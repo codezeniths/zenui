@@ -667,7 +667,7 @@ const requireShowcase =
 for (const path of globSync("src/components/*/*/index.ts")) {
   if (/[/\\]_shared[/\\]/.test(path)) continue;
   const dir = dirname(path);
-  for (const kind of ["base", "showcase", "effects", "widgets"]) {
+  for (const kind of ["base", "showcase", "widgets"]) {
     const folder = dir + "/" + kind;
     const required =
       (kind === "base" && requireBaseStories) ||

@@ -80,7 +80,7 @@ export function MagicCard(props: MagicCardProps) {
     gradientColor,
     gradientOpacity = 0.8,
     gradientFrom,
-    gradientTo = "secondary",
+    gradientTo,
     borderColor = "var(--line)",
     mode = "gradient",
     variant = "default",
@@ -100,15 +100,19 @@ export function MagicCard(props: MagicCardProps) {
     gradientFrom ?? tone,
     resolvedPrimary,
   );
-  const resolvedTo = resolveCardToneColor(gradientTo, "var(--secondary)");
+  const resolvedTo = gradientTo
+    ? resolveCardToneColor(gradientTo, resolvedPrimary)
+    : toneAlpha(resolvedPrimary, 55);
   const resolvedGradientColor = gradientColor ?? toneAlpha(resolvedPrimary, 22);
 
   const glowFrom = isOrbMode(props)
     ? resolveCardToneColor(props.glowFrom ?? tone, resolvedPrimary)
     : resolvedPrimary;
   const glowTo = isOrbMode(props)
-    ? resolveCardToneColor(props.glowTo ?? tone, "var(--primary-muted)")
-    : "var(--secondary)";
+    ? props.glowTo
+      ? resolveCardToneColor(props.glowTo, resolvedPrimary)
+      : toneAlpha(glowFrom, 55)
+    : resolvedTo;
   const glowSize = isOrbMode(props) ? (props.glowSize ?? 280) : 280;
   const glowBlur = isOrbMode(props) ? (props.glowBlur ?? 52) : 52;
   const glowOpacity = isOrbMode(props) ? (props.glowOpacity ?? 0.6) : 0.6;
@@ -187,11 +191,20 @@ export function MagicCard(props: MagicCardProps) {
   useEffect(() => {
     if (mode === "orb") {
       centerOrbAtRest();
-      orbVisible.set(glowOpacity * 0.45);
+      if (prefersReducedMotion) {
+        orbVisible.jump(glowOpacity * 0.45);
+      } else {
+        orbVisible.set(glowOpacity * 0.45);
+      }
     } else {
       const off = -gradientSize;
       mouseX.set(off);
       mouseY.set(off);
+      if (prefersReducedMotion) {
+        orbVisible.jump(0);
+      } else {
+        orbVisible.set(0);
+      }
     }
   }, [
     centerOrbAtRest,
@@ -201,6 +214,7 @@ export function MagicCard(props: MagicCardProps) {
     mouseX,
     mouseY,
     orbVisible,
+    prefersReducedMotion,
   ]);
 
   useEffect(() => {
@@ -302,7 +316,7 @@ export function MagicCard(props: MagicCardProps) {
           {mode === "orb" && (
             <motion.div
               aria-hidden="true"
-              className="z-base pointer-events-none absolute top-0 left-0 rounded-full"
+              className="z-base pointer-events-none absolute top-0 left-0 rounded-full mix-blend-normal dark:mix-blend-screen"
               style={{
                 width: glowSize,
                 height: glowSize,
@@ -312,7 +326,7 @@ export function MagicCard(props: MagicCardProps) {
                 translateY: "-50%",
                 filter: `blur(${glowBlur}px)`,
                 opacity: orbVisible,
-                background: `radial-gradient(circle at 42% 38%, ${toneAlpha(glowFrom, 40)} 0%, ${toneAlpha(glowTo, 52)} 46%, transparent 76%)`,
+                background: `radial-gradient(circle at 42% 38%, ${toneAlpha(glowFrom, 44)} 0%, ${glowTo} 46%, transparent 76%)`,
               }}
             />
           )}

@@ -4,23 +4,56 @@ import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 
-import { cn } from "#lib/cn";
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 
 import { useReducedMotion } from "./_shared/use-reduced-motion";
+
+export const MASK_CONTAINER_NEUTRALS = ["default"] as const;
+export type MaskContainerNeutral = (typeof MASK_CONTAINER_NEUTRALS)[number];
+
+export const MASK_CONTAINER_VARIANTS = [
+  ...MASK_CONTAINER_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type MaskContainerVariant = MaskContainerNeutral | ColorRole;
+
+const REVEAL_VARIANT_CLASSES: Record<MaskContainerVariant, string> = {
+  default: "bg-primary text-primary-foreground",
+  primary: "bg-primary text-primary-foreground",
+  secondary: "bg-secondary text-secondary-foreground",
+  success: "bg-success text-success-foreground",
+  warning: "bg-warning text-warning-foreground",
+  info: "bg-info text-info-foreground",
+  destructive: "bg-destructive text-destructive-foreground",
+  rose: "bg-rose text-rose-foreground",
+  orange: "bg-orange text-orange-foreground",
+  amber: "bg-amber text-amber-foreground",
+  gold: "bg-gold text-gold-foreground",
+  olive: "bg-olive text-olive-foreground",
+  emerald: "bg-emerald text-emerald-foreground",
+  teal: "bg-teal text-teal-foreground",
+  cyan: "bg-cyan text-cyan-foreground",
+  indigo: "bg-indigo text-indigo-foreground",
+  violet: "bg-violet text-violet-foreground",
+  fuchsia: "bg-fuchsia text-fuchsia-foreground",
+};
 
 export interface MaskContainerProps extends ComponentProps<"div"> {
   /** Text or content displayed on the base resting layer. */
   children?: ReactNode;
   /** Hidden content revealed through the circular mask spotlight. */
   revealText?: ReactNode;
-  /** Rest mask size in pixels. @defaultValue 32 */
+  /** Semantic color role for the revealed surface layer. @defaultValue "default" */
+  variant?: MaskContainerVariant;
+  /** Rest mask size in pixels. @defaultValue 0 */
   size?: number;
-  /** Expanded reveal mask radius in pixels on pointer hover. @defaultValue 560 */
+  /** Expanded reveal mask radius in pixels on pointer hover. @defaultValue 480 */
   revealSize?: number;
   /** Custom SVG mask URL or inline SVG data-uri. Defaults to embedded circular mask. */
   maskImage?: string;
-  /** Custom class name for the revealed layer inside the mask aperture. @defaultValue "bg-primary text-primary-foreground" */
-  revealClassName?: string;
+  /** Optional custom class name overriding the revealed layer surface pair. */
+  revealClassName?: string | undefined;
   className?: string;
 }
 
@@ -28,14 +61,15 @@ const DEFAULT_MASK =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='black'/></svg>\")";
 
 /**
- * Interactive cursor-tracking mask container revealing hidden layered content
- * through an aperture on hover with clean occlusion.
+ * Interactive pointer-tracking mask container revealing hidden layered content
+ * through an aperture on hover/touch with clean occlusion.
  */
 export function MaskContainer({
   children,
   revealText,
-  size = 32,
-  revealSize = 560,
+  variant = "default",
+  size = 0,
+  revealSize = 480,
   maskImage = DEFAULT_MASK,
   revealClassName,
   className,
@@ -43,7 +77,7 @@ export function MaskContainer({
   ...props
 }: MaskContainerProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [mousePosition, setMousePosition] = useState<{
+  const [pointerPos, setPointerPos] = useState<{
     x: number;
     y: number;
   } | null>(null);
@@ -63,52 +97,57 @@ export function MaskContainer({
     const el = containerRef.current;
     if (!el) return;
 
-    const handleMouseMove = (event: MouseEvent) => {
+    const handlePointerMove = (event: PointerEvent) => {
       const rect = el.getBoundingClientRect();
-      setMousePosition({
+      setPointerPos({
         x: event.clientX - rect.left,
         y: event.clientY - rect.top,
       });
       setIsHovered(true);
     };
 
-    const handleMouseLeave = () => {
+    const handlePointerLeave = () => {
       setIsHovered(false);
     };
 
-    el.addEventListener("mousemove", handleMouseMove);
-    el.addEventListener("mouseleave", handleMouseLeave);
+    el.addEventListener("pointermove", handlePointerMove);
+    el.addEventListener("pointerleave", handlePointerLeave);
 
     return () => {
-      el.removeEventListener("mousemove", handleMouseMove);
-      el.removeEventListener("mouseleave", handleMouseLeave);
+      el.removeEventListener("pointermove", handlePointerMove);
+      el.removeEventListener("pointerleave", handlePointerLeave);
     };
   }, []);
 
   const currentMaskSize = isHovered ? revealSize : size;
-  const maskPosition = mousePosition
-    ? `${mousePosition.x - currentMaskSize / 2}px ${mousePosition.y - currentMaskSize / 2}px`
+  const maskPosition = pointerPos
+    ? `${pointerPos.x - currentMaskSize / 2}px ${pointerPos.y - currentMaskSize / 2}px`
     : "50% 50%";
+
+  const revealClasses =
+    revealClassName ??
+    REVEAL_VARIANT_CLASSES[variant] ??
+    REVEAL_VARIANT_CLASSES.default;
 
   return (
     <div
       ref={setRef}
       data-effect="mask-container"
       className={cn(
-        "bg-background text-foreground-emphasis relative flex min-h-125 w-full items-center justify-center overflow-hidden transition-colors duration-300",
+        "bg-background text-foreground relative flex size-full items-center justify-center overflow-hidden transition-colors duration-300",
         className,
       )}
       {...props}
     >
-      <div className="z-base text-foreground-muted relative flex size-full items-center justify-center px-6 text-center text-3xl font-semibold tracking-tight select-none sm:text-5xl">
-        <div className="mx-auto max-w-4xl">{children}</div>
+      <div className="z-base relative flex size-full items-center justify-center px-6 text-center select-none">
+        {children}
       </div>
 
       <motion.div
         aria-hidden="true"
         className={cn(
-          "z-raised bg-primary text-primary-foreground pointer-events-none absolute inset-0 flex size-full items-center justify-center overflow-hidden",
-          revealClassName,
+          "z-raised pointer-events-none absolute inset-0 flex size-full items-center justify-center overflow-hidden px-6 text-center",
+          revealClasses,
         )}
         style={{
           maskImage,
@@ -122,7 +161,7 @@ export function MaskContainer({
         }}
         transition={{
           maskSize: {
-            duration: prefersReducedMotion ? 0 : 0.35,
+            duration: prefersReducedMotion ? 0 : 0.32,
             ease: "easeOut",
           },
           maskPosition: {
@@ -131,7 +170,7 @@ export function MaskContainer({
           },
         }}
       >
-        <div className="z-base pointer-events-auto relative mx-auto max-w-4xl px-6 text-center text-3xl font-semibold tracking-tight sm:text-5xl">
+        <div className="pointer-events-auto relative">
           {revealText ?? children}
         </div>
       </motion.div>

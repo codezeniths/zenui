@@ -215,11 +215,14 @@ export interface MorphToastAction {
   onClick: () => void;
 }
 
+export type MorphToastVariant =
+  Exclude<ToastVariant, "left-accent"> | "direction-accent";
+
 export interface MorphToastProps {
   id: string | number;
   title?: ReactNode | undefined;
   description?: ReactNode | undefined;
-  variant?: ToastVariant | undefined;
+  variant?: MorphToastVariant | undefined;
   color?: MorphToastColor | undefined;
   state?: MorphToastState | undefined;
   position?: ToastPosition | undefined;
@@ -254,6 +257,14 @@ export function getMorphPillAlign(
 
 export function getMorphExpandEdge(pos: ToastPosition): "top" | "bottom" {
   return pos.startsWith("top") ? "bottom" : "top";
+}
+
+/**
+ * Returns the pill's outer anchor edge where the direction-aware accent bar sits
+ * (`top` for `top-*` positions that expand downward, `bottom` for `bottom-*`).
+ */
+export function getMorphAccentEdge(pos: ToastPosition): "top" | "bottom" {
+  return pos.startsWith("top") ? "top" : "bottom";
 }
 
 function getMorphStateIcon(
@@ -351,7 +362,7 @@ interface MorphSurfaceTheme {
 }
 
 function resolveMorphSurfaceTheme(
-  variant: ToastVariant = "tint",
+  variant: MorphToastVariant = "tint",
   color: MorphToastColor = "primary",
   gradId: string,
 ): MorphSurfaceTheme {
@@ -424,9 +435,9 @@ function resolveMorphSurfaceTheme(
     };
   }
 
-  if (variant === "left-accent") {
+  if (variant === "direction-accent") {
     return {
-      svgFill: "var(--popover)",
+      svgFill: `color-mix(in oklab, ${roleColor} 6%, var(--popover))`,
       useGradient: false,
       gradStops: glassStops,
       canvasFilterShadow:
@@ -484,7 +495,7 @@ interface MorphView {
   description?: ReactNode | undefined;
   state: MorphToastState;
   color: MorphToastColor;
-  variant: ToastVariant;
+  variant: MorphToastVariant;
   icon?: ReactNode | null | undefined;
   action?: MorphToastAction | undefined;
 }
@@ -603,6 +614,7 @@ export const MorphToast = memo(function MorphToast({
   const resolvedPosition = position ?? detectedPos;
   const pillAlign = getMorphPillAlign(resolvedPosition);
   const expandEdge = getMorphExpandEdge(resolvedPosition);
+  const accentEdge = getMorphAccentEdge(resolvedPosition);
 
   const hasDesc = Boolean(view.description) || Boolean(view.action);
   const isLoading = view.state === "loading";
@@ -617,6 +629,8 @@ export const MorphToast = memo(function MorphToast({
   const safeId = String(id).replace(/[^a-zA-Z0-9_-]/g, "_");
   const filterId = `morph-gooey-${uid}-${safeId}`;
   const gradId = `morph-grad-${uid}-${safeId}`;
+  const accentGradId = `morph-accent-grad-${uid}-${safeId}`;
+  const accentGlowFilterId = `morph-accent-glow-filter-${uid}-${safeId}`;
 
   const resolvedRoundness = Math.max(0, roundness ?? MORPH_DEFAULT_ROUNDNESS);
   const blur = resolvedRoundness * MORPH_BLUR_RATIO;
@@ -882,6 +896,61 @@ export const MorphToast = memo(function MorphToast({
         ? (MORPH_WIDTH - resolvedPillWidth) / 2
         : 0;
 
+  // Build a slim, gently bending contour-hugging SVG path following the
+  // pill's actual rounded shoulder at the active anchor edge & alignment.
+  const accentGeometry = useMemo(() => {
+    const pad = 1.25;
+    const r = Math.min(
+      resolvedRoundness,
+      Math.min(resolvedPillWidth, MORPH_HEIGHT) / 2,
+    );
+    const arcR = Math.max(0, Math.min(r, 18));
+    const tailLen = Math.min(
+      Math.max(42, resolvedPillWidth * 0.56),
+      Math.max(42, resolvedPillWidth - 16),
+    );
+    const isTop = accentEdge === "top";
+    const yRim = isTop ? pad : 20 - pad;
+    const yDrop = (d: number) => (isTop ? yRim + d : yRim - d);
+
+    if (pillAlign === "left") {
+      const shoulder = Math.min(arcR * 0.78, 12);
+      const xStart = pillX + pad;
+      const xCorner = pillX + arcR;
+      const xEnd = Math.min(pillX + resolvedPillWidth - 6, xStart + tailLen);
+      const d =
+        arcR >= 4
+          ? `M ${xStart.toFixed(1)} ${yDrop(shoulder).toFixed(1)} Q ${xStart.toFixed(1)} ${yRim.toFixed(1)} ${xCorner.toFixed(1)} ${yRim.toFixed(1)} L ${xEnd.toFixed(1)} ${yRim.toFixed(1)}`
+          : `M ${xStart.toFixed(1)} ${yRim.toFixed(1)} L ${xEnd.toFixed(1)} ${yRim.toFixed(1)}`;
+      return { d, fadeMode: "left" as const };
+    }
+
+    if (pillAlign === "right") {
+      const shoulder = Math.min(arcR * 0.78, 12);
+      const xEnd = pillX + resolvedPillWidth - pad;
+      const xCorner = pillX + resolvedPillWidth - arcR;
+      const xStart = Math.max(pillX + 6, xEnd - tailLen);
+      const d =
+        arcR >= 4
+          ? `M ${xStart.toFixed(1)} ${yRim.toFixed(1)} L ${xCorner.toFixed(1)} ${yRim.toFixed(1)} Q ${xEnd.toFixed(1)} ${yRim.toFixed(1)} ${xEnd.toFixed(1)} ${yDrop(shoulder).toFixed(1)}`
+          : `M ${xStart.toFixed(1)} ${yRim.toFixed(1)} L ${xEnd.toFixed(1)} ${yRim.toFixed(1)}`;
+      return { d, fadeMode: "right" as const };
+    }
+
+    // Center: symmetric compact rim arc gently dipping at both ends.
+    const cx = pillX + resolvedPillWidth / 2;
+    const span = Math.min(
+      Math.max(46, resolvedPillWidth * 0.52),
+      Math.max(46, resolvedPillWidth - 20),
+    );
+    const x0 = cx - span / 2;
+    const x1 = cx + span / 2;
+    const bend = Math.min(arcR * 0.28, 3.5);
+    const inset = Math.min(12, span * 0.22);
+    const d = `M ${x0.toFixed(1)} ${yDrop(bend).toFixed(1)} Q ${(x0 + inset * 0.4).toFixed(1)} ${yRim.toFixed(1)} ${(x0 + inset).toFixed(1)} ${yRim.toFixed(1)} L ${(x1 - inset).toFixed(1)} ${yRim.toFixed(1)} Q ${(x1 - inset * 0.4).toFixed(1)} ${yRim.toFixed(1)} ${x1.toFixed(1)} ${yDrop(bend).toFixed(1)}`;
+    return { d, fadeMode: "center" as const };
+  }, [accentEdge, pillAlign, pillX, resolvedPillWidth, resolvedRoundness]);
+
   const surfaceTheme = useMemo(
     () => resolveMorphSurfaceTheme(view.variant, view.color, gradId),
     [view.variant, view.color, gradId],
@@ -1107,38 +1176,148 @@ export const MorphToast = memo(function MorphToast({
                 transition={bodyTransition}
               />
             </g>
-            {surfaceTheme.accentBarColor && (
-              <motion.rect
-                aria-hidden="true"
-                x={0}
-                y={
-                  open
-                    ? expandEdge === "top"
-                      ? svgHeight - expanded
-                      : 0
-                    : pillAnimate.y
-                }
-                width={4}
-                height={open ? expanded : MORPH_HEIGHT}
-                rx={2}
-                ry={2}
-                fill={surfaceTheme.accentBarColor}
-                initial={false}
-                animate={{
-                  x: open ? 0 : pillX,
-                  height: open ? expanded : MORPH_HEIGHT,
-                  y:
-                    open && expandEdge === "top"
-                      ? svgHeight - expanded
-                      : open
-                        ? 0
-                        : pillAnimate.y,
-                }}
-                transition={pillTransition}
-              />
-            )}
           </svg>
         </div>
+
+        {/* Subtle Glowing Curved Direction-Accent Rim Overlay (above surface) */}
+        {surfaceTheme.accentBarColor && (
+          <svg
+            aria-hidden="true"
+            width={MORPH_WIDTH}
+            height={20}
+            viewBox={`0 0 ${MORPH_WIDTH} 20`}
+            className={cn(
+              "z-decor pointer-events-none absolute left-0 block overflow-visible",
+              accentEdge === "top" ? "top-0" : "bottom-0",
+            )}
+          >
+            <defs>
+              <linearGradient
+                id={accentGradId}
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="0%"
+              >
+                {accentGeometry.fadeMode === "left" ? (
+                  <>
+                    <stop
+                      offset="0%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="0.1"
+                    />
+                    <stop
+                      offset="24%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="1"
+                    />
+                    <stop
+                      offset="68%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="0.55"
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="0"
+                    />
+                  </>
+                ) : accentGeometry.fadeMode === "right" ? (
+                  <>
+                    <stop
+                      offset="0%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="0"
+                    />
+                    <stop
+                      offset="32%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="0.55"
+                    />
+                    <stop
+                      offset="76%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="1"
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="0.1"
+                    />
+                  </>
+                ) : (
+                  <>
+                    <stop
+                      offset="0%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="0"
+                    />
+                    <stop
+                      offset="25%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="0.72"
+                    />
+                    <stop
+                      offset="50%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="1"
+                    />
+                    <stop
+                      offset="75%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="0.72"
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={surfaceTheme.accentBarColor}
+                      stopOpacity="0"
+                    />
+                  </>
+                )}
+              </linearGradient>
+              <filter
+                id={accentGlowFilterId}
+                x="-20%"
+                y="-60%"
+                width="140%"
+                height="220%"
+              >
+                <feGaussianBlur stdDeviation="2.6" />
+              </filter>
+            </defs>
+
+            {/* Soft luminous aura following the curved shoulder contour */}
+            <motion.path
+              aria-hidden="true"
+              data-morph-accent-glow
+              d={accentGeometry.d}
+              fill="none"
+              stroke={`url(#${accentGradId})`}
+              strokeWidth={4}
+              strokeOpacity={0.5}
+              strokeLinecap="round"
+              filter={`url(#${accentGlowFilterId})`}
+              initial={false}
+              animate={{ d: accentGeometry.d }}
+              transition={pillTransition}
+            />
+            {/* Slim crisp glowing accent core */}
+            <motion.path
+              aria-hidden="true"
+              data-morph-accent
+              data-accent-edge={accentEdge}
+              data-accent-align={pillAlign}
+              d={accentGeometry.d}
+              fill="none"
+              stroke={`url(#${accentGradId})`}
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              initial={false}
+              animate={{ d: accentGeometry.d }}
+              transition={pillTransition}
+            />
+          </svg>
+        )}
 
         {/* Morphing Header Pill Content */}
         <div

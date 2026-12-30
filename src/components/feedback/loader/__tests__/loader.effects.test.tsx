@@ -15,13 +15,18 @@ vi.mock("motion/react", async (importOriginal) => {
 });
 
 import {
-  IsometricLoader,
-  IsometricSlidingBlocksLoader,
-} from "../effects/isometric-loader";
-import { DeployLoader } from "../effects/deploy-loader";
-import { DestructiveLoader } from "../effects/destructive-loader";
-import type { LoaderEffectColor } from "../effects/_shared/loader-colors";
-import { MigrationLoader } from "../effects/migration-loader";
+  LOADER_COLOR_ROLES,
+  type LoaderEffectColor,
+} from "../effects/_shared/loader-colors";
+import {
+  TILE_SHIFT_FINISHES,
+  TileShiftLoader,
+} from "../effects/tile-shift-loader";
+import {
+  WORKFLOW_LOADER_VARIANTS,
+  WorkflowLoader,
+} from "../effects/workflow-loader";
+import { GyroLoader } from "../effects/gyro-loader";
 
 function renderWithMotion(ui: React.ReactElement) {
   return render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
@@ -29,61 +34,37 @@ function renderWithMotion(ui: React.ReactElement) {
 
 const EFFECT_CASES = [
   {
-    name: "DeployLoader",
-    effect: "deploy",
+    name: "WorkflowLoader",
+    effect: "workflow",
     renderEl: (props: {
       ref?: React.Ref<HTMLDivElement>;
       className?: string;
       label?: string;
-    }) => <DeployLoader {...props} />,
+    }) => <WorkflowLoader {...props} />,
   },
   {
-    name: "DestructiveLoader",
-    effect: "destructive",
+    name: "GyroLoader",
+    effect: "gyro",
     renderEl: (props: {
       ref?: React.Ref<HTMLDivElement>;
       className?: string;
       label?: string;
-    }) => <DestructiveLoader {...props} />,
+    }) => <GyroLoader title="" subtitle="" {...props} />,
   },
   {
-    name: "IsometricLoader",
-    effect: "isometric",
+    name: "TileShiftLoader",
+    effect: "tile-shift",
     renderEl: (props: {
       ref?: React.Ref<HTMLDivElement>;
       className?: string;
       label?: string;
-    }) => <IsometricLoader {...props} />,
-  },
-  {
-    name: "MigrationLoader",
-    effect: "migration",
-    renderEl: (props: {
-      ref?: React.Ref<HTMLDivElement>;
-      className?: string;
-      label?: string;
-    }) => <MigrationLoader {...props} />,
+    }) => <TileShiftLoader {...props} />,
   },
 ] as const;
 
-const ALL_17_COLORS: readonly LoaderEffectColor[] = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "info",
-  "destructive",
-  "rose",
-  "orange",
-  "amber",
-  "gold",
-  "olive",
-  "emerald",
-  "teal",
-  "cyan",
-  "indigo",
-  "violet",
-  "fuchsia",
+const ALL_COLORS: readonly LoaderEffectColor[] = [
+  ...LOADER_COLOR_ROLES,
+  "neutral",
 ];
 
 afterEach(() => {
@@ -139,35 +120,45 @@ describe("Loader effect contract suite", () => {
 });
 
 describe("Loader effect behaviors & cleanup", () => {
-  it("supports inline mode for DeployLoader, DestructiveLoader, and MigrationLoader", async () => {
-    const ref = createRef<HTMLDivElement>();
-    const { container } = renderWithMotion(
-      <div>
-        <DeployLoader ref={ref} mode="inline" label="Inline deploy" />
-        <DestructiveLoader mode="inline" label="Inline purge" />
-        <MigrationLoader mode="inline" label="Inline migration" />
-      </div>,
+  it("renders all 18 WorkflowLoader variants in overlay and inline modes", () => {
+    const { rerender } = renderWithMotion(
+      <WorkflowLoader variant="primary" label="Workflow test" />,
     );
+    for (const variant of WORKFLOW_LOADER_VARIANTS) {
+      rerender(
+        <MotionConfig reducedMotion="always">
+          <WorkflowLoader
+            variant={variant}
+            mode="overlay"
+            label={`OV ${variant}`}
+          />
+        </MotionConfig>,
+      );
+      expect(
+        screen.getByRole("status", { name: `OV ${variant}` }),
+      ).toHaveAttribute("data-variant", variant);
 
-    const deploy = screen.getByRole("status", { name: "Inline deploy" });
-    expect(deploy).toHaveAttribute("data-mode", "inline");
-    expect(deploy).toHaveAttribute("data-slot", "loader");
-    expect(ref.current).toBe(deploy);
-
-    expect(
-      screen.getByRole("status", { name: "Inline purge" }),
-    ).toHaveAttribute("data-mode", "inline");
-    expect(
-      screen.getByRole("status", { name: "Inline migration" }),
-    ).toHaveAttribute("data-mode", "inline");
-    expect(await axe(container)).toHaveNoViolations();
+      rerender(
+        <MotionConfig reducedMotion="always">
+          <WorkflowLoader
+            variant={variant}
+            mode="inline"
+            label={`IN ${variant}`}
+          />
+        </MotionConfig>,
+      );
+      const inline = screen.getByRole("status", { name: `IN ${variant}` });
+      expect(inline).toHaveAttribute("data-mode", "inline");
+      expect(inline).toHaveAttribute("data-variant", variant);
+    }
   });
 
-  it("cycles overlay steps and cleans up interval timers on unmount", () => {
+  it("cycles WorkflowLoader steps and cleans up timers on unmount", () => {
     vi.useFakeTimers();
 
     const deploy = renderWithMotion(
-      <DeployLoader
+      <WorkflowLoader
+        variant="success"
         steps={["Deploy step 1", "Deploy step 2"]}
         stepInterval={500}
       />,
@@ -180,22 +171,9 @@ describe("Loader effect behaviors & cleanup", () => {
     deploy.unmount();
     expect(vi.getTimerCount()).toBe(0);
 
-    const purge = renderWithMotion(
-      <DestructiveLoader
-        steps={["Purge step 1", "Purge step 2"]}
-        stepInterval={400}
-      />,
-    );
-    expect(screen.getByText("Purge step 1")).toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime(400);
-    });
-    expect(screen.getByText("Purge step 2")).toBeInTheDocument();
-    purge.unmount();
-    expect(vi.getTimerCount()).toBe(0);
-
     const migration = renderWithMotion(
-      <MigrationLoader
+      <WorkflowLoader
+        variant="warning"
         hint="Keep window open"
         steps={["Migrate step 1", "Migrate step 2"]}
         stepInterval={300}
@@ -211,100 +189,65 @@ describe("Loader effect behaviors & cleanup", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("exports IsometricSlidingBlocksLoader alias and scales with size/duration", () => {
-    expect(IsometricSlidingBlocksLoader).toBe(IsometricLoader);
-    renderWithMotion(
-      <IsometricLoader size="lg" duration={3.2} label="Scaled iso" />,
+  it("renders GyroLoader exact 4 conic rings and supports speed override", () => {
+    const { container } = renderWithMotion(<GyroLoader size="lg" speed={2} />);
+    expect(screen.getByText("Configuring environment...")).toBeInTheDocument();
+    const rings = container.querySelectorAll(".rounded-full");
+    expect(rings.length).toBe(4);
+    expect((rings[0] as HTMLElement).style.animationDuration).toBe("2s");
+  });
+
+  it("renders only the 5 active TileShiftLoader tiles and all 3 finishes", () => {
+    const { rerender } = renderWithMotion(
+      <TileShiftLoader
+        size="lg"
+        finish="matte"
+        duration={3.2}
+        label="Tile shift"
+      />,
     );
-    const status = screen.getByRole("status", { name: "Scaled iso" });
-    expect(status).toHaveClass("zen-isometric-loader-stage");
-    expect(
-      status.querySelector(".zen-isometric-loader-box"),
-    ).toBeInTheDocument();
+    const status = screen.getByRole("status", { name: "Tile shift" });
+    expect(status).toHaveClass("zen-tile-shift-stage");
+    expect(status.querySelectorAll(".zen-tile")).toHaveLength(5);
+    expect(status.querySelectorAll(".zen-tile-slot")).toHaveLength(0);
     for (let i = 1; i <= 5; i++) {
-      expect(status.querySelector(`.zen-iso-square${i}`)).toBeInTheDocument();
+      expect(status.querySelector(`.zen-tile-square${i}`)).toBeInTheDocument();
     }
     expect(status.style.getPropertyValue("--loader-duration")).toBe("3.2s");
-    expect(status.style.getPropertyValue("--loader-square")).toBe("32px");
-    expect(status.style.getPropertyValue("--loader-offset")).toBe("49px");
-    expect(status.style.getPropertyValue("--loader-depth")).toBe("7px");
-    expect(status.style.getPropertyValue("--loader-color-base")).toBe(
-      "var(--primary)",
-    );
+
+    for (const finish of TILE_SHIFT_FINISHES) {
+      rerender(
+        <MotionConfig reducedMotion="always">
+          <TileShiftLoader finish={finish} label="Tile shift" />
+        </MotionConfig>,
+      );
+      expect(
+        screen.getByRole("status", { name: "Tile shift" }),
+      ).toHaveAttribute("data-finish", finish);
+    }
   });
 
-  it("applies CSS animation classes when motion is allowed and omits them under reduced motion", () => {
-    mockReducedMotion = false;
-    const { container, rerender } = render(
-      <DeployLoader label="Active deploy" />,
-    );
-    expect(container.querySelector(".zen-loader-conic")).toBeInTheDocument();
-    expect(
-      container.querySelector(".zen-loader-dash-reverse"),
-    ).toBeInTheDocument();
-
-    rerender(<MigrationLoader label="Active migration" />);
-    expect(container.querySelector(".zen-loader-radar")).toBeInTheDocument();
-    expect(container.querySelector(".zen-loader-dash")).toBeInTheDocument();
-
-    rerender(<DestructiveLoader label="Active purge" />);
-    expect(container.querySelector(".zen-loader-conic")).toBeInTheDocument();
-    expect(
-      container.querySelector(".zen-loader-core-pulse"),
-    ).toBeInTheDocument();
-
-    mockReducedMotion = true;
-    rerender(<MigrationLoader label="Reduced migration" />);
-    expect(
-      container.querySelector(".zen-loader-radar"),
-    ).not.toBeInTheDocument();
-    expect(container.querySelector(".zen-loader-dash")).not.toBeInTheDocument();
-    expect(
-      container.querySelector(".zen-loader-core-pulse"),
-    ).not.toBeInTheDocument();
-  });
-
-  it("supports all 17 palette roles across all four loader effects", () => {
+  it("supports all 17 color roles plus neutral across all three loader effects", () => {
     const { rerender } = renderWithMotion(
-      <IsometricLoader color="primary" label="Color iso" />,
+      <TileShiftLoader color="primary" label="Color tile" />,
     );
-
-    for (const color of ALL_17_COLORS) {
+    for (const color of ALL_COLORS) {
       rerender(
         <MotionConfig reducedMotion="always">
-          <IsometricLoader color={color} label="Color iso" />
-        </MotionConfig>,
-      );
-      expect(screen.getByRole("status", { name: "Color iso" })).toHaveAttribute(
-        "data-color",
-        color,
-      );
-
-      rerender(
-        <MotionConfig reducedMotion="always">
-          <DeployLoader mode="inline" color={color} label="Color deploy" />
+          <TileShiftLoader color={color} label="Color tile" />
         </MotionConfig>,
       );
       expect(
-        screen.getByRole("status", { name: "Color deploy" }),
+        screen.getByRole("status", { name: "Color tile" }),
       ).toHaveAttribute("data-color", color);
 
       rerender(
         <MotionConfig reducedMotion="always">
-          <DestructiveLoader mode="inline" color={color} label="Color purge" />
+          <GyroLoader color={color} title="" subtitle="" label="Color gyro" />
         </MotionConfig>,
       );
       expect(
-        screen.getByRole("status", { name: "Color purge" }),
-      ).toHaveAttribute("data-color", color);
-
-      rerender(
-        <MotionConfig reducedMotion="always">
-          <MigrationLoader mode="inline" color={color} label="Color migrate" />
-        </MotionConfig>,
-      );
-      expect(
-        screen.getByRole("status", { name: "Color migrate" }),
+        screen.getByRole("status", { name: "Color gyro" }),
       ).toHaveAttribute("data-color", color);
     }
   });

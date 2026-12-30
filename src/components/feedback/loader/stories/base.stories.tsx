@@ -17,11 +17,22 @@ const COLORS: ReadonlyArray<{
   caption: string;
 }> = [
   { tone: "primary", label: "Primary", caption: "Default brand arc" },
+  { tone: "secondary", label: "Secondary", caption: "Supporting hierarchy" },
   { tone: "success", label: "Success", caption: "Deploy & healthy ops" },
   { tone: "warning", label: "Warning", caption: "Migration & caution" },
   { tone: "destructive", label: "Destructive", caption: "Purge & erasure" },
   { tone: "info", label: "Info", caption: "Sync & telemetry" },
+  { tone: "rose", label: "Rose", caption: "Curation & favorites" },
+  { tone: "orange", label: "Orange", caption: "Build & pipeline" },
+  { tone: "amber", label: "Amber", caption: "Warm indexing" },
+  { tone: "gold", label: "Gold", caption: "Premium assets" },
+  { tone: "olive", label: "Olive", caption: "Archive tasks" },
+  { tone: "emerald", label: "Emerald", caption: "Verification" },
+  { tone: "teal", label: "Teal", caption: "Environment sync" },
+  { tone: "cyan", label: "Cyan", caption: "Stream & cache" },
+  { tone: "indigo", label: "Indigo", caption: "Analytics compute" },
   { tone: "violet", label: "Violet", caption: "Auxiliary tasks" },
+  { tone: "fuchsia", label: "Fuchsia", caption: "Media processing" },
   { tone: "neutral", label: "Neutral", caption: "Subtle resting state" },
 ];
 

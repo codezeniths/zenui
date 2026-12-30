@@ -5,6 +5,21 @@ export {
   StageItem,
   type StageProps,
 } from "../components/_shared/stage/stage";
+export {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectHero,
+  type BackgroundEffectHeroProps,
+  BackgroundEffectRoleSelect,
+  type BackgroundEffectRoleSelectProps,
+  BackgroundEffectStage,
+  type BackgroundEffectStageProps,
+  type BackgroundEffectTabOption,
+  BackgroundEffectTabs,
+  type BackgroundEffectTabsProps,
+  getBackgroundHeroButtonClasses,
+  resolveBadgeColor,
+} from "../components/_shared/stage/background-effect-stage";
 
 export function Section({
   title,

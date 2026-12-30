@@ -1,154 +1,186 @@
-import { Cpu, Layers, type LucideIcon, ShieldCheck, Zap } from "lucide-react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { useMemo, useState } from "react";
 
 import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import {
-  CarouselContent,
-  CarouselDots,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-  CarouselProgress,
-} from "../../index";
-import { Matrix, Section, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
-import { cn } from "#lib/cn";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
+import { CarouselContent, CarouselItem } from "../../index";
+import { cn, type ColorRole } from "#lib/cn";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
+import {
+  ARROWS_OPTIONS,
+  type CarouselArrowsMode,
+  CarouselBottomControls,
+  type CarouselDotsMode,
+  CarouselOverlayArrows,
+  CloudImageSlideCard,
+  DOTS_OPTIONS,
+  useWorkbenchCarousel,
+} from "../_shared/cloud-slide-card";
+import {
+  CAROUSEL_ROLE_THEMES,
+  CLOUD_CAROUSEL_SLIDES,
+} from "../_shared/cloud-slides";
 import { CubeCarousel } from "../../effects/cube-carousel";
 
-interface CubeFace {
-  id: string;
-  tag: string;
-  title: string;
-  description: string;
-  metric: string;
-  metricLabel: string;
-  icon: LucideIcon;
-  tone: "primary" | "info" | "success" | "violet";
-  iconClass: string;
-}
+const BRIGHTNESS_OPTIONS = [
+  { value: "0.35", label: "Subtle" },
+  { value: "0.65", label: "Balanced" },
+  { value: "0.9", label: "Deep" },
+] as const;
 
-const FACES: ReadonlyArray<CubeFace> = [
-  {
-    id: "edge",
-    tag: "Face 01",
-    title: "Edge propagation",
-    description:
-      "Anycast ingress balances requests across distributed clusters with minimal tail latency.",
-    metric: "12ms",
-    metricLabel: "Median p50",
-    icon: Zap,
-    tone: "primary",
-    iconClass: "bg-primary-subtle text-primary-ink border-line",
-  },
-  {
-    id: "tls",
-    tag: "Face 02",
-    title: "Automated mutual TLS",
-    description:
-      "Short-lived service identities rotate transparently across internal mesh nodes.",
-    metric: "100%",
-    metricLabel: "Encrypted",
-    icon: ShieldCheck,
-    tone: "success",
-    iconClass: "bg-success-subtle text-success-ink border-line",
-  },
-  {
-    id: "compute",
-    tag: "Face 03",
-    title: "Elastic burst pools",
-    description:
-      "Lightweight isolates scale out automatically in response to queue pressure.",
-    metric: "300ms",
-    metricLabel: "Cold boot",
-    icon: Cpu,
-    tone: "info",
-    iconClass: "bg-info-subtle text-info-ink border-line",
-  },
-  {
-    id: "mesh",
-    tag: "Face 04",
-    title: "Multi-zone replication",
-    description:
-      "Consensus-backed storage spans independent failure domains with health probes.",
-    metric: "99.99%",
-    metricLabel: "Target SLA",
-    icon: Layers,
-    tone: "violet",
-    iconClass: "bg-violet-subtle text-violet-ink border-line",
-  },
-];
+function CubeWorkbench() {
+  const [tone, setTone] = useState<ColorRole>("primary");
+  const [brightness, setBrightness] = useState<"0.35" | "0.65" | "0.9">("0.65");
+  const [shadow, setShadow] = useState(true);
+  const [arrows, setArrows] = useState<CarouselArrowsMode>("outside");
+  const [dotsVariant, setDotsVariant] = useState<CarouselDotsMode>("bullets");
+  const [loop, setLoop] = useState(true);
+  const [autoplay, setAutoplay] = useState(false);
 
-function FaceCard({
-  face,
-  compact = false,
-}: {
-  face: CubeFace;
-  compact?: boolean;
-}) {
-  const Icon = face.icon;
+  const { setApi, triggerAutoplayAdvance, autoplayPlugins } =
+    useWorkbenchCarousel(autoplay);
+  const opts = useMemo(() => ({ loop, align: "center" as const }), [loop]);
+  const theme = CAROUSEL_ROLE_THEMES[tone];
+
   return (
-    <Card
-      data-slide-target
-      className={cn(
-        "border-control bg-card flex h-full flex-col justify-between border",
-        compact ? "min-h-44" : "min-h-56",
-      )}
-    >
-      <CardHeader className="gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <div
-            className={cn(
-              "flex items-center justify-center rounded-lg border",
-              compact ? "size-8" : "size-10",
-              face.iconClass,
-            )}
-          >
-            <Icon
-              aria-hidden="true"
-              className={compact ? "size-4" : "size-5"}
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="overflow-x-hidden overflow-y-visible px-4 py-8 sm:px-8 sm:py-10"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<ColorRole>
+              label="Color role"
+              value={tone}
+              onValueChange={setTone}
             />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Face shading"
+              value={brightness}
+              options={BRIGHTNESS_OPTIONS}
+              onValueChange={setBrightness}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Arrows"
+              value={arrows}
+              options={ARROWS_OPTIONS}
+              onValueChange={setArrows}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Dots"
+              value={dotsVariant}
+              options={DOTS_OPTIONS}
+              onValueChange={setDotsVariant}
+            />
+            <BackgroundEffectDivider />
+            <div className="flex shrink-0 flex-col gap-1">
+              <Typography
+                as="span"
+                variant="fineprint"
+                className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+              >
+                Options
+              </Typography>
+              <div className="flex h-8 items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={shadow ? "secondary" : "outline"}
+                  aria-pressed={shadow}
+                  onClick={() => setShadow((prev) => !prev)}
+                >
+                  Shadow
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={loop ? "secondary" : "outline"}
+                  aria-pressed={loop}
+                  onClick={() => setLoop((prev) => !prev)}
+                >
+                  Loop
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={autoplay ? "secondary" : "outline"}
+                  aria-pressed={autoplay}
+                  onClick={() => {
+                    setAutoplay((prev) => {
+                      const next = !prev;
+                      if (next) triggerAutoplayAdvance();
+                      return next;
+                    });
+                  }}
+                >
+                  Autoplay
+                </Button>
+              </div>
+            </div>
           </div>
-          <Badge variant="tint" color={face.tone} size="sm">
-            {face.tag}
-          </Badge>
         </div>
-        <CardTitle as="h3" className={compact ? "text-base" : "text-lg"}>
-          {face.title}
-        </CardTitle>
-        {!compact && (
-          <CardDescription className="text-foreground-muted leading-relaxed">
-            {face.description}
-          </CardDescription>
+      }
+    >
+      <div
+        className={cn(
+          "mx-auto flex w-full max-w-lg items-center justify-center py-8",
+          arrows === "outside" ? "px-16 sm:px-20" : "px-2 sm:px-4",
         )}
-      </CardHeader>
-      <CardFooter className="border-line flex items-baseline justify-between gap-2 border-t pt-3">
-        <Typography
-          as="span"
-          className={cn(
-            "text-foreground-emphasis font-mono font-bold",
-            compact ? "text-base" : "text-xl",
-          )}
+      >
+        <CubeCarousel
+          setApi={setApi}
+          shadow={shadow}
+          brightnessModifier={Number(brightness)}
+          opts={opts}
+          plugins={autoplayPlugins}
+          className="w-80 max-w-full"
+          aria-label="Cloud platform cube carousel"
         >
-          {face.metric}
-        </Typography>
-        <Typography
-          as="span"
-          variant="caption"
-          className="text-foreground-muted"
-        >
-          {face.metricLabel}
-        </Typography>
-      </CardFooter>
-    </Card>
+          <CarouselContent className="h-80 w-80 max-w-full">
+            {CLOUD_CAROUSEL_SLIDES.slice(0, 4).map((slide) => (
+              <CarouselItem
+                key={slide.id}
+                className="flex h-80 w-80 basis-full justify-center"
+              >
+                <CloudImageSlideCard
+                  slide={slide}
+                  tone={tone}
+                  theme={theme}
+                  compact
+                  imageRatio={2.0}
+                  className="rounded-none"
+                />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+
+          <CarouselOverlayArrows
+            arrows={arrows}
+            theme={theme}
+            className="top-40"
+          />
+          <CarouselBottomControls
+            arrows={arrows}
+            dotsVariant={dotsVariant}
+            autoplay={autoplay}
+            theme={theme}
+            className="mt-12"
+          />
+        </CubeCarousel>
+      </div>
+    </BackgroundEffectStage>
   );
 }
 
@@ -156,21 +188,9 @@ const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "cube-carousel"),
   component: CubeCarousel,
   tags: ["!autodocs"],
-  args: {
-    shadow: true,
-    brightnessModifier: 0.7,
-    orientation: "horizontal",
-    opts: { loop: true, align: "center" },
-  },
-  argTypes: {
-    shadow: { control: "boolean" },
-    brightnessModifier: {
-      control: { type: "range", min: 0, max: 0.95, step: 0.05 },
-    },
-    orientation: { control: "select", options: ["horizontal", "vertical"] },
-    opts: { control: "object" },
-    plugins: { control: false },
-    setApi: { control: false },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -178,176 +198,18 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Cube Carousel",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="CubeCarousel"
-        title="Interactive Playground"
-        description="Four-sided 3D rotating cube carousel with dynamic face shading and an optional semantic scrim floor shadow."
-        specs={["data-effect=cube", "perspective: 1200px", "floor shadow"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-sm pb-8">
-          <CubeCarousel
-            key={`${String(args.shadow)}-${args.brightnessModifier}-${String(args.opts?.loop)}`}
-            {...args}
-            aria-label="Cube carousel playground"
-          >
-            <CarouselContent>
-              {FACES.map((face) => (
-                <CarouselItem key={face.id}>
-                  <FaceCard face={face} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <div className="mt-8 flex w-full items-center justify-between gap-3">
-              <CarouselDots variant="fraction" />
-              <div className="flex items-center gap-2">
-                <CarouselPrevious placement="inline" size="icon-sm-full" />
-                <CarouselNext placement="inline" size="icon-sm-full" />
-              </div>
-            </div>
-          </CubeCarousel>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Base"
-        subtitle="Default cube prism"
-        title="Four-Sided Rotating Prism"
-        description="Each slide rotates around the shared vertical cube center with backface culling and ambient floor elevation."
-        specs={["shadow=true", "brightnessModifier=0.7"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-sm pb-8">
-          <CubeCarousel aria-label="Default cube carousel">
-            <CarouselContent>
-              {FACES.map((face) => (
-                <CarouselItem key={face.id}>
-                  <FaceCard face={face} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <div className="mt-8 flex w-full items-center justify-between gap-3">
-              <CarouselDots variant="fraction" />
-              <div className="flex items-center gap-2">
-                <CarouselPrevious placement="inline" size="icon-sm-full" />
-                <CarouselNext placement="inline" size="icon-sm-full" />
-              </div>
-            </div>
-          </CubeCarousel>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Shading"
-        subtitle="Shadow & brightness comparison"
-        title="Floor Shadow vs. Clean Flat Lighting"
-        description="Toggle the ambient floor shadow and tune brightnessModifier for high-contrast or flat minimal surfaces."
-        specs={["shadow: false vs true", "brightnessModifier: 0.25 vs 0.85"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <Section
-            title="No shadow, light shading (0.25)"
-            description="Minimal dimming keeps adjacent faces crisp without floor elevation."
-          >
-            <div className="mx-auto w-full max-w-xs pb-6">
-              <CubeCarousel
-                shadow={false}
-                brightnessModifier={0.25}
-                aria-label="Lightly shaded cube"
-              >
-                <CarouselContent>
-                  {FACES.map((face) => (
-                    <CarouselItem key={face.id}>
-                      <FaceCard face={face} compact />
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <div className="mt-6 flex w-full items-center justify-between">
-                  <CarouselDots variant="bars" />
-                  <div className="flex items-center gap-1.5">
-                    <CarouselPrevious placement="inline" size="icon-sm-full" />
-                    <CarouselNext placement="inline" size="icon-sm-full" />
-                  </div>
-                </div>
-              </CubeCarousel>
-            </div>
-          </Section>
-
-          <Section
-            title="Deep shadow, high shading (0.85)"
-            description="Stronger side-face darkening emphasizes directional lighting during rotation."
-          >
-            <div className="mx-auto w-full max-w-xs pb-8">
-              <CubeCarousel
-                shadow
-                brightnessModifier={0.85}
-                aria-label="Deeply shaded cube"
-              >
-                <CarouselContent>
-                  {FACES.map((face) => (
-                    <CarouselItem key={face.id}>
-                      <FaceCard face={face} compact />
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <div className="mt-8 flex w-full items-center justify-between">
-                  <CarouselDots variant="bars" />
-                  <div className="flex items-center gap-1.5">
-                    <CarouselPrevious placement="inline" size="icon-sm-full" />
-                    <CarouselNext placement="inline" size="icon-sm-full" />
-                  </div>
-                </div>
-              </CubeCarousel>
-            </div>
-          </Section>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Controls"
-        subtitle="Indicators & bounded loop"
-        title="Step Progress & Bullet Navigation"
-        description="Combine CubeCarousel with CarouselProgress and bullet dots for guided four-step product reveals."
-        specs={["CarouselProgress", "CarouselDots", "inline nav"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-sm pb-8">
-          <CubeCarousel
-            opts={{ loop: false, align: "center" }}
-            aria-label="Bounded cube carousel"
-          >
-            <CarouselContent>
-              {FACES.map((face) => (
-                <CarouselItem key={face.id}>
-                  <FaceCard face={face} compact />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <div className="mt-8 flex w-full flex-col gap-3">
-              <CarouselProgress mode="steps" size="sm" showLabel />
-              <div className="flex items-center justify-between">
-                <CarouselDots variant="bullets" />
-                <div className="flex items-center gap-2">
-                  <CarouselPrevious placement="inline" size="icon-sm-full" />
-                  <CarouselNext placement="inline" size="icon-sm-full" />
-                </div>
-              </div>
-            </div>
-          </CubeCarousel>
-        </div>
-      </Stage>
-    </div>
-  ),
+  render: () => <CubeWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("region", { name: "Cloud platform cube carousel" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "Deep" }));
+    await waitFor(async () => {
+      await expect(canvas.getByRole("tab", { name: "Deep" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+  },
 });

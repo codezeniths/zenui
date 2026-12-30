@@ -2,7 +2,25 @@ import type * as React from "react";
 import type * as TooltipPrimitive from "@radix-ui/react-tooltip";
 
 export type TooltipVariant =
-  "default" | "surface" | "amber" | "primary" | "success" | "destructive";
+  | "default"
+  | "surface"
+  | "primary"
+  | "secondary"
+  | "success"
+  | "warning"
+  | "info"
+  | "destructive"
+  | "rose"
+  | "orange"
+  | "amber"
+  | "gold"
+  | "olive"
+  | "emerald"
+  | "teal"
+  | "cyan"
+  | "indigo"
+  | "violet"
+  | "fuchsia";
 
 export type TooltipAppearance = "surface" | "tint";
 

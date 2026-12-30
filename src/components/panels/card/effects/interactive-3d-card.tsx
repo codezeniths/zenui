@@ -37,6 +37,7 @@ export interface Interactive3DLayerData {
 export interface Interactive3DWrapperLayerProps {
   children: React.ReactNode;
   className?: string | undefined;
+  tone?: CardEffectColor | undefined;
   data: Interactive3DLayerData;
   handlers?:
     | {
@@ -56,10 +57,12 @@ export interface Interactive3DWrapperLayerProps {
 export function Interactive3DWrapperLayer({
   children,
   className,
+  tone = "primary",
   data,
   handlers = {},
 }: Interactive3DWrapperLayerProps) {
   const prefersReducedMotion = useReducedMotion();
+  const toneVar = resolveCardToneColor(tone, "var(--primary)");
   const {
     ref,
     rotateX,
@@ -67,7 +70,7 @@ export function Interactive3DWrapperLayer({
     glareX,
     glareY,
     opacityTransform,
-    glareColor = toneAlpha("var(--indigo)", 38),
+    glareColor = toneAlpha(toneVar, 38),
     handleMouseMove,
     handleMouseLeave,
   } = data;
@@ -76,7 +79,7 @@ export function Interactive3DWrapperLayer({
   const fallbackY = useMotionValue(50);
   const resolvedX = glareX ?? fallbackX;
   const resolvedY = glareY ?? fallbackY;
-  const defaultGlareBg = useMotionTemplate`radial-gradient(420px circle at ${resolvedX}% ${resolvedY}%, ${glareColor} 0%, color-mix(in oklab, var(--indigo) 16%, transparent) 38%, transparent 78%)`;
+  const defaultGlareBg = useMotionTemplate`radial-gradient(420px circle at ${resolvedX}% ${resolvedY}%, ${glareColor} 0%, ${toneAlpha(toneVar, 16)} 38%, transparent 78%)`;
 
   return (
     <motion.div
@@ -105,7 +108,7 @@ export function Interactive3DWrapperLayer({
       {children}
       <motion.div
         aria-hidden="true"
-        className="z-decor pointer-events-none absolute inset-0 mix-blend-screen"
+        className="z-decor pointer-events-none absolute inset-0 mix-blend-normal dark:mix-blend-screen"
         style={{
           borderRadius: "inherit",
           background: defaultGlareBg,
@@ -223,7 +226,10 @@ export function Interactive3DCard({
           variant={variant}
           size={size}
           radius={radius}
-          className={cn("relative overflow-hidden transition-none", className)}
+          className={cn(
+            "pointer-events-none relative overflow-hidden transition-none",
+            className,
+          )}
           style={{ transition: "none" }}
           {...props}
         >
@@ -232,14 +238,14 @@ export function Interactive3DCard({
           ) : (
             <>
               <div
-                className="z-raised relative flex size-full flex-col"
+                className="z-raised pointer-events-auto relative flex size-full flex-col"
                 style={{ gap: "inherit" }}
               >
                 {children}
               </div>
               <motion.div
                 aria-hidden="true"
-                className="z-decor pointer-events-none absolute inset-0 mix-blend-screen"
+                className="z-decor pointer-events-none absolute inset-0 mix-blend-normal dark:mix-blend-screen"
                 style={{
                   borderRadius: "inherit",
                   background: glareBackground,

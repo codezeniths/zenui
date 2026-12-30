@@ -190,3 +190,34 @@
   border-radius: 0;
   padding: 0.625rem 1.25rem;
 }
+
+/* Full-panel responsive background effect stages inside Docs viewMode */
+.sbdocs.sbdocs-wrapper:has([data-slot="bg-effect-stage"]) {
+  padding: 2rem 1.5rem 4rem;
+}
+
+.sbdocs.sbdocs-content:has([data-slot="bg-effect-stage"]) {
+  max-width: 100%;
+  width: 100%;
+}
+
+[data-zen-view="docs"] .sbdocs-preview:has([data-slot="bg-effect-stage"]) {
+  width: 100%;
+  overflow: hidden;
+}
+
+[data-zen-view="docs"]
+  .sbdocs-preview:has([data-slot="bg-effect-stage"])
+  .docs-story
+  > div:first-child {
+  padding: 0;
+  overflow: hidden;
+}
+
+[data-zen-view="docs"]
+  .sbdocs-preview:has([data-slot="bg-effect-stage"])
+  [data-slot="bg-effect-stage"] {
+  width: 100%;
+  height: min(78dvh, 720px);
+  overflow: hidden;
+}

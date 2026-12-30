@@ -34,14 +34,6 @@ const COLORS: readonly SpinnerEffectColor[] = [
   "fuchsia",
 ];
 
-const SIZE_LADDER = [
-  { token: "xs", px: 16 },
-  { token: "sm", px: 24 },
-  { token: "md", px: 36 },
-  { token: "lg", px: 48 },
-  { token: "xl", px: 64 },
-] as const;
-
 const SPEED_OPTIONS = [
   { label: "Slow", speed: 3.6, note: "3.6s cycle" },
   { label: "Default", speed: 2, note: "2.0s cycle" },
@@ -153,30 +145,6 @@ export const Overview = meta.story({
                 >
                   {role}
                 </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Sizes"
-        subtitle="xs through xl ladder"
-        title="Optical Size Ladder"
-        description="Middle (68%) and inner (38%) ring diameters scale proportionally across compact and hero sizes."
-        specs={["16px", "24px", "36px", "48px", "64px"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-wrap items-end justify-around gap-8 py-8">
-            {SIZE_LADDER.map(({ token, px }) => (
-              <div key={token} className="flex flex-col items-center gap-3">
-                <ConcentricSpinner size={px} color="primary" />
-                <Badge variant="surface" size="xs" className="font-mono">
-                  {token} ({px}px)
-                </Badge>
               </div>
             ))}
           </CardContent>

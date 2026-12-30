@@ -1,237 +1,179 @@
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { BackgroundBeams } from "../../effects/background-beams";
-import { Badge } from "#components/primitives/badge";
+import { useArgs } from "storybook/preview-api";
+
+import {
+  BACKGROUND_BEAMS_NEUTRALS,
+  BACKGROUND_BEAMS_VARIANTS,
+  BackgroundBeams,
+  type BackgroundBeamsProps,
+  type BackgroundBeamsVariant,
+} from "../../effects/background-beams";
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectHero,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  resolveBadgeColor,
+} from "#storybook/kit";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
 
-const COLOR_OPTIONS = [
-  "var(--primary)",
-  "var(--secondary)",
-  "var(--success)",
-  "var(--warning)",
-  "var(--info)",
-  "var(--destructive)",
-  "var(--rose)",
-  "var(--orange)",
-  "var(--amber)",
-  "var(--gold)",
-  "var(--olive)",
-  "var(--emerald)",
-  "var(--teal)",
-  "var(--cyan)",
-  "var(--indigo)",
-  "var(--violet)",
-  "var(--fuchsia)",
+const TRAIL_OPTIONS = [
+  { value: "short", label: "Short", trailLength: 0.05 },
+  { value: "medium", label: "Medium", trailLength: 0.1 },
+  { value: "long", label: "Long", trailLength: 0.16 },
 ] as const;
 
-const ROLE_PRESETS: ReadonlyArray<{
-  label: string;
-  colorFrom: string;
-  colorVia: string;
-  colorTo: string;
-  badgeColor:
-    | "primary"
-    | "success"
-    | "warning"
-    | "info"
-    | "destructive"
-    | "cyan"
-    | "violet"
-    | "rose"
-    | "emerald";
-}> = [
-  {
-    label: "Primary",
-    colorFrom: "var(--primary)",
-    colorVia: "var(--secondary)",
-    colorTo: "var(--indigo)",
-    badgeColor: "primary",
-  },
-  {
-    label: "Cyan / Teal",
-    colorFrom: "var(--cyan)",
-    colorVia: "var(--teal)",
-    colorTo: "var(--emerald)",
-    badgeColor: "cyan",
-  },
-  {
-    label: "Violet / Fuchsia",
-    colorFrom: "var(--violet)",
-    colorVia: "var(--fuchsia)",
-    colorTo: "var(--indigo)",
-    badgeColor: "violet",
-  },
-  {
-    label: "Success",
-    colorFrom: "var(--emerald)",
-    colorVia: "var(--success)",
-    colorTo: "var(--olive)",
-    badgeColor: "success",
-  },
-  {
-    label: "Warning",
-    colorFrom: "var(--amber)",
-    colorVia: "var(--warning)",
-    colorTo: "var(--gold)",
-    badgeColor: "warning",
-  },
-  {
-    label: "Destructive",
-    colorFrom: "var(--rose)",
-    colorVia: "var(--destructive)",
-    colorTo: "var(--orange)",
-    badgeColor: "destructive",
-  },
-];
+const SPEED_OPTIONS = [
+  { value: "slow", label: "Slow", speed: 0.45 },
+  { value: "balanced", label: "Balanced", speed: 1 },
+  { value: "fast", label: "Fast", speed: 2.5 },
+] as const;
+
+const PATH_OPTIONS = [
+  { value: "subtle", label: "Subtle", pathOpacity: 0.14 },
+  { value: "visible", label: "Visible", pathOpacity: 0.24 },
+  { value: "bold", label: "Bold", pathOpacity: 0.48 },
+] as const;
+
+type TrailKey = (typeof TRAIL_OPTIONS)[number]["value"];
+type SpeedKey = (typeof SPEED_OPTIONS)[number]["value"];
+type PathKey = (typeof PATH_OPTIONS)[number]["value"];
+
+function deriveTrailKey(trailLength?: number): TrailKey {
+  if (trailLength === undefined) return "short";
+  if (trailLength <= 0.075) return "short";
+  if (trailLength >= 0.13) return "long";
+  return "medium";
+}
+
+function deriveSpeedKey(speed?: number): SpeedKey {
+  if (speed === undefined) return "balanced";
+  if (speed <= 0.65) return "slow";
+  if (speed >= 1.6) return "fast";
+  return "balanced";
+}
+
+function derivePathKey(pathOpacity?: number): PathKey {
+  if (pathOpacity === undefined) return "visible";
+  if (pathOpacity <= 0.19) return "subtle";
+  if (pathOpacity >= 0.36) return "bold";
+  return "visible";
+}
 
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "background-beams"),
   component: BackgroundBeams,
   tags: ["!autodocs"],
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+  },
   args: {
-    colorFrom: "var(--primary)",
-    colorVia: "var(--secondary)",
-    colorTo: "var(--indigo)",
+    variant: "primary",
+    trailLength: 0.05,
+    speed: 1,
+    pathOpacity: 0.24,
   },
   argTypes: {
-    colorFrom: { control: "select", options: [...COLOR_OPTIONS] },
-    colorVia: { control: "select", options: [...COLOR_OPTIONS] },
-    colorTo: { control: "select", options: [...COLOR_OPTIONS] },
+    variant: { control: "select", options: [...BACKGROUND_BEAMS_VARIANTS] },
+    trailLength: {
+      control: { type: "range", min: 0.03, max: 0.25, step: 0.01 },
+    },
+    speed: { control: { type: "range", min: 0.2, max: 3, step: 0.1 } },
+    pathOpacity: { control: { type: "range", min: 0.05, max: 1, step: 0.05 } },
+    colorFrom: { control: "text" },
+    colorVia: { control: "text" },
+    colorTo: { control: "text" },
   },
 });
 
 export default meta;
 
+function BackgroundBeamsStage({
+  current,
+  updateArgs,
+}: {
+  current: BackgroundBeamsProps;
+  updateArgs: (patch: Partial<BackgroundBeamsProps>) => void;
+}) {
+  const activeVariant: BackgroundBeamsVariant = current.variant ?? "primary";
+  const activeTrail = deriveTrailKey(current.trailLength);
+  const activeSpeed = deriveSpeedKey(current.speed);
+  const activePath = derivePathKey(current.pathOpacity);
+
+  const controls = (
+    <>
+      <BackgroundEffectRoleSelect<BackgroundBeamsVariant>
+        label="Color role"
+        value={activeVariant}
+        neutrals={BACKGROUND_BEAMS_NEUTRALS}
+        onValueChange={(variant) =>
+          updateArgs({
+            variant,
+            colorFrom: undefined,
+            colorVia: undefined,
+            colorTo: undefined,
+          })
+        }
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<TrailKey>
+        label="Beam length"
+        value={activeTrail}
+        options={TRAIL_OPTIONS}
+        onValueChange={(key) => {
+          const preset = TRAIL_OPTIONS.find((item) => item.value === key);
+          if (preset) updateArgs({ trailLength: preset.trailLength });
+        }}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<SpeedKey>
+        label="Speed"
+        value={activeSpeed}
+        options={SPEED_OPTIONS}
+        onValueChange={(key) => {
+          const preset = SPEED_OPTIONS.find((item) => item.value === key);
+          if (preset) updateArgs({ speed: preset.speed });
+        }}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<PathKey>
+        label="Track paths"
+        value={activePath}
+        options={PATH_OPTIONS}
+        onValueChange={(key) => {
+          const preset = PATH_OPTIONS.find((item) => item.value === key);
+          if (preset) updateArgs({ pathOpacity: preset.pathOpacity });
+        }}
+      />
+    </>
+  );
+
+  return (
+    <BackgroundEffectStage controls={controls}>
+      <BackgroundBeams {...current} />
+      <BackgroundEffectHero
+        badge={`Beams · ${activeVariant}`}
+        badgeColor={resolveBadgeColor(activeVariant)}
+        heading="Radiant motion across every curve"
+        subtext="Full-bleed layered splines carry slender, crisp beams across every corner including the bottom-left edge."
+        primaryAction="Get started"
+        secondaryAction="Learn more"
+      />
+    </BackgroundEffectStage>
+  );
+}
+
 export const Overview = meta.story({
   name: "Background Beams",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <div className="bg-background border-line relative flex h-96 w-full items-center justify-center overflow-hidden rounded-xl border">
-        <BackgroundBeams {...args} />
-        <Card variant="elevated" className="relative max-w-md">
-          <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-            <Badge variant="tint" color="primary" size="xs">
-              background-beams
-            </Badge>
-            <Typography variant="h4" color="heading">
-              Radiant spline paths
-            </Typography>
-            <Typography variant="subtext" color="muted">
-              Fifty layered SVG curves carry slow animated gradients driven by
-              semantic CSS variables.
-            </Typography>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Stage
-        category="Effects"
-        subtitle="Full-frame hero readability"
-        title="BackgroundBeams atmospheric stage"
-        description="Soft diagonal light trails maintain clear foreground legibility for display copy and calls to action."
-        specs={["50 SVG splines", "3-stop gradient", "reduced-motion"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="bg-background border-line relative flex h-80 w-full items-center justify-center overflow-hidden rounded-xl border">
-          <BackgroundBeams />
-          <div className="relative flex max-w-lg flex-col items-center gap-3 px-6 text-center">
-            <Badge variant="tint" color="primary" size="xs">
-              Atmospheric
-            </Badge>
-            <Typography variant="h2" color="heading">
-              Crafted for clarity
-            </Typography>
-            <Typography variant="lead" color="muted">
-              Animated gradients sweep smoothly across curved paths without
-              competing with foreground copy.
-            </Typography>
-          </div>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Palettes"
-        subtitle="Semantic 3-stop presets"
-        title="Color role combinations"
-        description="All stops consume CSS variables directly so light and dark themes stay harmonious."
-        specs={["17 color tokens", "3 gradient stops"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {ROLE_PRESETS.map((preset) => (
-            <div
-              key={preset.label}
-              className="bg-background border-line relative h-44 overflow-hidden rounded-lg border"
-            >
-              <BackgroundBeams
-                colorFrom={preset.colorFrom}
-                colorVia={preset.colorVia}
-                colorTo={preset.colorTo}
-              />
-              <div className="relative flex h-full items-end p-3">
-                <Badge variant="tint" color={preset.badgeColor} size="xs">
-                  {preset.label}
-                </Badge>
-              </div>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Composition"
-        subtitle="Card & full-spectrum roles"
-        title="17-role monochrome beams"
-        description="Each semantic role works cleanly as a monochrome beam gradient by matching start, mid, and end stops."
-        specs={["monochrome beams", "all 17 tokens"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={4}>
-          {[
-            "primary",
-            "secondary",
-            "success",
-            "warning",
-            "info",
-            "destructive",
-            "rose",
-            "orange",
-            "amber",
-            "gold",
-            "olive",
-            "emerald",
-            "teal",
-            "cyan",
-            "indigo",
-            "violet",
-            "fuchsia",
-          ].map((role) => (
-            <div
-              key={role}
-              className="bg-background border-line relative h-28 overflow-hidden rounded-lg border"
-            >
-              <BackgroundBeams
-                colorFrom={`var(--${role})`}
-                colorVia={`var(--${role})`}
-                colorTo={`var(--${role})`}
-              />
-              <div className="relative flex h-full items-end p-2">
-                <Badge variant="outline" size="xs">
-                  {role}
-                </Badge>
-              </div>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-    </div>
-  ),
+  render: function Render(args) {
+    const [liveArgs, updateArgs] = useArgs<BackgroundBeamsProps>();
+    return (
+      <BackgroundBeamsStage
+        current={{ ...args, ...liveArgs }}
+        updateArgs={updateArgs}
+      />
+    );
+  },
 });

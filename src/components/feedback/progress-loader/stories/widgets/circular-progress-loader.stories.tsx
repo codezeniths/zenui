@@ -293,48 +293,6 @@ export const Overview = meta.story({
           </Matrix>
         </div>
       </Stage>
-
-      <Stage
-        category="Scale"
-        subtitle="Dimensional ladder"
-        title="Sizes (sm – xl)"
-        description="Fluid scale hierarchy from compact indicators (sm) to hero telemetry rings (xl)."
-        specs={["sm | md | lg | xl"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Card variant="default" className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-wrap items-end justify-center gap-8 py-8">
-            <CircularProgressLoader
-              value={48}
-              size="sm"
-              tint="amber"
-              label="sm"
-            />
-            <CircularProgressLoader
-              value={64}
-              size="md"
-              tint="teal"
-              label="md"
-            />
-            <CircularProgressLoader
-              value={78}
-              size="lg"
-              tint="violet"
-              variant="glow"
-              label="lg"
-            />
-            <CircularProgressLoader
-              value={90}
-              size="xl"
-              tint="rose"
-              variant="glass"
-              label="xl"
-            />
-          </CardContent>
-        </Card>
-      </Stage>
     </div>
   ),
   play: async ({ canvasElement }) => {

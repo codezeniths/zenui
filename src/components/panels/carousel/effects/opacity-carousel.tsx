@@ -44,6 +44,7 @@ export function OpacityCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "opacity"}
       data-effect="opacity"
       opts={{
         loop: true,

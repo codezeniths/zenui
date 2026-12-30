@@ -1,154 +1,216 @@
-import { Cpu, Layers, type LucideIcon, ShieldCheck, Zap } from "lucide-react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { useMemo, useState } from "react";
 
 import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import {
-  CarouselContent,
-  CarouselDots,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-  CarouselProgress,
-} from "../../index";
-import { Matrix, Section, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
-import { cn } from "#lib/cn";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
+import { CarouselContent, CarouselItem } from "../../index";
+import { cn, type ColorRole } from "#lib/cn";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
+import {
+  ARROWS_OPTIONS,
+  type CarouselArrowsMode,
+  CarouselBottomControls,
+  type CarouselDotsMode,
+  CarouselOverlayArrows,
+  CloudImageSlideCard,
+  DOTS_OPTIONS,
+  useWorkbenchCarousel,
+} from "../_shared/cloud-slide-card";
+import {
+  CAROUSEL_ROLE_THEMES,
+  CLOUD_CAROUSEL_SLIDES,
+} from "../_shared/cloud-slides";
 import { FlipCarousel } from "../../effects/flip-carousel";
 
-interface FlipSlide {
-  id: string;
-  tag: string;
-  title: string;
-  description: string;
-  metric: string;
-  metricLabel: string;
-  icon: LucideIcon;
-  tone: "primary" | "info" | "success" | "violet";
-  iconClass: string;
-}
+const AXIS_OPTIONS = [
+  { value: "y", label: "Horizontal (Y)" },
+  { value: "x", label: "Vertical (X)" },
+] as const;
 
-const SLIDES: ReadonlyArray<FlipSlide> = [
-  {
-    id: "edge",
-    tag: "Routing",
-    title: "Edge propagation",
-    description:
-      "Anycast ingress balances requests across distributed clusters with minimal tail latency.",
-    metric: "12ms",
-    metricLabel: "Median p50",
-    icon: Zap,
-    tone: "primary",
-    iconClass: "bg-primary-subtle text-primary-ink border-line",
-  },
-  {
-    id: "tls",
-    tag: "Security",
-    title: "Automated mutual TLS",
-    description:
-      "Short-lived service identities rotate transparently across internal mesh nodes.",
-    metric: "100%",
-    metricLabel: "Encrypted",
-    icon: ShieldCheck,
-    tone: "success",
-    iconClass: "bg-success-subtle text-success-ink border-line",
-  },
-  {
-    id: "compute",
-    tag: "Compute",
-    title: "Elastic burst pools",
-    description:
-      "Lightweight isolates scale out automatically in response to queue pressure.",
-    metric: "300ms",
-    metricLabel: "Cold boot",
-    icon: Cpu,
-    tone: "info",
-    iconClass: "bg-info-subtle text-info-ink border-line",
-  },
-  {
-    id: "mesh",
-    tag: "Topology",
-    title: "Multi-zone replication",
-    description:
-      "Consensus-backed storage spans independent failure domains with health probes.",
-    metric: "99.99%",
-    metricLabel: "Target SLA",
-    icon: Layers,
-    tone: "violet",
-    iconClass: "bg-violet-subtle text-violet-ink border-line",
-  },
-];
+const LIFT_OPTIONS = [
+  { value: "0", label: "0px" },
+  { value: "40", label: "40px" },
+  { value: "72", label: "72px" },
+] as const;
 
-function SlideCard({
-  slide,
-  compact = false,
-}: {
-  slide: FlipSlide;
-  compact?: boolean;
-}) {
-  const Icon = slide.icon;
+function FlipWorkbench() {
+  const [tone, setTone] = useState<ColorRole>("primary");
+  const [axis, setAxis] = useState<"y" | "x">("y");
+  const [lift, setLift] = useState<"0" | "40" | "72">("40");
+  const [glare, setGlare] = useState(true);
+  const [shadow, setShadow] = useState(true);
+  const [arrows, setArrows] = useState<CarouselArrowsMode>("outside");
+  const [dotsVariant, setDotsVariant] = useState<CarouselDotsMode>("bullets");
+  const [loop, setLoop] = useState(true);
+  const [autoplay, setAutoplay] = useState(false);
+
+  const { setApi, triggerAutoplayAdvance, autoplayPlugins } =
+    useWorkbenchCarousel(autoplay);
+  const opts = useMemo(() => ({ loop, align: "center" as const }), [loop]);
+  const theme = CAROUSEL_ROLE_THEMES[tone];
+  const isVerticalOutside = axis === "x" && arrows === "outside";
+
   return (
-    <Card
-      data-slide-target
-      className={cn(
-        "border-control bg-card flex h-full flex-col justify-between border",
-        compact ? "min-h-40" : "min-h-56",
-      )}
-    >
-      <CardHeader className="gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <div
-            className={cn(
-              "flex items-center justify-center rounded-lg border",
-              compact ? "size-8" : "size-10",
-              slide.iconClass,
-            )}
-          >
-            <Icon
-              aria-hidden="true"
-              className={compact ? "size-4" : "size-5"}
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="overflow-x-hidden overflow-y-visible px-4 py-8 sm:px-8 sm:py-10"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<ColorRole>
+              label="Color role"
+              value={tone}
+              onValueChange={setTone}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Axis"
+              value={axis}
+              options={AXIS_OPTIONS}
+              onValueChange={setAxis}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Arc lift"
+              value={lift}
+              options={LIFT_OPTIONS}
+              onValueChange={setLift}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Arrows"
+              value={arrows}
+              options={ARROWS_OPTIONS}
+              onValueChange={setArrows}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Dots"
+              value={dotsVariant}
+              options={DOTS_OPTIONS}
+              onValueChange={setDotsVariant}
             />
           </div>
-          <Badge variant="tint" color={slide.tone} size="sm">
-            {slide.tag}
-          </Badge>
+
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex shrink-0 flex-col gap-1">
+              <Typography
+                as="span"
+                variant="fineprint"
+                className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+              >
+                Effects & Playback
+              </Typography>
+              <div className="flex h-8 items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={glare ? "secondary" : "outline"}
+                  aria-pressed={glare}
+                  onClick={() => setGlare((prev) => !prev)}
+                >
+                  Glare
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={shadow ? "secondary" : "outline"}
+                  aria-pressed={shadow}
+                  onClick={() => setShadow((prev) => !prev)}
+                >
+                  Shadow
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={loop ? "secondary" : "outline"}
+                  aria-pressed={loop}
+                  onClick={() => setLoop((prev) => !prev)}
+                >
+                  Loop
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={autoplay ? "secondary" : "outline"}
+                  aria-pressed={autoplay}
+                  onClick={() => {
+                    setAutoplay((prev) => {
+                      const next = !prev;
+                      if (next) triggerAutoplayAdvance();
+                      return next;
+                    });
+                  }}
+                >
+                  Autoplay
+                </Button>
+              </div>
+            </div>
+          </div>
         </div>
-        <CardTitle as="h3" className={compact ? "text-base" : "text-lg"}>
-          {slide.title}
-        </CardTitle>
-        {!compact && (
-          <CardDescription className="text-foreground-muted leading-relaxed">
-            {slide.description}
-          </CardDescription>
+      }
+    >
+      <div
+        className={cn(
+          "mx-auto flex w-full max-w-xl items-center justify-center",
+          isVerticalOutside ? "py-16" : "py-8",
+          axis === "y" && arrows === "outside"
+            ? "px-16 sm:px-20"
+            : "px-2 sm:px-4",
         )}
-      </CardHeader>
-      <CardFooter className="border-line flex items-baseline justify-between gap-2 border-t pt-3">
-        <Typography
-          as="span"
-          className={cn(
-            "text-foreground-emphasis font-mono font-bold",
-            compact ? "text-base" : "text-xl",
-          )}
+      >
+        <FlipCarousel
+          setApi={setApi}
+          axis={axis}
+          lift={Number(lift)}
+          glare={glare}
+          shadow={shadow}
+          orientation={axis === "x" ? "vertical" : "horizontal"}
+          opts={opts}
+          plugins={autoplayPlugins}
+          className="w-88 max-w-full"
+          aria-label="Cloud platform flip carousel"
         >
-          {slide.metric}
-        </Typography>
-        <Typography
-          as="span"
-          variant="caption"
-          className="text-foreground-muted"
-        >
-          {slide.metricLabel}
-        </Typography>
-      </CardFooter>
-    </Card>
+          <CarouselContent className="h-96 w-88 max-w-full">
+            {CLOUD_CAROUSEL_SLIDES.slice(0, 6).map((slide) => (
+              <CarouselItem
+                key={slide.id}
+                className="flex h-96 w-88 basis-full justify-center"
+              >
+                <CloudImageSlideCard
+                  slide={slide}
+                  tone={tone}
+                  theme={theme}
+                  imageRatio={2.05}
+                />
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+
+          <CarouselOverlayArrows
+            arrows={arrows}
+            theme={theme}
+            className={axis === "y" ? "top-48" : undefined}
+          />
+          <CarouselBottomControls
+            arrows={arrows}
+            dotsVariant={dotsVariant}
+            autoplay={autoplay}
+            theme={theme}
+            className={isVerticalOutside ? "mt-20" : "mt-10"}
+          />
+        </FlipCarousel>
+      </div>
+    </BackgroundEffectStage>
   );
 }
 
@@ -156,25 +218,9 @@ const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "flip-carousel"),
   component: FlipCarousel,
   tags: ["!autodocs"],
-  args: {
-    axis: "y",
-    glare: true,
-    maxGlare: 0.5,
-    lift: 40,
-    shadow: true,
-    orientation: "horizontal",
-    opts: { loop: true, align: "center" },
-  },
-  argTypes: {
-    axis: { control: "select", options: ["y", "x"] },
-    glare: { control: "boolean" },
-    maxGlare: { control: { type: "range", min: 0, max: 1, step: 0.05 } },
-    lift: { control: { type: "range", min: 0, max: 90, step: 5 } },
-    shadow: { control: "boolean" },
-    orientation: { control: "select", options: ["horizontal", "vertical"] },
-    opts: { control: "object" },
-    plugins: { control: false },
-    setApi: { control: false },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -182,210 +228,18 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Flip Carousel",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="FlipCarousel"
-        title="Interactive Playground"
-        description="180-degree flipping card carousel with backface culling, dynamic Z-arc lift, semantic specular glare sheen, and floor shadow elevation."
-        specs={["data-effect=flip", "perspective: 1200px", "axis: y / x"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-md pb-8">
-          <FlipCarousel
-            key={`${args.axis}-${String(args.glare)}-${args.maxGlare}-${args.lift}-${String(args.shadow)}-${String(args.opts?.loop)}`}
-            {...args}
-            aria-label="Flip carousel playground"
-          >
-            <CarouselContent>
-              {SLIDES.map((slide) => (
-                <CarouselItem key={slide.id}>
-                  <SlideCard slide={slide} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <div className="mt-7 flex w-full items-center justify-between gap-3">
-              <CarouselDots variant="fraction" />
-              <div className="flex items-center gap-2">
-                <CarouselPrevious placement="inline" size="icon-sm-full" />
-                <CarouselNext placement="inline" size="icon-sm-full" />
-              </div>
-            </div>
-          </FlipCarousel>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Axis"
-        subtitle="Horizontal & vertical flip"
-        title="Y-Axis vs. X-Axis Card Flips"
-        description="Flip along the Y-axis for book-page turns or along the X-axis for vertical split-flap card reveals."
-        specs={["axis='y'", "axis='x'", "backface-hidden"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <Section
-            title="Horizontal flip (axis='y')"
-            description="Rotates smoothly around the vertical center axis."
-          >
-            <div className="mx-auto w-full max-w-sm pb-8">
-              <FlipCarousel axis="y" aria-label="Horizontal flip showcase">
-                <CarouselContent>
-                  {SLIDES.map((slide) => (
-                    <CarouselItem key={slide.id}>
-                      <SlideCard slide={slide} compact />
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <div className="mt-6 flex w-full items-center justify-between">
-                  <CarouselDots variant="fraction" />
-                  <div className="flex items-center gap-1.5">
-                    <CarouselPrevious placement="inline" size="icon-sm-full" />
-                    <CarouselNext placement="inline" size="icon-sm-full" />
-                  </div>
-                </div>
-              </FlipCarousel>
-            </div>
-          </Section>
-
-          <Section
-            title="Vertical flip (axis='x')"
-            description="Turns cards overhead along the horizontal center axis."
-          >
-            <div className="mx-auto w-full max-w-sm pb-8">
-              <FlipCarousel axis="x" aria-label="Vertical flip showcase">
-                <CarouselContent>
-                  {SLIDES.map((slide) => (
-                    <CarouselItem key={slide.id}>
-                      <SlideCard slide={slide} compact />
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <div className="mt-6 flex w-full items-center justify-between">
-                  <CarouselDots variant="fraction" />
-                  <div className="flex items-center gap-1.5">
-                    <CarouselPrevious placement="inline" size="icon-sm-full" />
-                    <CarouselNext placement="inline" size="icon-sm-full" />
-                  </div>
-                </div>
-              </FlipCarousel>
-            </div>
-          </Section>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Optics"
-        subtitle="Glare, lift & shadow"
-        title="Matte Flat Flip vs. High-Lift Specular Arc"
-        description="Disable glare and shadow for crisp minimalist surfaces, or increase lift and maxGlare for tactile physical depth."
-        specs={["glare: false vs true", "lift: 0 vs 72"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <Section
-            title="Matte flip (no glare, no shadow)"
-            description="Clean flat flip without sheen overlay or floor drop shadow."
-          >
-            <div className="mx-auto w-full max-w-sm pb-4">
-              <FlipCarousel
-                glare={false}
-                shadow={false}
-                lift={0}
-                aria-label="Matte flip showcase"
-              >
-                <CarouselContent>
-                  {SLIDES.map((slide) => (
-                    <CarouselItem key={slide.id}>
-                      <SlideCard slide={slide} compact />
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <div className="mt-4 flex w-full items-center justify-between">
-                  <CarouselDots variant="bars" />
-                  <div className="flex items-center gap-1.5">
-                    <CarouselPrevious placement="inline" size="icon-sm-full" />
-                    <CarouselNext placement="inline" size="icon-sm-full" />
-                  </div>
-                </div>
-              </FlipCarousel>
-            </div>
-          </Section>
-
-          <Section
-            title="High-lift specular (lift 72, maxGlare 0.85)"
-            description="Elevated arc lift with brighter token-based glare sweep."
-          >
-            <div className="mx-auto w-full max-w-sm pb-8">
-              <FlipCarousel
-                glare
-                maxGlare={0.85}
-                lift={72}
-                shadow
-                aria-label="High-lift flip showcase"
-              >
-                <CarouselContent>
-                  {SLIDES.map((slide) => (
-                    <CarouselItem key={slide.id}>
-                      <SlideCard slide={slide} compact />
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <div className="mt-6 flex w-full items-center justify-between">
-                  <CarouselDots variant="bars" />
-                  <div className="flex items-center gap-1.5">
-                    <CarouselPrevious placement="inline" size="icon-sm-full" />
-                    <CarouselNext placement="inline" size="icon-sm-full" />
-                  </div>
-                </div>
-              </FlipCarousel>
-            </div>
-          </Section>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Controls"
-        subtitle="Bounded sequence & progress"
-        title="Step Progress Indicator"
-        description="Pair non-looping FlipCarousel navigation with CarouselProgress for sequential walkthrough cards."
-        specs={["opts.loop=false", "CarouselProgress"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-md pb-8">
-          <FlipCarousel
-            opts={{ loop: false, align: "center" }}
-            aria-label="Bounded flip showcase"
-          >
-            <CarouselContent>
-              {SLIDES.map((slide) => (
-                <CarouselItem key={slide.id}>
-                  <SlideCard slide={slide} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <div className="mt-7 flex w-full flex-col gap-3">
-              <CarouselProgress mode="steps" size="sm" showLabel />
-              <div className="flex items-center justify-between">
-                <CarouselDots variant="bullets" />
-                <div className="flex items-center gap-2">
-                  <CarouselPrevious placement="inline" size="icon-sm-full" />
-                  <CarouselNext placement="inline" size="icon-sm-full" />
-                </div>
-              </div>
-            </div>
-          </FlipCarousel>
-        </div>
-      </Stage>
-    </div>
-  ),
+  render: () => <FlipWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("region", { name: "Cloud platform flip carousel" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "72px" }));
+    await waitFor(async () => {
+      await expect(canvas.getByRole("tab", { name: "72px" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+  },
 });

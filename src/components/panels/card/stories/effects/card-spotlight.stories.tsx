@@ -1,52 +1,191 @@
 import {
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "../../index";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "#components/controls/select";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
+import { useState } from "react";
 
 import {
-  CARD_EFFECT_TONES,
-  isCardEffectTone,
-} from "../../effects/_shared/tone-utils";
-import { CardSpotlight } from "../../effects/card-spotlight";
+  CardSpotlight,
+  type CardSpotlightDensity,
+  type CardSpotlightMaskVariant,
+} from "../../effects/card-spotlight";
+import type { CardEffectTone } from "../../effects/_shared/tone-utils";
+import { CloudServiceCardBody } from "../_shared/cloud-service-card";
+import { getCloudService } from "../_shared/cloud-services";
 
-const SPEEDS = [1.5, 4, 7] as const;
-const DOT_SIZES = [2, 3, 4] as const;
-const CARD_SIZES = ["sm", "md", "lg"] as const;
-const CARD_VARIANTS = ["default", "elevated", "outline"] as const;
+const MASK_OPTIONS: ReadonlyArray<{
+  value: CardSpotlightMaskVariant;
+  label: string;
+}> = [
+  { value: "radial", label: "Radial" },
+  { value: "ellipse", label: "Ellipse" },
+  { value: "conic", label: "Conic" },
+  { value: "linear-beam", label: "Linear Beam" },
+  { value: "dot-grid", label: "Dot Grid" },
+  { value: "line-grid", label: "Line Grid" },
+];
+
+const DENSITY_OPTIONS = [
+  { value: "sparse", label: "Sparse" },
+  { value: "balanced", label: "Balanced" },
+  { value: "dense", label: "Dense" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: CardSpotlightDensity;
+}>;
+
+const RADIUS_OPTIONS = [
+  { value: "220", label: "220px" },
+  { value: "320", label: "320px" },
+  { value: "440", label: "440px" },
+] as const;
+
+const SPEED_OPTIONS = [
+  { value: "1", label: "Slow" },
+  { value: "2.5", label: "Balanced" },
+  { value: "5.5", label: "Fast" },
+] as const;
+
+function CardSpotlightWorkbench() {
+  const [tone, setTone] = useState<CardEffectTone>("primary");
+  const [maskVariant, setMaskVariant] =
+    useState<CardSpotlightMaskVariant>("radial");
+  const [density, setDensity] = useState<CardSpotlightDensity>("balanced");
+  const [radiusChoice, setRadiusChoice] = useState<"220" | "320" | "440">(
+    "320",
+  );
+  const [speedChoice, setSpeedChoice] = useState<"1" | "2.5" | "5.5">("2.5");
+  const [showSpotlightGlow, setShowSpotlightGlow] = useState(true);
+
+  const service = getCloudService(tone);
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-8 sm:p-14"
+      controls={
+        <>
+          <BackgroundEffectRoleSelect<CardEffectTone>
+            label="Color role"
+            value={tone}
+            onValueChange={setTone}
+          />
+          <BackgroundEffectDivider />
+          <div className="flex w-fit shrink-0 flex-col gap-1">
+            <Typography
+              as="span"
+              variant="fineprint"
+              className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+            >
+              Mask variant
+            </Typography>
+            <Select
+              value={maskVariant}
+              onValueChange={(next) =>
+                setMaskVariant(next as CardSpotlightMaskVariant)
+              }
+            >
+              <SelectTrigger
+                aria-label="Mask variant"
+                size="sm"
+                className="border-line bg-card text-card-foreground hover:border-control h-8 w-40 rounded-lg px-2.5"
+              >
+                <SelectValue placeholder="Mask variant" />
+              </SelectTrigger>
+              <SelectContent className="min-w-40">
+                {MASK_OPTIONS.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>
+                    <Typography as="span" variant="caption">
+                      {item.label}
+                    </Typography>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Density"
+            value={density}
+            options={DENSITY_OPTIONS}
+            onValueChange={setDensity}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Radius"
+            value={radiusChoice}
+            options={RADIUS_OPTIONS}
+            onValueChange={setRadiusChoice}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Speed"
+            value={speedChoice}
+            options={SPEED_OPTIONS}
+            onValueChange={setSpeedChoice}
+          />
+          <BackgroundEffectDivider />
+          <div className="flex shrink-0 flex-col gap-1">
+            <Typography
+              as="span"
+              variant="fineprint"
+              className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+            >
+              Spotlight
+            </Typography>
+            <div className="flex h-8 items-center">
+              <Button
+                type="button"
+                size="xs"
+                variant={showSpotlightGlow ? "secondary" : "outline"}
+                aria-pressed={showSpotlightGlow}
+                onClick={() => setShowSpotlightGlow((prev) => !prev)}
+              >
+                Hover halo
+              </Button>
+            </div>
+          </div>
+        </>
+      }
+    >
+      <CardSpotlight
+        tone={service.tone}
+        maskVariant={maskVariant}
+        density={density}
+        radius={Number(radiusChoice)}
+        animationSpeed={Number(speedChoice)}
+        showSpotlightGlow={showSpotlightGlow}
+        cardRadius="xl"
+        className="w-full max-w-md"
+      >
+        <CloudServiceCardBody service={service} />
+      </CardSpotlight>
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("panels", "card", "Effects", "card-spotlight"),
   component: CardSpotlight,
   tags: ["!autodocs"],
-  args: {
-    tone: "primary",
-    radius: 350,
-    animationSpeed: 4,
-    dotSize: 3,
-    cardRadius: "default",
-    variant: "default",
-    size: "default",
-  },
-  argTypes: {
-    tone: { control: "select", options: CARD_EFFECT_TONES },
-    radius: { control: { type: "number", min: 120, max: 520, step: 10 } },
-    animationSpeed: {
-      control: { type: "number", min: 0.5, max: 10, step: 0.5 },
-    },
-    dotSize: { control: { type: "number", min: 1, max: 6, step: 1 } },
-    cardRadius: {
-      control: "inline-radio",
-      options: ["sm", "md", "lg", "xl", "2xl", "default"],
-    },
-    variant: { control: "inline-radio", options: CARD_VARIANTS },
-    size: { control: "inline-radio", options: CARD_SIZES },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -54,192 +193,19 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Card Spotlight",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="CardSpotlight"
-        title="Interactive Playground"
-        description="Move your pointer across the card to reveal an animated semantic-tinted dot matrix beneath the cursor."
-        specs={["2D canvas matrix", "radial ripple pulse", "17 tones"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <CardSpotlight {...args} className="w-full max-w-md">
-          <CardHeader>
-            <div className="flex items-start justify-between gap-2">
-              <CardTitle>Spotlight dot matrix</CardTitle>
-              <Badge
-                variant="tint"
-                color={isCardEffectTone(args.tone) ? args.tone : "primary"}
-                size="sm"
-              >
-                Hover me
-              </Badge>
-            </div>
-            <CardDescription>
-              Zero-dependency canvas recreating the CanvasRevealEffect ripple.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Typography variant="subtext" color="muted">
-              Adjust spotlight radius, dot size, animation speed, and semantic
-              tone using Controls.
-            </Typography>
-          </CardContent>
-        </CardSpotlight>
-      </Stage>
+  render: () => <CardSpotlightWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvasElement.querySelector('[data-effect="card-spotlight"]');
+    await expect(card).toHaveAttribute("data-mask-variant", "radial");
 
-      <Stage
-        category="Base"
-        subtitle="Default hero"
-        title="Cursor Spotlight Reveal"
-        description="Hover to trigger an outward ripple sweep across a semantic-tinted dot matrix."
-        specs={[
-          "data-effect=card-spotlight",
-          "theme-reactive",
-          "reduced-motion",
-        ]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <CardSpotlight tone="violet" className="w-full max-w-lg">
-          <CardHeader>
-            <div className="flex items-center justify-between gap-2">
-              <CardTitle>Interactive discovery</CardTitle>
-              <Badge variant="tint" color="violet" size="sm">
-                Canvas
-              </Badge>
-            </div>
-            <CardDescription>
-              Pointer entry replays the radial reveal pulse from center.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Typography variant="subtext" color="muted">
-              Supports optional RGB revealColors arrays or automatic semantic
-              CSS token resolution.
-            </Typography>
-          </CardContent>
-        </CardSpotlight>
-      </Stage>
-
-      <Stage
-        category="Palettes"
-        subtitle="17 color roles"
-        title="All 17 Semantic & Categorical Tones"
-        description="Hover any card to inspect its resolved dot-matrix color token."
-        specs={["17 roles", "live theme sync"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-6xl">
-          <Matrix columns={4}>
-            {CARD_EFFECT_TONES.map((tone) => (
-              <CardSpotlight key={tone} tone={tone} size="sm" radius={220}>
-                <CardHeader>
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle className="capitalize">{tone}</CardTitle>
-                    <Badge variant="tint" color={tone} size="xs">
-                      {tone}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <Typography variant="fineprint" family="mono" color="muted">
-                    var(--{tone})
-                  </Typography>
-                </CardContent>
-              </CardSpotlight>
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Tuning"
-        subtitle="Speed & dot size"
-        title="Ripple Cadence & Dot Density"
-        description="Control animationSpeed and dotSize for subtle micro-texture or bold halftone reveals."
-        specs={["1.5–7 speed", "2–4px dots"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-          <Matrix columns={3}>
-            {SPEEDS.map((animationSpeed) => (
-              <CardSpotlight
-                key={animationSpeed}
-                tone="cyan"
-                animationSpeed={animationSpeed}
-                size="sm"
-              >
-                <CardHeader>
-                  <CardTitle>Speed {animationSpeed}x</CardTitle>
-                  <CardDescription>Hover to replay intro sweep</CardDescription>
-                </CardHeader>
-              </CardSpotlight>
-            ))}
-          </Matrix>
-
-          <Matrix columns={3}>
-            {DOT_SIZES.map((dotSize) => (
-              <CardSpotlight
-                key={dotSize}
-                tone="emerald"
-                dotSize={dotSize}
-                size="sm"
-              >
-                <CardHeader>
-                  <CardTitle>{dotSize}px dots</CardTitle>
-                  <CardDescription>
-                    Grid cell spacing scales with dot size
-                  </CardDescription>
-                </CardHeader>
-              </CardSpotlight>
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Scale"
-        subtitle="Sizes & variants"
-        title="Card Sizes & Base Variants"
-        description="Spotlight mask clips accurately to Card bounds across density and variant combinations."
-        specs={["sm / md / lg", "default / elevated / outline"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-          <Matrix columns={3}>
-            {CARD_SIZES.map((size) => (
-              <CardSpotlight key={size} tone="indigo" size={size}>
-                <CardHeader>
-                  <CardTitle>Size {size}</CardTitle>
-                  <CardDescription>Hover to reveal dots</CardDescription>
-                </CardHeader>
-              </CardSpotlight>
-            ))}
-          </Matrix>
-
-          <Matrix columns={3}>
-            {CARD_VARIANTS.map((variant) => (
-              <CardSpotlight key={variant} tone="amber" variant={variant}>
-                <CardHeader>
-                  <CardTitle className="capitalize">{variant}</CardTitle>
-                  <CardDescription>Base variant</CardDescription>
-                </CardHeader>
-              </CardSpotlight>
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
-    </div>
-  ),
+    await userEvent.click(canvas.getByRole("tab", { name: "Dense" }));
+    await userEvent.click(canvas.getByRole("tab", { name: "Slow" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Hover halo" }));
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole("button", { name: "Hover halo" }),
+      ).toHaveAttribute("aria-pressed", "false");
+    });
+  },
 });

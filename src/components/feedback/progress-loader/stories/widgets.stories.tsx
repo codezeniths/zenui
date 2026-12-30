@@ -5,9 +5,9 @@ import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
-import { AscendingStepLoader } from "../widgets/ascending-step-loader";
 import { CircularProgressLoader } from "../widgets/circular-progress-loader";
-import { OverlayProgressLoader } from "../widgets/overlay-progress-loader";
+import { LiquidWaveProgressLoader } from "../widgets/liquid-wave-progress-loader";
+import { MultiStepLoader } from "../widgets/multi-step-loader";
 import type { ProgressStep } from "../types";
 
 const PREVIEW_STEPS: ProgressStep[] = [
@@ -30,8 +30,8 @@ export const Gallery = meta.story({
       category="Widgets"
       subtitle="3 progress loader widgets"
       title="ProgressLoader widgets gallery"
-      description="Orchestrated circular rings, ascending multi-step checklists, and scoped blocking overlays built with semantic tokens and reduced-motion support. Open any individual widget in the sidebar for Controls and interactive flows."
-      specs={["3 widgets", "17 color roles", "motion/react"]}
+      description="Unified 4-mode multi-step orchestration (with optional container/fullscreen modal mode), spring-physics radial gauges, and dual-Bezier liquid wave vessels."
+      specs={["3 widgets", "4 modes × 4 indicators", "17 color roles"]}
       surface="ambient"
       align="stretch"
       height="fit"
@@ -40,7 +40,77 @@ export const Gallery = meta.story({
         <Matrix columns={3}>
           <Card variant="elevated" className="h-full">
             <CardContent className="flex flex-col items-center justify-between gap-5 py-8 text-center">
-              <div className="flex min-h-48 items-center justify-center">
+              <div className="flex min-h-60 w-full items-center justify-center">
+                <MultiStepLoader
+                  steps={PREVIEW_STEPS}
+                  currentStepIndex={1}
+                  stepProgress={55}
+                  mode="ascending"
+                  indicator="blocks"
+                  stageClassName="min-h-48"
+                />
+              </div>
+              <div className="flex flex-col items-center gap-1.5">
+                <Typography
+                  variant="label"
+                  className="text-foreground-emphasis text-base font-semibold"
+                >
+                  Multi-Step Loader
+                </Typography>
+                <Badge
+                  variant="tint"
+                  color="emerald"
+                  size="xs"
+                  className="font-mono"
+                >
+                  multi-step-loader
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card variant="elevated" className="h-full">
+            <CardContent className="flex flex-col items-center justify-between gap-5 py-8 text-center">
+              <div className="flex min-h-60 items-center justify-center gap-4">
+                <LiquidWaveProgressLoader
+                  value={58}
+                  size="md"
+                  tint="info"
+                  variant="liquid-glass"
+                  shape="circle"
+                  label="Orb"
+                />
+                <LiquidWaveProgressLoader
+                  value={58}
+                  size="md"
+                  tint="teal"
+                  variant="liquid-glass"
+                  shape="rounded"
+                  label="Vessel"
+                />
+              </div>
+              <div className="flex flex-col items-center gap-1.5">
+                <Typography
+                  variant="label"
+                  className="text-foreground-emphasis text-base font-semibold"
+                >
+                  Liquid Wave Progress
+                </Typography>
+                <Badge
+                  variant="tint"
+                  color="teal"
+                  size="xs"
+                  className="font-mono"
+                >
+                  liquid-wave-progress-loader
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card variant="elevated" className="h-full">
+            <CardContent className="flex flex-col items-center justify-between gap-5 py-8 text-center">
+              <div className="flex min-h-60 items-center justify-center">
                 <CircularProgressLoader
                   value={72}
                   size="lg"
@@ -63,75 +133,6 @@ export const Gallery = meta.story({
                   className="font-mono"
                 >
                   circular-progress-loader
-                </Badge>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center justify-between gap-5 py-8 text-center">
-              <div className="flex min-h-48 w-full items-center justify-center">
-                <AscendingStepLoader
-                  steps={PREVIEW_STEPS}
-                  currentStepIndex={1}
-                  stepProgress={55}
-                  stageClassName="min-h-36"
-                />
-              </div>
-              <div className="flex flex-col items-center gap-1.5">
-                <Typography
-                  variant="label"
-                  className="text-foreground-emphasis text-base font-semibold"
-                >
-                  Ascending Steps
-                </Typography>
-                <Badge
-                  variant="tint"
-                  color="emerald"
-                  size="xs"
-                  className="font-mono"
-                >
-                  ascending-step-loader
-                </Badge>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card variant="elevated" className="h-full">
-            <CardContent className="flex flex-col items-center justify-between gap-5 py-8 text-center">
-              <div className="border-line bg-section relative flex min-h-48 w-full items-center justify-center overflow-hidden rounded-xl border">
-                <OverlayProgressLoader
-                  open
-                  scope="container"
-                  contentClassName="max-w-xs p-4"
-                >
-                  <div className="flex flex-col items-center gap-2 text-center">
-                    <CircularProgressLoader
-                      value={64}
-                      size="sm"
-                      tint="teal"
-                      label="Syncing"
-                    />
-                    <Typography variant="caption" color="muted">
-                      Scoped blocker
-                    </Typography>
-                  </div>
-                </OverlayProgressLoader>
-              </div>
-              <div className="flex flex-col items-center gap-1.5">
-                <Typography
-                  variant="label"
-                  className="text-foreground-emphasis text-base font-semibold"
-                >
-                  Overlay Progress
-                </Typography>
-                <Badge
-                  variant="tint"
-                  color="teal"
-                  size="xs"
-                  className="font-mono"
-                >
-                  overlay-progress-loader
                 </Badge>
               </div>
             </CardContent>

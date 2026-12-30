@@ -120,58 +120,58 @@ export const Overview = meta.story({
   render: (args) => (
     <div className="flex flex-col gap-6">
       <Stage
-      category="Widgets"
-      subtitle="Interactive preview"
-      title="ToolDock playground"
-      description="Draggable 4-edge canvas toolbar with throw velocity snapping, sub-tool flyouts, scoped single-key shortcuts, and roving focus."
-      specs={["data-slot=tool-dock", "4-edge docking", "sub-tool flyouts"]}
-      surface="ambient"
-      align="stretch"
-      height="fit"
-    >
-      <ToolDock
-        key={args.defaultEdge}
-        defaultEdge={args.defaultEdge}
-        shortcuts={args.shortcuts}
-        ariaLabel={args.ariaLabel}
-      />
-    </Stage>
+        category="Widgets"
+        subtitle="Interactive preview"
+        title="ToolDock playground"
+        description="Draggable 4-edge canvas toolbar with throw velocity snapping, sub-tool flyouts, scoped single-key shortcuts, and roving focus."
+        specs={["data-slot=tool-dock", "4-edge docking", "sub-tool flyouts"]}
+        surface="ambient"
+        align="stretch"
+        height="fit"
+      >
+        <ToolDock
+          key={args.defaultEdge}
+          defaultEdge={args.defaultEdge}
+          shortcuts={args.shortcuts}
+          ariaLabel={args.ariaLabel}
+        />
+      </Stage>
 
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
-      <Stage
-        category="Showcase"
-        subtitle="Selection & sub-tool flyouts"
-        title="Horizontal toolbar with Shapes flyout"
-        description="Click tools to transition the shared active plate. Open the Shapes submenu to pick Rectangle, Ellipse, or Line and inspect the reported callbacks."
-        specs={["onValueChange", "onEdgeChange", "menuitemradio"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div data-testid="tool-dock-horizontal" className="w-full">
-          <EdgeAwareToolDock initialEdge="bottom" />
-        </div>
-      </Stage>
+        <Stage
+          category="Showcase"
+          subtitle="Selection & sub-tool flyouts"
+          title="Horizontal toolbar with Shapes flyout"
+          description="Click tools to transition the shared active plate. Open the Shapes submenu to pick Rectangle, Ellipse, or Line and inspect the reported callbacks."
+          specs={["onValueChange", "onEdgeChange", "menuitemradio"]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <div data-testid="tool-dock-horizontal" className="w-full">
+            <EdgeAwareToolDock initialEdge="bottom" />
+          </div>
+        </Stage>
 
-      <Stage
-        category="Showcase"
-        subtitle="Vertical edge reflow"
-        title="Side-docked toolbar with edge cycling"
-        description="Starts on the left edge in vertical orientation. Press Enter or Space on the grip handle to cycle clockwise through all four canvas edges."
-        specs={[
-          "defaultEdge='left'",
-          "aria-orientation='vertical'",
-          "roving focus",
-        ]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div data-testid="tool-dock-vertical" className="w-full">
-          <VerticalEdgeShowcase />
-        </div>
-      </Stage>
-    </div>
+        <Stage
+          category="Showcase"
+          subtitle="Vertical edge reflow"
+          title="Side-docked toolbar with edge cycling"
+          description="Starts on the left edge in vertical orientation. Press Enter or Space on the grip handle to cycle clockwise through all four canvas edges."
+          specs={[
+            "defaultEdge='left'",
+            "aria-orientation='vertical'",
+            "roving focus",
+          ]}
+          surface="flat"
+          align="stretch"
+          height="fit"
+        >
+          <div data-testid="tool-dock-vertical" className="w-full">
+            <VerticalEdgeShowcase />
+          </div>
+        </Stage>
+      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {

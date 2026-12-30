@@ -127,7 +127,7 @@ export function CardContainer({
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
           className={cn(
-            "zen-card-preserve-3d relative flex items-center justify-center transition-transform duration-200 ease-linear motion-reduce:transition-none",
+            "zen-card-preserve-3d relative flex cursor-pointer items-center justify-center transition-transform duration-200 ease-linear motion-reduce:transition-none",
             className,
           )}
         >
@@ -162,7 +162,7 @@ export function CardBody({
     <div
       className={cn(
         cardVariants({ variant, size, radius }),
-        "zen-card-preserve-3d overflow-visible",
+        "zen-card-preserve-3d-tree isolation-auto overflow-visible",
         className,
       )}
       style={{
@@ -353,7 +353,10 @@ export function PerspectiveCardFooter({
         "border-line mt-auto flex w-full items-center justify-between border-t p-5",
         className,
       )}
-      style={{ borderRadius: "inherit" }}
+      style={{
+        borderBottomLeftRadius: "inherit",
+        borderBottomRightRadius: "inherit",
+      }}
       {...props}
     >
       {children}

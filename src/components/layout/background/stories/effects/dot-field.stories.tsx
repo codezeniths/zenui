@@ -1,22 +1,73 @@
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
-import { cn } from "#lib/cn";
-import { DotField } from "../../effects/dot-field";
+import { useArgs } from "storybook/preview-api";
+
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectHero,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  resolveBadgeColor,
+} from "#storybook/kit";
+import {
+  DOT_FIELD_NEUTRALS,
+  DOT_FIELD_VARIANTS,
+  DotField,
+  type DotFieldProps,
+  type DotFieldVariant,
+} from "../../effects/dot-field";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
+
+const DENSITY_OPTIONS = [
+  { value: "dense", label: "Dense", spacing: 11 },
+  { value: "standard", label: "Standard", spacing: 16 },
+  { value: "wide", label: "Wide", spacing: 26 },
+] as const;
+
+const MOTION_OPTIONS = [
+  { value: "interactive", label: "Interactive", interactive: true },
+  { value: "still", label: "Static", interactive: false },
+] as const;
+
+const SEED_OPTIONS = [
+  { value: "7", label: "Seed 7", seed: 7 },
+  { value: "19", label: "Seed 19", seed: 19 },
+  { value: "42", label: "Seed 42", seed: 42 },
+] as const;
+
+type DensityKey = (typeof DENSITY_OPTIONS)[number]["value"];
+type MotionKey = (typeof MOTION_OPTIONS)[number]["value"];
+type SeedKey = (typeof SEED_OPTIONS)[number]["value"];
+
+function deriveDensityKey(spacing?: number): DensityKey {
+  if (spacing === undefined) return "standard";
+  if (spacing <= 13) return "dense";
+  if (spacing >= 22) return "wide";
+  return "standard";
+}
+
+function deriveSeedKey(seed?: number): SeedKey {
+  if (seed === 19) return "19";
+  if (seed === 42) return "42";
+  return "7";
+}
 
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "dot-field"),
   component: DotField,
   tags: ["!autodocs"],
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+  },
   args: {
+    variant: "primary",
     spacing: 16,
     interactive: true,
     seed: 7,
   },
   argTypes: {
+    variant: { control: "select", options: [...DOT_FIELD_VARIANTS] },
     spacing: { control: { type: "range", min: 8, max: 36, step: 2 } },
     interactive: { control: "boolean" },
     seed: { control: { type: "number", min: 1, max: 999, step: 1 } },
@@ -26,130 +77,85 @@ const meta = preview.meta({
 
 export default meta;
 
+function DotFieldStage({
+  current,
+  updateArgs,
+}: {
+  current: DotFieldProps;
+  updateArgs: (patch: Partial<DotFieldProps>) => void;
+}) {
+  const activeVariant: DotFieldVariant = current.variant ?? "primary";
+  const activeDensity = deriveDensityKey(current.spacing);
+  const activeMotion: MotionKey =
+    current.interactive === false ? "still" : "interactive";
+  const activeSeed = deriveSeedKey(current.seed);
+
+  const controls = (
+    <>
+      <BackgroundEffectRoleSelect<DotFieldVariant>
+        label="Color role"
+        value={activeVariant}
+        neutrals={DOT_FIELD_NEUTRALS}
+        onValueChange={(variant) => updateArgs({ variant })}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<DensityKey>
+        label="Density"
+        value={activeDensity}
+        options={DENSITY_OPTIONS}
+        onValueChange={(key) => {
+          const preset = DENSITY_OPTIONS.find((item) => item.value === key);
+          if (preset) updateArgs({ spacing: preset.spacing });
+        }}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<MotionKey>
+        label="Motion"
+        value={activeMotion}
+        options={MOTION_OPTIONS}
+        onValueChange={(key) => {
+          const preset = MOTION_OPTIONS.find((item) => item.value === key);
+          if (preset) updateArgs({ interactive: preset.interactive });
+        }}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<SeedKey>
+        label="Pattern"
+        value={activeSeed}
+        options={SEED_OPTIONS}
+        onValueChange={(key) => {
+          const preset = SEED_OPTIONS.find((item) => item.value === key);
+          if (preset) updateArgs({ seed: preset.seed });
+        }}
+      />
+    </>
+  );
+
+  return (
+    <BackgroundEffectStage controls={controls}>
+      <DotField {...current}>
+        <BackgroundEffectHero
+          badge={`Dot field · ${activeVariant}`}
+          badgeColor={resolveBadgeColor(activeVariant)}
+          heading="Leave a wake in motion"
+          subtext="Swipe fast across the halftone membrane to push dots aside, or click anywhere to send a shockwave."
+          primaryAction="Get started"
+          secondaryAction="Learn more"
+        />
+      </DotField>
+    </BackgroundEffectStage>
+  );
+}
+
 export const Overview = meta.story({
   name: "Dot Field",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <div className="border-line overflow-hidden rounded-xl border">
-        <DotField {...args} className="h-96 min-h-0">
-          <Card variant="elevated" className="relative max-w-md">
-            <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-              <Badge variant="tint" color="primary" size="xs">
-                dot-field
-              </Badge>
-              <Typography variant="h4" color="heading">
-                Halftone spring membrane
-              </Typography>
-              <Typography variant="subtext" color="muted">
-                Powered by the shared DotFieldCanvas physics engine. Swipe fast
-                to part the dots, click to send a shockwave.
-              </Typography>
-            </CardContent>
-          </Card>
-        </DotField>
-      </div>
-
-      <Stage
-        category="Effects"
-        subtitle="Full-frame canvas membrane"
-        title="DotField default hero"
-        description="Built-in halftone membrane with default hero copy and smooth radial edge masking."
-        specs={["shared DotFieldCanvas", "spring lattice", "shockwaves"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="border-line overflow-hidden rounded-xl border">
-          <DotField className="h-96 min-h-0" />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Colors"
-        subtitle="Inherits currentColor"
-        title="Semantic tint presets"
-        description="Set any semantic text utility on DotField to tint the halftone dots dynamically."
-        specs={["currentColor", "theme-reactive"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={4}>
-          {(
-            [
-              { label: "primary", cls: "text-primary" },
-              { label: "secondary", cls: "text-secondary" },
-              { label: "cyan", cls: "text-cyan" },
-              { label: "violet", cls: "text-violet" },
-            ] as const
-          ).map((item) => (
-            <div
-              key={item.label}
-              className="border-line overflow-hidden rounded-lg border"
-            >
-              <DotField className={cn("h-44 min-h-0", item.cls)} spacing={14}>
-                <div className="relative flex h-full w-full items-end p-2">
-                  <Badge variant="outline" size="xs">
-                    {item.label}
-                  </Badge>
-                </div>
-              </DotField>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Density & Seed"
-        subtitle="spacing, seed & interactive"
-        title="Grid density and interaction comparison"
-        description="Lower spacing creates dense editorial halftones while higher spacing yields airy dot fields."
-        specs={["spacing", "seed", "interactive"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {[
-            {
-              label: "Dense (10px · seed 11)",
-              spacing: 10,
-              seed: 11,
-              interactive: true,
-            },
-            {
-              label: "Standard (16px · seed 7)",
-              spacing: 16,
-              seed: 7,
-              interactive: true,
-            },
-            {
-              label: "Still wide (24px · static)",
-              spacing: 24,
-              seed: 42,
-              interactive: false,
-            },
-          ].map((preset) => (
-            <div
-              key={preset.label}
-              className="border-line overflow-hidden rounded-lg border"
-            >
-              <DotField
-                className="h-44 min-h-0"
-                spacing={preset.spacing}
-                seed={preset.seed}
-                interactive={preset.interactive}
-              >
-                <div className="relative flex h-full w-full items-end p-2">
-                  <Badge variant="tint" color="primary" size="xs">
-                    {preset.label}
-                  </Badge>
-                </div>
-              </DotField>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-    </div>
-  ),
+  render: function Render(args) {
+    const [liveArgs, updateArgs] = useArgs<DotFieldProps>();
+    return (
+      <DotFieldStage
+        current={{ ...args, ...liveArgs }}
+        updateArgs={updateArgs}
+      />
+    );
+  },
 });

@@ -1,151 +1,422 @@
-import {
-  Activity,
-  Cpu,
-  Globe,
-  Layers,
-  type LucideIcon,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { useEffect, useMemo, useState } from "react";
 
 import {
-  Card,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
 import {
+  CarouselAutoplayToggle,
   CarouselContent,
-  CarouselDots,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-  CarouselProgress,
 } from "../../index";
-import { Matrix, Section, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
-import { cn } from "#lib/cn";
+import { cn, type ColorRole } from "#lib/cn";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
+import {
+  ARROWS_OPTIONS,
+  type CarouselArrowsMode,
+  type CarouselDotsMode,
+  CloudImageSlideCard,
+  DOTS_OPTIONS,
+  useWorkbenchCarousel,
+} from "../_shared/cloud-slide-card";
+import {
+  CAROUSEL_ROLE_THEMES,
+  CLOUD_CAROUSEL_SLIDES,
+} from "../_shared/cloud-slides";
 import { WheelCarousel } from "../../effects/wheel-carousel";
 
-interface WheelSlide {
-  id: string;
-  tag: string;
-  title: string;
-  metric: string;
-  metricLabel: string;
-  icon: LucideIcon;
-  tone: "primary" | "info" | "success" | "violet" | "cyan" | "amber";
-  iconClass: string;
+const RADIUS_OPTIONS = [
+  { value: "240", label: "240px" },
+  { value: "280", label: "280px" },
+  { value: "340", label: "340px" },
+] as const;
+
+const TILT_OPTIONS = [
+  { value: "0", label: "Off" },
+  { value: "4", label: "Subtle" },
+  { value: "7", label: "Balanced" },
+] as const;
+
+const PERSPECTIVE_OPTIONS = [
+  { value: "1800", label: "1800" },
+  { value: "2000", label: "2000" },
+  { value: "2200", label: "2200" },
+] as const;
+
+function WheelWorkbench() {
+  const [tone, setTone] = useState<ColorRole>("primary");
+  const [radius, setRadius] = useState<"240" | "280" | "340">("280");
+  const [tilt, setTilt] = useState<"0" | "4" | "7">("4");
+  const [perspective, setPerspective] = useState<"1800" | "2000" | "2200">(
+    "2000",
+  );
+  const [cullBackfaces, setCullBackfaces] = useState(true);
+  const [depthShading, setDepthShading] = useState(true);
+  const [arrows, setArrows] = useState<CarouselArrowsMode>("outside");
+  const [dotsVariant, setDotsVariant] = useState<CarouselDotsMode>("bullets");
+  const [autoplay, setAutoplay] = useState(false);
+
+  const {
+    api,
+    setApi,
+    canPrev,
+    canNext,
+    triggerAutoplayAdvance,
+    autoplayPlugins,
+  } = useWorkbenchCarousel(autoplay);
+  const opts = useMemo(
+    () => ({ loop: true, dragFree: true, align: "center" as const }),
+    [],
+  );
+  const theme = CAROUSEL_ROLE_THEMES[tone];
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="overflow-x-hidden overflow-y-visible px-4 py-10 sm:px-8 sm:py-12"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<ColorRole>
+              label="Color role"
+              value={tone}
+              onValueChange={setTone}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Radius"
+              value={radius}
+              options={RADIUS_OPTIONS}
+              onValueChange={setRadius}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Mouse tilt"
+              value={tilt}
+              options={TILT_OPTIONS}
+              onValueChange={setTilt}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Perspective"
+              value={perspective}
+              options={PERSPECTIVE_OPTIONS}
+              onValueChange={setPerspective}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectTabs
+              label="Arrows"
+              value={arrows}
+              options={ARROWS_OPTIONS}
+              onValueChange={setArrows}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Dots"
+              value={dotsVariant}
+              options={DOTS_OPTIONS}
+              onValueChange={setDotsVariant}
+            />
+            <BackgroundEffectDivider />
+            <div className="flex shrink-0 flex-col gap-1">
+              <Typography
+                as="span"
+                variant="fineprint"
+                className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+              >
+                Cylinder & Playback
+              </Typography>
+              <div className="flex h-8 items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={cullBackfaces ? "secondary" : "outline"}
+                  aria-pressed={cullBackfaces}
+                  onClick={() => setCullBackfaces((prev) => !prev)}
+                >
+                  Cull back
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={depthShading ? "secondary" : "outline"}
+                  aria-pressed={depthShading}
+                  onClick={() => setDepthShading((prev) => !prev)}
+                >
+                  Depth shade
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant={autoplay ? "secondary" : "outline"}
+                  aria-pressed={autoplay}
+                  onClick={() => {
+                    setAutoplay((prev) => {
+                      const next = !prev;
+                      if (next) triggerAutoplayAdvance();
+                      return next;
+                    });
+                  }}
+                >
+                  Autoplay
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    >
+      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-12">
+        {/* Outside arrows sit strictly outside the full 3-card cylindrical drum envelope */}
+        <div className="relative flex w-full items-center justify-center gap-4 sm:gap-8">
+          {arrows === "outside" && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-md-full"
+              radius="full"
+              disabled={!canPrev}
+              aria-label="Previous slide"
+              onClick={() => api?.scrollPrev()}
+              className={cn(
+                "shadow-float z-raised size-10 shrink-0 border",
+                theme.secondaryButtonClass,
+              )}
+            >
+              <ChevronLeft aria-hidden="true" className="size-4 shrink-0" />
+            </Button>
+          )}
+
+          <div className="relative flex min-h-80 w-full max-w-3xl items-center justify-center py-10">
+            {arrows === "inside" && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-md-full"
+                  radius="full"
+                  disabled={!canPrev}
+                  aria-label="Previous slide"
+                  onClick={() => api?.scrollPrev()}
+                  className={cn(
+                    "shadow-float z-raised absolute top-1/2 left-2 size-9 -translate-y-1/2 border",
+                    theme.secondaryButtonClass,
+                  )}
+                >
+                  <ChevronLeft aria-hidden="true" className="size-4 shrink-0" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-md-full"
+                  radius="full"
+                  disabled={!canNext}
+                  aria-label="Next slide"
+                  onClick={() => api?.scrollNext()}
+                  className={cn(
+                    "shadow-float z-raised absolute top-1/2 right-2 size-9 -translate-y-1/2 border",
+                    theme.secondaryButtonClass,
+                  )}
+                >
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-4 shrink-0"
+                  />
+                </Button>
+              </>
+            )}
+
+            <WheelCarousel
+              setApi={setApi}
+              radius={Number(radius)}
+              tiltSensitivity={Number(tilt)}
+              perspective={Number(perspective)}
+              cullBackfaces={cullBackfaces}
+              depthShading={depthShading}
+              opts={opts}
+              plugins={autoplayPlugins}
+              className="w-72 max-w-full"
+              aria-label="Cloud platform wheel carousel"
+            >
+              <CarouselContent className="h-60 w-72 max-w-full">
+                {CLOUD_CAROUSEL_SLIDES.slice(0, 6).map((slide) => (
+                  <CarouselItem
+                    key={slide.id}
+                    className="flex h-60 w-72 basis-full justify-center"
+                  >
+                    <CloudImageSlideCard
+                      slide={slide}
+                      tone={tone}
+                      theme={theme}
+                      compact
+                      imageRatio={2.35}
+                    />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+
+              {autoplay && (
+                <div className="mt-6 flex justify-center">
+                  <CarouselAutoplayToggle
+                    size="xs"
+                    className={cn("border", theme.secondaryButtonClass)}
+                  />
+                </div>
+              )}
+            </WheelCarousel>
+          </div>
+
+          {arrows === "outside" && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-md-full"
+              radius="full"
+              disabled={!canNext}
+              aria-label="Next slide"
+              onClick={() => api?.scrollNext()}
+              className={cn(
+                "shadow-float z-raised size-10 shrink-0 border",
+                theme.secondaryButtonClass,
+              )}
+            >
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+            </Button>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-3 pb-1">
+          {arrows === "inline" && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm-full"
+              radius="full"
+              disabled={!canPrev}
+              aria-label="Previous slide"
+              onClick={() => api?.scrollPrev()}
+              className={cn("border", theme.secondaryButtonClass)}
+            >
+              <ChevronLeft aria-hidden="true" className="size-4 shrink-0" />
+            </Button>
+          )}
+          <WheelIndicator
+            api={api}
+            variant={dotsVariant}
+            theme={theme}
+            total={6}
+          />
+          {arrows === "inline" && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm-full"
+              radius="full"
+              disabled={!canNext}
+              aria-label="Next slide"
+              onClick={() => api?.scrollNext()}
+              className={cn("border", theme.secondaryButtonClass)}
+            >
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+            </Button>
+          )}
+        </div>
+      </div>
+    </BackgroundEffectStage>
+  );
 }
 
-const SLIDES: ReadonlyArray<WheelSlide> = [
-  {
-    id: "edge",
-    tag: "Routing",
-    title: "Edge propagation",
-    metric: "12ms",
-    metricLabel: "Median p50",
-    icon: Zap,
-    tone: "primary",
-    iconClass: "bg-primary-subtle text-primary-ink border-line",
-  },
-  {
-    id: "tls",
-    tag: "Security",
-    title: "Automated mutual TLS",
-    metric: "100%",
-    metricLabel: "Encrypted",
-    icon: ShieldCheck,
-    tone: "success",
-    iconClass: "bg-success-subtle text-success-ink border-line",
-  },
-  {
-    id: "compute",
-    tag: "Compute",
-    title: "Elastic burst pools",
-    metric: "300ms",
-    metricLabel: "Cold boot",
-    icon: Cpu,
-    tone: "info",
-    iconClass: "bg-info-subtle text-info-ink border-line",
-  },
-  {
-    id: "mesh",
-    tag: "Topology",
-    title: "Multi-zone replication",
-    metric: "99.99%",
-    metricLabel: "Target SLA",
-    icon: Layers,
-    tone: "violet",
-    iconClass: "bg-violet-subtle text-violet-ink border-line",
-  },
-  {
-    id: "telemetry",
-    tag: "Observability",
-    title: "Streaming telemetry",
-    metric: "482 GB/s",
-    metricLabel: "Peak ingest",
-    icon: Activity,
-    tone: "cyan",
-    iconClass: "bg-cyan-subtle text-cyan-ink border-line",
-  },
-  {
-    id: "regions",
-    tag: "Coverage",
-    title: "Global edge footprint",
-    metric: "18 / 18",
-    metricLabel: "Healthy",
-    icon: Globe,
-    tone: "amber",
-    iconClass: "bg-amber-subtle text-amber-ink border-line",
-  },
-];
+function WheelIndicator({
+  api,
+  variant,
+  theme,
+  total,
+}: {
+  api: ReturnType<typeof useWorkbenchCarousel>["api"];
+  variant: CarouselDotsMode;
+  theme: (typeof CAROUSEL_ROLE_THEMES)[ColorRole];
+  total: number;
+}) {
+  const [selected, setSelected] = useState(0);
 
-function WheelSlideCard({ slide }: { slide: WheelSlide }) {
-  const Icon = slide.icon;
-  return (
-    <Card
-      data-slide-target
-      className="border-control bg-card flex h-full min-h-40 flex-col justify-between border"
-    >
-      <CardHeader className="gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <div
-            className={cn(
-              "flex size-8 items-center justify-center rounded-lg border",
-              slide.iconClass,
-            )}
+  useEffect(() => {
+    if (!api) return;
+    const onSelect = () => setSelected(api.selectedScrollSnap());
+    const rafId = requestAnimationFrame(onSelect);
+    api.on("select", onSelect);
+    api.on("reInit", onSelect);
+    return () => {
+      cancelAnimationFrame(rafId);
+      api.off("select", onSelect);
+      api.off("reInit", onSelect);
+    };
+  }, [api]);
+
+  if (variant === "fraction") {
+    return (
+      <div className="bg-section text-section-foreground border-line inline-flex items-center justify-center rounded-full border px-3 py-1">
+        <Typography
+          as="span"
+          variant="subtext"
+          className="text-section-foreground font-mono text-xs font-medium select-none"
+        >
+          {selected + 1}{" "}
+          <Typography
+            as="span"
+            variant="unstyled"
+            className="text-section-foreground-muted"
           >
-            <Icon aria-hidden="true" className="size-4" />
-          </div>
-          <Badge variant="tint" color={slide.tone} size="sm">
-            {slide.tag}
-          </Badge>
-        </div>
-        <CardTitle as="h3" className="text-base">
-          {slide.title}
-        </CardTitle>
-      </CardHeader>
-      <CardFooter className="border-line flex items-baseline justify-between gap-2 border-t pt-3">
-        <Typography
-          as="span"
-          className="text-foreground-emphasis font-mono text-base font-bold"
-        >
-          {slide.metric}
+            /
+          </Typography>{" "}
+          {total}
         </Typography>
-        <Typography
-          as="span"
-          variant="caption"
-          className="text-foreground-muted"
-        >
-          {slide.metricLabel}
-        </Typography>
-      </CardFooter>
-    </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      role="tablist"
+      aria-label="Slides"
+      className="flex items-center justify-center gap-2 py-2 select-none"
+    >
+      {Array.from({ length: total }).map((_, index) => {
+        const active = index === selected;
+        return (
+          <Button
+            key={index}
+            variant="unstyled"
+            size="unstyled"
+            type="button"
+            role="tab"
+            aria-selected={active}
+            aria-label={`Go to slide ${index + 1}`}
+            onClick={() => api?.scrollTo(index)}
+            className={cn(
+              "focus-visible:outline-halo cursor-pointer rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2",
+              variant === "bars"
+                ? active
+                  ? cn("h-1.5 w-8", theme.barActiveClass)
+                  : "bg-control hover:bg-foreground-muted h-1.5 w-4"
+                : active
+                  ? cn("h-2 w-5", theme.dotActiveClass)
+                  : "bg-control hover:bg-foreground-muted size-2",
+            )}
+          />
+        );
+      })}
+    </div>
   );
 }
 
@@ -153,25 +424,9 @@ const meta = preview.meta({
   ...title("panels", "carousel", "Effects", "wheel-carousel"),
   component: WheelCarousel,
   tags: ["!autodocs"],
-  args: {
-    radius: 240,
-    tiltSensitivity: 10,
-    perspective: 1500,
-    cullBackfaces: true,
-    depthShading: true,
-    orientation: "horizontal",
-    opts: { loop: true, dragFree: true, align: "center" },
-  },
-  argTypes: {
-    radius: { control: { type: "range", min: 140, max: 400, step: 10 } },
-    tiltSensitivity: { control: { type: "range", min: 0, max: 24, step: 2 } },
-    perspective: { control: { type: "range", min: 800, max: 2400, step: 100 } },
-    cullBackfaces: { control: "boolean" },
-    depthShading: { control: "boolean" },
-    orientation: { control: "select", options: ["horizontal", "vertical"] },
-    opts: { control: "object" },
-    plugins: { control: false },
-    setApi: { control: false },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -179,175 +434,18 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Wheel Carousel",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="WheelCarousel"
-        title="Interactive Playground"
-        description="3D cylindrical drum carousel with pointer-driven vertical tilt, strict rear-hemisphere culling, and cosine atmospheric depth shading."
-        specs={["data-effect=wheel", "radius", "cullBackfaces"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-2xl py-6">
-          <WheelCarousel
-            key={`${args.radius}-${args.tiltSensitivity}-${args.perspective}-${String(args.cullBackfaces)}-${String(args.depthShading)}-${String(args.opts?.loop)}`}
-            {...args}
-            aria-label="Wheel carousel playground"
-          >
-            <CarouselContent>
-              {SLIDES.map((slide) => (
-                <CarouselItem key={slide.id} className="basis-3/4 sm:basis-1/2">
-                  <WheelSlideCard slide={slide} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <div className="mt-8 flex w-full items-center justify-center gap-3">
-              <CarouselPrevious placement="inline" size="icon-sm-full" />
-              <CarouselDots variant="fraction" />
-              <CarouselNext placement="inline" size="icon-sm-full" />
-            </div>
-          </WheelCarousel>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Base"
-        subtitle="Default cylindrical drum"
-        title="3D Drum with Pointer Vertical Tilt"
-        description="Move your cursor vertically across the drum to tilt the horizon while dragging horizontally through slides."
-        specs={["radius=240", "tiltSensitivity=10", "perspective=1500"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-2xl py-6">
-          <WheelCarousel aria-label="Default wheel drum">
-            <CarouselContent>
-              {SLIDES.map((slide) => (
-                <CarouselItem key={slide.id} className="basis-3/4 sm:basis-1/2">
-                  <WheelSlideCard slide={slide} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <div className="mt-8 flex w-full items-center justify-center gap-3">
-              <CarouselPrevious placement="inline" size="icon-sm-full" />
-              <CarouselDots variant="fraction" />
-              <CarouselNext placement="inline" size="icon-sm-full" />
-            </div>
-          </WheelCarousel>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Geometry"
-        subtitle="Radius & depth shading presets"
-        title="Compact Drum vs. Wide Unshaded Ring"
-        description="Adjust drum radius and toggle atmospheric depthShading for tight dials or crisp flat-lit carousels."
-        specs={["radius: 170 vs 290", "depthShading: true vs false"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <Section
-            title="Compact drum (radius 170, shaded)"
-            description="Tighter curvature with strong cosine falloff toward the horizon."
-          >
-            <div className="mx-auto w-full max-w-sm py-4">
-              <WheelCarousel
-                radius={170}
-                tiltSensitivity={6}
-                depthShading
-                aria-label="Compact wheel drum"
-              >
-                <CarouselContent>
-                  {SLIDES.slice(0, 5).map((slide) => (
-                    <CarouselItem key={slide.id} className="basis-2/3">
-                      <WheelSlideCard slide={slide} />
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <div className="mt-6 flex w-full items-center justify-between">
-                  <CarouselDots variant="bars" />
-                  <div className="flex items-center gap-1.5">
-                    <CarouselPrevious placement="inline" size="icon-sm-full" />
-                    <CarouselNext placement="inline" size="icon-sm-full" />
-                  </div>
-                </div>
-              </WheelCarousel>
-            </div>
-          </Section>
-
-          <Section
-            title="Wide unshaded ring (radius 290, no shading)"
-            description="Broader arc keeping side slides at uniform full brightness."
-          >
-            <div className="mx-auto w-full max-w-sm py-4">
-              <WheelCarousel
-                radius={290}
-                tiltSensitivity={0}
-                depthShading={false}
-                aria-label="Wide unshaded wheel drum"
-              >
-                <CarouselContent>
-                  {SLIDES.slice(0, 5).map((slide) => (
-                    <CarouselItem key={slide.id} className="basis-2/3">
-                      <WheelSlideCard slide={slide} />
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-                <div className="mt-6 flex w-full items-center justify-between">
-                  <CarouselDots variant="bars" />
-                  <div className="flex items-center gap-1.5">
-                    <CarouselPrevious placement="inline" size="icon-sm-full" />
-                    <CarouselNext placement="inline" size="icon-sm-full" />
-                  </div>
-                </div>
-              </WheelCarousel>
-            </div>
-          </Section>
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Controls"
-        subtitle="Snap mode & progress bar"
-        title="Guided Wheel with Continuous Progress"
-        description="Disable dragFree for crisp magnetic snapping paired with CarouselProgress."
-        specs={["dragFree=false", "CarouselProgress mode='continuous'"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-xl py-6">
-          <WheelCarousel
-            radius={220}
-            opts={{ loop: true, dragFree: false, align: "center" }}
-            aria-label="Snapping wheel drum"
-          >
-            <CarouselContent>
-              {SLIDES.map((slide) => (
-                <CarouselItem key={slide.id} className="basis-3/4 sm:basis-1/2">
-                  <WheelSlideCard slide={slide} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <div className="mx-auto mt-8 flex w-full max-w-md flex-col gap-3">
-              <CarouselProgress mode="continuous" size="sm" showLabel />
-              <div className="flex items-center justify-between">
-                <CarouselDots variant="bullets" />
-                <div className="flex items-center gap-2">
-                  <CarouselPrevious placement="inline" size="icon-sm-full" />
-                  <CarouselNext placement="inline" size="icon-sm-full" />
-                </div>
-              </div>
-            </div>
-          </WheelCarousel>
-        </div>
-      </Stage>
-    </div>
-  ),
+  render: () => <WheelWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("region", { name: "Cloud platform wheel carousel" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "340px" }));
+    await waitFor(async () => {
+      await expect(canvas.getByRole("tab", { name: "340px" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+  },
 });

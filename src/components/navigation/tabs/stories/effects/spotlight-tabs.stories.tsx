@@ -295,35 +295,6 @@ export const Overview = meta.story({
             </Card>
           </Matrix>
         </Stage>
-
-        <Stage
-          category="Stage 5"
-          subtitle="Size scale"
-          title="Small, medium, and large rails"
-          description="LED bar width, cone height, and trigger padding scale proportionally across all three sizes."
-          specs={["sm", "md", "lg"]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
-            {SIZES.map((size) => (
-              <Card key={size} variant="section">
-                <CardContent className="flex flex-col items-center gap-3 py-5">
-                  <Badge variant="tint" color="gold" size="xs">
-                    size=&quot;{size}&quot;
-                  </Badge>
-                  <SpotlightTabs
-                    defaultValue="explore"
-                    tone="gold"
-                    size={size}
-                    items={CORE_ICON_ITEMS}
-                  />
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </Stage>
       </div>
     </div>
   ),

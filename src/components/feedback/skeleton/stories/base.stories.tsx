@@ -89,10 +89,16 @@ const COLOR_ROWS: ReadonlyArray<{
     dotClass: "bg-info",
   },
   {
-    tone: "emerald",
-    label: "Emerald",
-    usage: "Metrics and positive status blocks",
-    dotClass: "bg-emerald",
+    tone: "rose",
+    label: "Rose",
+    usage: "Pinned, favorite, and alert blocks",
+    dotClass: "bg-rose",
+  },
+  {
+    tone: "orange",
+    label: "Orange",
+    usage: "Build pipelines and throughput cards",
+    dotClass: "bg-orange",
   },
   {
     tone: "amber",
@@ -101,10 +107,22 @@ const COLOR_ROWS: ReadonlyArray<{
     dotClass: "bg-amber",
   },
   {
-    tone: "rose",
-    label: "Rose",
-    usage: "Pinned, favorite, and alert blocks",
-    dotClass: "bg-rose",
+    tone: "gold",
+    label: "Gold",
+    usage: "Milestones and featured tiers",
+    dotClass: "bg-gold",
+  },
+  {
+    tone: "olive",
+    label: "Olive",
+    usage: "Archive and storage placeholders",
+    dotClass: "bg-olive",
+  },
+  {
+    tone: "emerald",
+    label: "Emerald",
+    usage: "Metrics and positive status blocks",
+    dotClass: "bg-emerald",
   },
   {
     tone: "teal",
@@ -113,10 +131,28 @@ const COLOR_ROWS: ReadonlyArray<{
     dotClass: "bg-teal",
   },
   {
+    tone: "cyan",
+    label: "Cyan",
+    usage: "Cache and streaming placeholders",
+    dotClass: "bg-cyan",
+  },
+  {
+    tone: "indigo",
+    label: "Indigo",
+    usage: "Analytics and batch job cards",
+    dotClass: "bg-indigo",
+  },
+  {
     tone: "violet",
     label: "Violet",
     usage: "Auxiliary tags and secondary cards",
     dotClass: "bg-violet",
+  },
+  {
+    tone: "fuchsia",
+    label: "Fuchsia",
+    usage: "Media and creative asset placeholders",
+    dotClass: "bg-fuchsia",
   },
 ];
 

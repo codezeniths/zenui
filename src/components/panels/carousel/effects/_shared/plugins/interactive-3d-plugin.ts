@@ -119,7 +119,11 @@ export function interactive3dPlugin(
           ? 0
           : -sign * Math.min(absProgress, 1.5) * maxRotation;
       const opacityVal =
-        absProgress === 0 ? 1 : 1 - Math.min(absProgress, 2) * (1 - opacity);
+        absProgress === 0
+          ? 1
+          : absProgress > 2.2
+            ? 0
+            : Math.max(0, 1 - Math.min(absProgress, 2) * (1 - opacity));
       const isInactive = absProgress > 0.3;
       const shadow = isInactive ? "var(--shadow-dialog)" : "none";
       const zIndex =
@@ -132,6 +136,7 @@ export function interactive3dPlugin(
 
       target.style.transform = `translate3d(${translateX}%, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scaleVal})`;
       target.style.opacity = opacityVal.toString();
+      target.style.visibility = opacityVal === 0 ? "hidden" : "visible";
       target.style.boxShadow = shadow;
       target.style.pointerEvents = isInactive ? "none" : "auto";
     });
@@ -196,6 +201,7 @@ export function interactive3dPlugin(
           target.style.transformStyle = "";
           target.style.removeProperty("-webkit-transform-style");
           target.style.opacity = "";
+          target.style.visibility = "";
           target.style.boxShadow = "";
           target.style.pointerEvents = "";
           slideNode.style.transformStyle = "";

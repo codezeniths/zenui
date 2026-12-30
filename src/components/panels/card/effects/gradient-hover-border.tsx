@@ -7,6 +7,7 @@ import {
   type MotionValue,
   useMotionTemplate,
   useMotionValue,
+  useSpring,
 } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -22,14 +23,29 @@ import { useReducedMotion } from "./_shared/use-reduced-motion";
 
 const BORDER_EXCLUDE_MASK = buildBorderExcludeMask();
 
+export type GradientHoverBorderSpeed = "slow" | "balanced" | "fast";
+
+const SPRING_BY_SPEED: Record<
+  GradientHoverBorderSpeed,
+  { stiffness: number; damping: number; mass: number }
+> = {
+  slow: { stiffness: 75, damping: 20, mass: 1.1 },
+  balanced: { stiffness: 180, damping: 24, mass: 0.6 },
+  fast: { stiffness: 480, damping: 32, mass: 0.2 },
+};
+
 export interface UseGradientHoverBorderOptions {
   gradientColor?: CardEffectColor | undefined;
   gradientFrom?: CardEffectColor | undefined;
   gradientTo?: CardEffectColor | undefined;
   gradientSize?: number | undefined;
   gradientOpacity?: number | undefined;
+  /** Tracking speed preset for the border spotlight. @defaultValue "balanced" */
+  speed?: GradientHoverBorderSpeed | undefined;
   containerRef?: React.RefObject<HTMLElement | null> | undefined;
   overlayRef?: React.RefObject<HTMLDivElement | null> | undefined;
+  /** Disable native parent listeners when the host already wires React pointer props. @defaultValue true */
+  bindParentListeners?: boolean | undefined;
 }
 
 export interface GradientHoverBorderData {
@@ -70,17 +86,25 @@ export function useGradientHoverBorder({
   gradientTo,
   gradientSize = 160,
   gradientOpacity = 0.55,
+  speed = "balanced",
   containerRef: externalContainerRef,
   overlayRef: externalOverlayRef,
+  bindParentListeners = true,
 }: UseGradientHoverBorderOptions = {}): GradientHoverBorderData {
   const internalContainerRef = useRef<HTMLElement | null>(null);
   const internalOverlayRef = useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const containerRef = externalContainerRef ?? internalContainerRef;
   const overlayRef = externalOverlayRef ?? internalOverlayRef;
 
   const mouseX = useMotionValue(-gradientSize * 2);
   const mouseY = useMotionValue(-gradientSize * 2);
+  const springConfig = SPRING_BY_SPEED[speed] ?? SPRING_BY_SPEED.balanced;
+  const smoothX = useSpring(mouseX, springConfig);
+  const smoothY = useSpring(mouseY, springConfig);
+  const activeX = prefersReducedMotion ? mouseX : smoothX;
+  const activeY = prefersReducedMotion ? mouseY : smoothY;
   const [isHovered, setIsHovered] = useState(false);
 
   const resolvedColor = resolveCardToneColor(gradientColor, "var(--primary)");
@@ -89,7 +113,7 @@ export function useGradientHoverBorder({
     : undefined;
   const resolvedTo = gradientTo ? resolveCardToneColor(gradientTo) : undefined;
 
-  const background = useMotionTemplate`radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px, ${
+  const background = useMotionTemplate`radial-gradient(${gradientSize}px circle at ${activeX}px ${activeY}px, ${
     resolvedFrom && resolvedTo
       ? `${resolvedFrom}, ${resolvedTo}`
       : resolvedColor
@@ -132,6 +156,7 @@ export function useGradientHoverBorder({
   }, []);
 
   useEffect(() => {
+    if (!bindParentListeners) return;
     const target = containerRef.current ?? overlayRef.current?.parentElement;
     if (!target) return;
 
@@ -149,6 +174,7 @@ export function useGradientHoverBorder({
       target.removeEventListener("pointerleave", onPointerLeave);
     };
   }, [
+    bindParentListeners,
     containerRef,
     overlayRef,
     handlePointerMove,
@@ -216,6 +242,7 @@ export interface GradientHoverBorderOwnProps {
   gradientTo?: CardEffectColor | undefined;
   gradientSize?: number | undefined;
   gradientOpacity?: number | undefined;
+  speed?: GradientHoverBorderSpeed | undefined;
   borderWidth?: number | undefined;
   className?: string | undefined;
   style?: React.CSSProperties | undefined;
@@ -239,6 +266,7 @@ export function GradientHoverBorder({
   gradientTo,
   gradientSize = 160,
   gradientOpacity = 0.55,
+  speed = "balanced",
   borderWidth = 1.25,
   className,
   style,
@@ -251,6 +279,8 @@ export function GradientHoverBorder({
     gradientTo,
     gradientSize,
     gradientOpacity,
+    speed,
+    bindParentListeners: !data,
   });
 
   const resolvedOverlayRef =
@@ -292,6 +322,7 @@ export interface GradientHoverCardProps extends CardProps {
   gradientTo?: CardEffectColor | undefined;
   gradientSize?: number | undefined;
   gradientOpacity?: number | undefined;
+  speed?: GradientHoverBorderSpeed | undefined;
   borderWidth?: number | undefined;
   restingBorderColor?: string | undefined;
   borderProps?: Partial<GradientHoverBorderProps> | undefined;
@@ -309,8 +340,9 @@ export function GradientHoverCard({
   gradientTo,
   gradientSize = 160,
   gradientOpacity = 0.55,
+  speed = "balanced",
   borderWidth = 1.25,
-  restingBorderColor = "var(--line)",
+  restingBorderColor,
   borderProps,
   variant = "default",
   size = "default",
@@ -332,6 +364,8 @@ export function GradientHoverCard({
     gradientTo,
     gradientSize,
     gradientOpacity,
+    speed,
+    bindParentListeners: false,
   });
 
   const mergedRef = useCallback(
@@ -366,10 +400,11 @@ export function GradientHoverCard({
         hoverData.handlePointerLeave();
         onPointerLeave?.(event);
       }}
-      style={{
-        borderColor: restingBorderColor,
-        ...style,
-      }}
+      style={
+        restingBorderColor
+          ? { borderColor: restingBorderColor, ...style }
+          : style
+      }
       className={cn(
         "group/card relative cursor-pointer overflow-hidden transition-colors duration-300",
         className,
@@ -387,6 +422,7 @@ export function GradientHoverCard({
             gradientTo={gradientTo}
             gradientSize={gradientSize}
             gradientOpacity={gradientOpacity}
+            speed={speed}
             borderWidth={borderWidth}
             {...borderProps}
           />

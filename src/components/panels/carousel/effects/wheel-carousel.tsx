@@ -19,8 +19,8 @@ export interface WheelCarouselProps extends CarouselProps, WheelPluginOptions {}
  * rear hemisphere culling, and atmospheric depth perspective.
  */
 export function WheelCarousel({
-  radius = 240,
-  tiltSensitivity = 10,
+  radius = 280,
+  tiltSensitivity = 4,
   perspective = 1500,
   cullBackfaces = true,
   depthShading = true,
@@ -48,6 +48,7 @@ export function WheelCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "wheel"}
       data-effect="wheel"
       opts={{
         loop: true,

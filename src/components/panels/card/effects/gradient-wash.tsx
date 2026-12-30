@@ -35,10 +35,10 @@ const INTENSITY_ALPHA_MAP: Record<
   GradientWashIntensity,
   { primary: number; secondary: number }
 > = {
-  whisper: { primary: 6, secondary: 3 },
-  subtle: { primary: 11, secondary: 5.5 },
-  soft: { primary: 17, secondary: 8.5 },
-  vivid: { primary: 24, secondary: 12 },
+  whisper: { primary: 10, secondary: 5 },
+  subtle: { primary: 18, secondary: 9 },
+  soft: { primary: 28, secondary: 14 },
+  vivid: { primary: 40, secondary: 20 },
 };
 
 const RADIAL_ANCHOR_MAP: Partial<Record<GradientWashDirection, string>> = {
@@ -88,7 +88,7 @@ function buildWashGradient(
     LINEAR_ANGLE_MAP[direction as keyof typeof LINEAR_ANGLE_MAP] ?? "to right";
   return midStop
     ? `linear-gradient(${angle}, ${startStop} 0%, ${midStop} 48%, transparent 100%)`
-    : `linear-gradient(${angle}, ${startStop} 0%, transparent 100%)`;
+    : `linear-gradient(${angle}, ${startStop} 0%, ${toneAlpha(primaryColor, primaryAlpha * 0.42)} 42%, transparent 100%)`;
 }
 
 export interface GradientWashOwnProps {
@@ -137,10 +137,11 @@ export function GradientWash({
     return () => {
       parent.removeEventListener("pointerenter", onEnter);
       parent.removeEventListener("pointerleave", onLeave);
+      setParentHovered(false);
     };
   }, [trigger, hovered]);
 
-  const isHovered = hovered ?? parentHovered;
+  const isHovered = hovered ?? (trigger === "always" ? false : parentHovered);
   const primaryColor = resolveCardToneColor(tone);
   const secondaryColor = secondaryTone
     ? resolveCardToneColor(secondaryTone)
@@ -231,6 +232,7 @@ export function GradientWashCard({
       }}
       className={cn(
         "relative isolate overflow-hidden transition-colors duration-300",
+        trigger !== "always" && "cursor-pointer",
         className,
       )}
       {...props}

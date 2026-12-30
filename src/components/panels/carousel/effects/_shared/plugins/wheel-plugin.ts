@@ -8,12 +8,12 @@ import {
 export interface WheelPluginOptions {
   /**
    * Radial radius of the cylindrical 3D drum in pixels.
-   * @defaultValue 240
+   * @defaultValue 280
    */
   radius?: number;
   /**
-   * Sensitivity modifier for vertical cursor tilt interaction.
-   * @defaultValue 10
+   * Maximum vertical tilt angle in degrees on cursor movement.
+   * @defaultValue 4
    */
   tiltSensitivity?: number;
   /**
@@ -41,8 +41,8 @@ export type WheelPluginType = EmblaPluginType;
  */
 export function wheelPlugin(options: WheelPluginOptions = {}): WheelPluginType {
   const {
-    radius = 240,
-    tiltSensitivity = 10,
+    radius = 280,
+    tiltSensitivity = 4,
     perspective = 1500,
     cullBackfaces = true,
     depthShading = true,
@@ -50,6 +50,8 @@ export function wheelPlugin(options: WheelPluginOptions = {}): WheelPluginType {
 
   let emblaApi: EmblaCarouselType | undefined;
   let currentTilt = 0;
+  let targetTilt = 0;
+  let tiltRaf = 0;
   let rootEl: HTMLElement | null = null;
 
   const applyWheel = () => {
@@ -88,9 +90,11 @@ export function wheelPlugin(options: WheelPluginOptions = {}): WheelPluginType {
           Math.abs(slideProgress) < 0.6 ? "auto" : "none";
 
         if (depthShading) {
-          const depthOpacity = Math.max(0.25, cosAngle);
+          const depthOpacity = isBack
+            ? 0
+            : Math.max(0.28, 0.35 + 0.65 * Math.pow(cosAngle, 0.85));
           target.style.opacity = depthOpacity.toFixed(3);
-          const brightness = (0.55 + 0.45 * cosAngle).toFixed(3);
+          const brightness = (0.62 + 0.38 * cosAngle).toFixed(3);
           target.style.filter = `brightness(${brightness})`;
         } else {
           target.style.opacity = "1";
@@ -100,19 +104,41 @@ export function wheelPlugin(options: WheelPluginOptions = {}): WheelPluginType {
     });
   };
 
+  const stepTilt = () => {
+    const delta = targetTilt - currentTilt;
+    if (Math.abs(delta) < 0.03) {
+      currentTilt = targetTilt;
+      tiltRaf = 0;
+      applyWheel();
+      return;
+    }
+    currentTilt += delta * 0.1;
+    applyWheel();
+    tiltRaf = requestAnimationFrame(stepTilt);
+  };
+
+  const scheduleTilt = () => {
+    if (!tiltRaf) {
+      tiltRaf = requestAnimationFrame(stepTilt);
+    }
+  };
+
   const handleMouseMove = (e: MouseEvent) => {
-    if (!rootEl || !emblaApi) return;
+    if (!rootEl || !emblaApi || tiltSensitivity <= 0) return;
     const rect = rootEl.getBoundingClientRect();
     if (!rect.height || rect.height <= 0) return;
     const mouseY = e.clientY - rect.top;
-    const normalizedY = (mouseY / rect.height - 0.5) * 2;
-    currentTilt = -normalizedY * tiltSensitivity;
-    applyWheel();
+    const normalizedY = Math.max(
+      -1,
+      Math.min(1, (mouseY / rect.height - 0.5) * 2),
+    );
+    targetTilt = -normalizedY * tiltSensitivity;
+    scheduleTilt();
   };
 
   const handleMouseLeave = () => {
-    currentTilt = 0;
-    applyWheel();
+    targetTilt = 0;
+    scheduleTilt();
   };
 
   return {
@@ -155,6 +181,10 @@ export function wheelPlugin(options: WheelPluginOptions = {}): WheelPluginType {
       emblaApi.on("slideFocus", applyWheel);
     },
     destroy: () => {
+      if (tiltRaf) {
+        cancelAnimationFrame(tiltRaf);
+        tiltRaf = 0;
+      }
       if (rootEl) {
         rootEl.removeEventListener("mousemove", handleMouseMove);
         rootEl.removeEventListener("mouseleave", handleMouseLeave);

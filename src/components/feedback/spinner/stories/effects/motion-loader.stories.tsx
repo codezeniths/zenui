@@ -57,14 +57,6 @@ const VARIANTS: readonly MotionLoaderVariant[] = [
   "percent",
 ];
 
-const SIZE_LADDER = [
-  { token: "xs", size: 16 },
-  { token: "sm", size: 24 },
-  { token: "md", size: 32 },
-  { token: "lg", size: 44 },
-  { token: "xl", size: 56 },
-] as const;
-
 const SPEED_OPTIONS = [
   { label: "Slow", speed: 2.2, note: "2.2s cycle" },
   { label: "Default", speed: 1, note: "1.0s cycle" },
@@ -170,30 +162,6 @@ export const Overview = meta.story({
                 >
                   {role}
                 </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Sizes"
-        subtitle="xs through xl ladder"
-        title="Optical Size Ladder"
-        description="All geometry scales proportionally from the single size pixel prop."
-        specs={["16px", "24px", "32px", "44px", "56px"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-wrap items-end justify-around gap-8 py-8">
-            {SIZE_LADDER.map(({ token, size }) => (
-              <div key={token} className="flex flex-col items-center gap-3">
-                <MotionLoader variant="helix" size={size} color="violet" />
-                <Badge variant="surface" size="xs" className="font-mono">
-                  {token} ({size}px)
-                </Badge>
               </div>
             ))}
           </CardContent>

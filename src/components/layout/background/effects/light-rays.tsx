@@ -4,18 +4,52 @@ import type { ComponentProps, CSSProperties } from "react";
 import { motion, type MotionStyle } from "motion/react";
 import { useMemo } from "react";
 
-import { cn } from "#lib/cn";
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 
 import { useReducedMotion } from "./_shared/use-reduced-motion";
 
+export const LIGHT_RAYS_NEUTRALS = ["default", "subtle"] as const;
+export type LightRaysNeutral = (typeof LIGHT_RAYS_NEUTRALS)[number];
+
+export const LIGHT_RAYS_VARIANTS = [
+  ...LIGHT_RAYS_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type LightRaysVariant = LightRaysNeutral | ColorRole;
+
+const RAY_COLORS: Record<LightRaysVariant, string> = {
+  default: "var(--primary)",
+  subtle: "var(--control)",
+  primary: "var(--primary)",
+  secondary: "var(--secondary-ink-muted)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  info: "var(--info)",
+  destructive: "var(--destructive)",
+  rose: "var(--rose)",
+  orange: "var(--orange)",
+  amber: "var(--amber)",
+  gold: "var(--gold)",
+  olive: "var(--olive)",
+  emerald: "var(--emerald)",
+  teal: "var(--teal)",
+  cyan: "var(--cyan)",
+  indigo: "var(--indigo)",
+  violet: "var(--violet)",
+  fuchsia: "var(--fuchsia)",
+};
+
 export interface LightRaysProps extends ComponentProps<"div"> {
+  /** Semantic color role preset covering neutrals + all 17 ColorRole values. @defaultValue "default" */
+  variant?: LightRaysVariant;
   /** Total number of volumetric rays to generate. @defaultValue 7 */
   count?: number;
-  /** Primary ray glow color (CSS variable or theme token). @defaultValue "var(--primary)" */
-  color?: string;
+  /** Optional raw CSS variable or token override for ray color. */
+  color?: string | undefined;
   /** Blur intensity in pixels for soft dispersion. @defaultValue 36 */
   blur?: number;
-  /** Cycle duration in seconds for sway and pulsation. @defaultValue 14 */
+  /** Cycle duration in seconds for sway and pulsation. @defaultValue 12 */
   speed?: number;
   /** Vertical reach of the light rays. @defaultValue "100%" */
   length?: string;
@@ -41,13 +75,13 @@ function createRays(count: number, cycle: number): LightRay[] {
   if (count <= 0) return [];
 
   return Array.from({ length: count }, (_, index) => {
-    const left = 8 + pseudoUnit(index + 1) * 84;
+    const left = 6 + pseudoUnit(index + 1) * 88;
     const rotate = -28 + pseudoUnit(index + 17) * 56;
-    const width = 160 + pseudoUnit(index + 31) * 160;
-    const swing = 0.8 + pseudoUnit(index + 47) * 1.8;
-    const delay = pseudoUnit(index + 61) * cycle;
-    const duration = cycle * (0.75 + pseudoUnit(index + 79) * 0.5);
-    const intensity = 0.55 + pseudoUnit(index + 97) * 0.35;
+    const width = 140 + pseudoUnit(index + 31) * 180;
+    const swing = 2.5 + pseudoUnit(index + 47) * 3.5;
+    const delay = -pseudoUnit(index + 61) * cycle * 0.6;
+    const duration = cycle * (0.72 + pseudoUnit(index + 79) * 0.45);
+    const intensity = 0.5 + pseudoUnit(index + 97) * 0.35;
 
     return {
       id: `${index}-${Math.round(left * 10)}`,
@@ -80,26 +114,26 @@ function RayItem({
     height: length,
     width: `${width}px`,
     filter: `blur(${blur}px)`,
-    backgroundImage: `${"linear"}-gradient(to bottom, color-mix(in oklab, var(--light-rays-color) 60%, transparent), transparent)`,
+    backgroundImage: `${"linear"}-gradient(to bottom, color-mix(in oklab, var(--light-rays-color) 42%, transparent), color-mix(in oklab, var(--light-rays-color) 14%, transparent) 55%, transparent)`,
     transform: `translateX(-50%) rotate(${rotate}deg)`,
   };
 
   if (reducedMotion) {
     return (
       <div
-        className="pointer-events-none absolute origin-top rounded-full mix-blend-screen"
-        style={{ ...rayStyle, opacity: intensity * 0.45 }}
+        className="pointer-events-none absolute origin-top rounded-full"
+        style={{ ...rayStyle, opacity: intensity * 0.6 }}
       />
     );
   }
 
   return (
     <motion.div
-      className="pointer-events-none absolute origin-top rounded-full opacity-0 mix-blend-screen"
+      className="pointer-events-none absolute origin-top rounded-full"
       style={rayStyle as MotionStyle}
-      initial={{ rotate }}
+      initial={{ rotate, opacity: intensity * 0.5 }}
       animate={{
-        opacity: [0, intensity, 0],
+        opacity: [intensity * 0.2, intensity * 0.9, intensity * 0.2],
         rotate: [rotate - swing, rotate + swing, rotate - swing],
       }}
       transition={{
@@ -107,7 +141,6 @@ function RayItem({
         repeat: Infinity,
         ease: "easeInOut",
         delay,
-        repeatDelay: duration * 0.1,
       }}
     />
   );
@@ -115,24 +148,26 @@ function RayItem({
 
 /**
  * Atmospheric volumetric light rays projecting downward from the top edge
- * with gentle drift and pulsation.
+ * using normal alpha blending so rays read cleanly in both light and dark modes.
  */
 export function LightRays({
   className,
   style,
+  variant = "default",
   count = 7,
-  color = "var(--primary)",
+  color,
   blur = 36,
-  speed = 14,
+  speed = 12,
   length = "100%",
   ...props
 }: LightRaysProps) {
   const prefersReducedMotion = useReducedMotion();
   const rays = useMemo(() => createRays(count, speed), [count, speed]);
+  const resolvedColor = color ?? RAY_COLORS[variant] ?? RAY_COLORS.default;
 
   const containerStyle = {
     contain: "paint",
-    "--light-rays-color": color,
+    "--light-rays-color": resolvedColor,
     ...style,
   } as CSSProperties;
 
@@ -147,7 +182,10 @@ export function LightRays({
       style={containerStyle}
       {...props}
     >
-      <div className="absolute inset-0 size-full overflow-hidden">
+      <div
+        key={`${count}-${speed}-${blur}`}
+        className="absolute inset-0 size-full overflow-hidden"
+      >
         {rays.map((ray) => (
           <RayItem
             key={ray.id}

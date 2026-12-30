@@ -1,16 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { axe } from "vitest-axe";
 
-import {
-  Expandable,
-  ExpandableCard,
-  ExpandableCardContent,
-  ExpandableCardFooter,
-  ExpandableCardHeader,
-  ExpandableContent,
-  ExpandableTrigger,
-} from "../widgets/expandable-card";
 import { CardFlip } from "../widgets/card-flip";
 
 describe("CardFlip", () => {
@@ -87,85 +78,6 @@ describe("CardFlip", () => {
         back={<div>Back face</div>}
       />,
     );
-    expect(await axe(container)).toHaveNoViolations();
-  });
-});
-
-describe("ExpandableCard", () => {
-  beforeEach(() => {
-    vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: query === "(prefers-reduced-motion: reduce)",
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  it("expands and dismisses content cleanly", async () => {
-    render(
-      <Expandable>
-        {({ isExpanded }) => (
-          <ExpandableCard>
-            <ExpandableCardHeader>Summary</ExpandableCardHeader>
-            <ExpandableCardContent>
-              <ExpandableContent>
-                <div>Expanded details panel</div>
-              </ExpandableContent>
-            </ExpandableCardContent>
-            <ExpandableCardFooter>
-              <ExpandableTrigger>
-                {isExpanded ? "Dismiss" : "Expand"}
-              </ExpandableTrigger>
-            </ExpandableCardFooter>
-          </ExpandableCard>
-        )}
-      </Expandable>,
-    );
-
-    expect(
-      screen.queryByText("Expanded details panel"),
-    ).not.toBeInTheDocument();
-    const trigger = screen.getByRole("button", { name: "Expand" });
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-
-    fireEvent.click(trigger);
-    expect(screen.getByText("Expanded details panel")).toBeInTheDocument();
-    const dismiss = screen.getByRole("button", { name: "Dismiss" });
-    expect(dismiss).toHaveAttribute("aria-expanded", "true");
-
-    fireEvent.click(dismiss);
-    await waitFor(() => {
-      expect(
-        screen.queryByText("Expanded details panel"),
-      ).not.toBeInTheDocument();
-    });
-  });
-
-  it("has no accessibility violations", async () => {
-    const { container } = render(
-      <Expandable defaultExpanded>
-        <ExpandableCard>
-          <ExpandableCardHeader>Release notes</ExpandableCardHeader>
-          <ExpandableCardContent>
-            <ExpandableContent>
-              <div>Performance improvements and bug fixes.</div>
-            </ExpandableContent>
-          </ExpandableCardContent>
-          <ExpandableCardFooter>
-            <ExpandableTrigger>Dismiss</ExpandableTrigger>
-          </ExpandableCardFooter>
-        </ExpandableCard>
-      </Expandable>,
-    );
-
     expect(await axe(container)).toHaveNoViolations();
   });
 });

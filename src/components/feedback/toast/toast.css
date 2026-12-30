@@ -10,6 +10,15 @@
   }
 }
 
+@keyframes zen-toast-progress-resolved {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
 .zen-toast,
 [data-sonner-toast] {
   outline: none !important;
@@ -76,6 +85,10 @@
   z-index: var(--z-index-surface) !important;
 }
 
+.zen-toast.zen-toast-progress-reset::after {
+  animation-name: zen-toast-progress-resolved !important;
+}
+
 .zen-toast:hover::after {
   animation-play-state: paused !important;
 }
@@ -125,6 +138,56 @@
 .zen-toast.zen-toast-color-violet {
   --toast-accent: var(--violet);
   --toast-accent-ink: var(--violet-ink);
+}
+
+.zen-toast.zen-toast-color-rose {
+  --toast-accent: var(--rose);
+  --toast-accent-ink: var(--rose-ink);
+}
+
+.zen-toast.zen-toast-color-orange {
+  --toast-accent: var(--orange);
+  --toast-accent-ink: var(--orange-ink);
+}
+
+.zen-toast.zen-toast-color-amber {
+  --toast-accent: var(--amber);
+  --toast-accent-ink: var(--amber-ink);
+}
+
+.zen-toast.zen-toast-color-gold {
+  --toast-accent: var(--gold);
+  --toast-accent-ink: var(--gold-ink);
+}
+
+.zen-toast.zen-toast-color-olive {
+  --toast-accent: var(--olive);
+  --toast-accent-ink: var(--olive-ink);
+}
+
+.zen-toast.zen-toast-color-emerald {
+  --toast-accent: var(--emerald);
+  --toast-accent-ink: var(--emerald-ink);
+}
+
+.zen-toast.zen-toast-color-teal {
+  --toast-accent: var(--teal);
+  --toast-accent-ink: var(--teal-ink);
+}
+
+.zen-toast.zen-toast-color-cyan {
+  --toast-accent: var(--cyan);
+  --toast-accent-ink: var(--cyan-ink);
+}
+
+.zen-toast.zen-toast-color-indigo {
+  --toast-accent: var(--indigo);
+  --toast-accent-ink: var(--indigo-ink);
+}
+
+.zen-toast.zen-toast-color-fuchsia {
+  --toast-accent: var(--fuchsia);
+  --toast-accent-ink: var(--fuchsia-ink);
 }
 
 .zen-toast[data-type="default"],

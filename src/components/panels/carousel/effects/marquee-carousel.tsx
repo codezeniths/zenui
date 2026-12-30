@@ -106,6 +106,7 @@ export function MarqueeCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "marquee"}
       data-effect="marquee"
       opts={{
         loop: true,

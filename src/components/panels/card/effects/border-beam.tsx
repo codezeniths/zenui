@@ -90,7 +90,7 @@ export function BorderBeam({
     "90deg",
     "transparent 0%",
     `${resolvedTo} 28%`,
-    `color-mix(in oklab, ${resolvedFrom} 82%, var(--foreground-inverse)) 65%`,
+    `color-mix(in oklab, ${resolvedFrom} 82%, white) 65%`,
     `${resolvedFrom} 86%`,
     "transparent 100%",
   );
@@ -102,11 +102,13 @@ export function BorderBeam({
     "transparent 100%",
   );
 
+  const beamKey = `${duration}-${delay}-${reverse}-${initialOffset}-${size}`;
+
   return (
     <>
       <div
         aria-hidden="true"
-        className="z-decor zen-card-border-beam-mask pointer-events-none absolute inset-0 opacity-45 blur-xs"
+        className="z-decor zen-card-border-beam-mask pointer-events-none absolute inset-0 opacity-35 blur-xs dark:opacity-55"
         style={
           {
             borderRadius: "inherit",
@@ -116,6 +118,7 @@ export function BorderBeam({
         }
       >
         <motion.div
+          key={`glow-${beamKey}`}
           className="absolute aspect-square"
           style={{
             width: size,
@@ -145,6 +148,7 @@ export function BorderBeam({
         {...props}
       >
         <motion.div
+          key={`core-${beamKey}`}
           className="absolute aspect-square"
           style={{
             width: size,

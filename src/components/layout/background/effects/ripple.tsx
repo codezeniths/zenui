@@ -1,15 +1,34 @@
-import type { ComponentProps, CSSProperties } from "react";
-import { memo } from "react";
+import { type ComponentProps, type CSSProperties, memo } from "react";
 
-import { cn } from "#lib/cn";
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 
-export type RippleVariant = "primary" | "secondary" | "subtle" | "foreground";
+export const RIPPLE_NEUTRALS = ["subtle", "foreground"] as const;
+export type RippleNeutral = (typeof RIPPLE_NEUTRALS)[number];
+
+export const RIPPLE_VARIANTS = [...RIPPLE_NEUTRALS, ...COLOR_FAMILIES] as const;
+
+export type RippleVariant = RippleNeutral | ColorRole;
 
 const RIPPLE_VARIANT_CLASSES: Record<RippleVariant, string> = {
-  primary: "zen-bg-ripple-primary",
-  secondary: "zen-bg-ripple-secondary",
   subtle: "zen-bg-ripple-subtle",
   foreground: "zen-bg-ripple-foreground",
+  primary: "zen-bg-ripple-primary",
+  secondary: "zen-bg-ripple-secondary",
+  success: "zen-bg-ripple-success",
+  warning: "zen-bg-ripple-warning",
+  info: "zen-bg-ripple-info",
+  destructive: "zen-bg-ripple-destructive",
+  rose: "zen-bg-ripple-rose",
+  orange: "zen-bg-ripple-orange",
+  amber: "zen-bg-ripple-amber",
+  gold: "zen-bg-ripple-gold",
+  olive: "zen-bg-ripple-olive",
+  emerald: "zen-bg-ripple-emerald",
+  teal: "zen-bg-ripple-teal",
+  cyan: "zen-bg-ripple-cyan",
+  indigo: "zen-bg-ripple-indigo",
+  violet: "zen-bg-ripple-violet",
+  fuchsia: "zen-bg-ripple-fuchsia",
 };
 
 const RIPPLE_MASK_STYLE: CSSProperties = {
@@ -20,7 +39,7 @@ const RIPPLE_MASK_STYLE: CSSProperties = {
 export interface RippleProps extends ComponentProps<"div"> {
   /** Diameter in pixels of the innermost central circle. @defaultValue 210 */
   mainCircleSize?: number;
-  /** Maximum opacity of the central wave circle. @defaultValue 0.28 */
+  /** Maximum opacity of the central wave circle. @defaultValue 0.34 */
   mainCircleOpacity?: number;
   /** Total number of concentric wave ripple rings. @defaultValue 8 */
   numCircles?: number;
@@ -34,7 +53,7 @@ export interface RippleProps extends ComponentProps<"div"> {
  */
 export const Ripple = memo(function Ripple({
   mainCircleSize = 210,
-  mainCircleOpacity = 0.28,
+  mainCircleOpacity = 0.34,
   numCircles = 8,
   variant = "primary",
   className,
@@ -54,14 +73,14 @@ export const Ripple = memo(function Ripple({
     >
       {Array.from({ length: numCircles }, (_, i) => {
         const size = mainCircleSize + i * 70;
-        const opacity = Math.max(0.04, mainCircleOpacity - i * 0.03);
+        const opacity = Math.max(0.05, mainCircleOpacity - i * 0.03);
         const ringStyle = {
           width: `${size}px`,
           height: `${size}px`,
           opacity,
           top: "50%",
           left: "50%",
-          "--zen-bg-ring-delay": `${i * 0.06}s`,
+          "--zen-bg-ring-delay": `${i * 0.08}s`,
         } as CSSProperties;
 
         return (

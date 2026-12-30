@@ -78,8 +78,13 @@ export function coverflowPlugin(
         scale !== 1 ? 1 - Math.min(absProgress, 2) * (1 - scale) : 1;
       const zIndex = Math.max(1, Math.round(100 - absProgress * 10));
       const brightnessVal = 1 - Math.min(absProgress, 2) * (1 - brightness);
+      // Strict 3-slide window (-1, 0, +1) so rotate=0 or stretch never reveals extra slides.
       const opacity =
-        absProgress <= 2.2 ? 1 : Math.max(0, 1 - (absProgress - 2.2) * 1.5);
+        absProgress <= 1.05
+          ? 1
+          : absProgress >= 1.45
+            ? 0
+            : 1 - (absProgress - 1.05) / 0.4;
       const isInactive = absProgress > 0.4;
 
       const scaleStr = currentScale !== 1 ? ` scale(${currentScale})` : "";

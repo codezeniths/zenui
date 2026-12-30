@@ -3,7 +3,7 @@
 import type { ComponentProps, CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
 
-import { cn } from "#lib/cn";
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 
 const ANIMATION_DURATION_SECONDS = 15;
 const GRID_HEIGHT_RATIO = 3;
@@ -37,6 +37,7 @@ uniform float u_angle;
 uniform float u_cell_size;
 uniform float u_device_pixel_ratio;
 uniform float u_time;
+uniform float u_speed;
 
 const float animationDurationSeconds = ${ANIMATION_DURATION_SECONDS.toFixed(1)};
 const float gridHeightRatio = ${GRID_HEIGHT_RATIO.toFixed(1)};
@@ -107,7 +108,7 @@ void main() {
   float gridWidth = u_viewport_size.x * gridWidthRatio;
   float gridHeight = u_viewport_size.y * gridHeightRatio;
   float gridScrollSpeed = (gridHeight * gridTravelRatio) / animationDurationSeconds;
-  float patternOffsetY = u_time * gridScrollSpeed;
+  float patternOffsetY = u_time * u_speed * gridScrollSpeed;
   float gridLeft = (-0.5 * u_container_size.x) + (gridXOffsetRatio * u_container_size.x);
   float gridTop = (-0.5 * u_container_size.y) + (gridStartOffsetRatio * gridHeight);
   vec2 planePosition = vec2(localX - gridLeft, localY - gridTop);
@@ -230,8 +231,15 @@ void main() {
 `;
 
 export type RetroGridAnglePreset = "shallow" | "standard" | "steep" | "extreme";
-export type RetroGridVariant =
-  "default" | "primary" | "subtle" | "cyan" | "violet";
+export const RETRO_GRID_NEUTRALS = ["default", "subtle", "muted"] as const;
+export type RetroGridNeutral = (typeof RETRO_GRID_NEUTRALS)[number];
+
+export const RETRO_GRID_VARIANTS = [
+  ...RETRO_GRID_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type RetroGridVariant = RetroGridNeutral | ColorRole;
 
 const ANGLE_PRESETS: Record<RetroGridAnglePreset, number> = {
   shallow: 45,
@@ -240,20 +248,58 @@ const ANGLE_PRESETS: Record<RetroGridAnglePreset, number> = {
   extreme: 84,
 };
 
+const VARIANT_BASE_TOKENS: Record<RetroGridVariant, string> = {
+  default: "var(--control)",
+  subtle: "var(--line)",
+  muted: "var(--foreground-muted)",
+  primary: "var(--primary)",
+  secondary: "var(--secondary-ink-muted)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  info: "var(--info)",
+  destructive: "var(--destructive)",
+  rose: "var(--rose)",
+  orange: "var(--orange)",
+  amber: "var(--amber)",
+  gold: "var(--gold)",
+  olive: "var(--olive)",
+  emerald: "var(--emerald)",
+  teal: "var(--teal)",
+  cyan: "var(--cyan)",
+  indigo: "var(--indigo)",
+  violet: "var(--violet)",
+  fuchsia: "var(--fuchsia)",
+};
+
 const VARIANT_COLORS: Record<RetroGridVariant, string> = {
-  default: "color-mix(in oklab, var(--control) 65%, transparent)",
-  primary: "color-mix(in oklab, var(--primary) 45%, transparent)",
-  subtle: "color-mix(in oklab, var(--line) 85%, transparent)",
-  cyan: "color-mix(in oklab, var(--cyan) 45%, transparent)",
-  violet: "color-mix(in oklab, var(--violet) 45%, transparent)",
+  default: "color-mix(in oklab, var(--control) 72%, transparent)",
+  subtle: "color-mix(in oklab, var(--line) 88%, transparent)",
+  muted: "color-mix(in oklab, var(--foreground-muted) 60%, transparent)",
+  primary: "color-mix(in oklab, var(--primary) 60%, transparent)",
+  secondary: "color-mix(in oklab, var(--secondary-ink-muted) 56%, transparent)",
+  success: "color-mix(in oklab, var(--success) 60%, transparent)",
+  warning: "color-mix(in oklab, var(--warning) 60%, transparent)",
+  info: "color-mix(in oklab, var(--info) 60%, transparent)",
+  destructive: "color-mix(in oklab, var(--destructive) 60%, transparent)",
+  rose: "color-mix(in oklab, var(--rose) 60%, transparent)",
+  orange: "color-mix(in oklab, var(--orange) 60%, transparent)",
+  amber: "color-mix(in oklab, var(--amber) 60%, transparent)",
+  gold: "color-mix(in oklab, var(--gold) 60%, transparent)",
+  olive: "color-mix(in oklab, var(--olive) 60%, transparent)",
+  emerald: "color-mix(in oklab, var(--emerald) 60%, transparent)",
+  teal: "color-mix(in oklab, var(--teal) 60%, transparent)",
+  cyan: "color-mix(in oklab, var(--cyan) 60%, transparent)",
+  indigo: "color-mix(in oklab, var(--indigo) 60%, transparent)",
+  violet: "color-mix(in oklab, var(--violet) 60%, transparent)",
+  fuchsia: "color-mix(in oklab, var(--fuchsia) 60%, transparent)",
 };
 
 const HORIZON_GLOW_STYLE: CSSProperties = {
-  backgroundImage: `${"linear"}-gradient(to bottom, color-mix(in oklab, var(--primary) 25%, transparent), color-mix(in oklab, var(--primary) 5%, transparent), transparent)`,
+  backgroundImage: `${"radial"}-gradient(ellipse 68% 54% at 50% 50%, color-mix(in oklab, var(--retro-grid-color) 30%, transparent), color-mix(in oklab, var(--retro-grid-color) 10%, transparent) 48%, transparent 78%)`,
 };
 
 const BOTTOM_FADE_STYLE: CSSProperties = {
-  backgroundImage: `${"linear"}-gradient(to top, var(--background), transparent 90%)`,
+  backgroundImage: `${"linear"}-gradient(to top, var(--background), transparent 88%)`,
 };
 
 export interface RetroGridProps extends ComponentProps<"div"> {
@@ -264,9 +310,11 @@ export interface RetroGridProps extends ComponentProps<"div"> {
   anglePreset?: RetroGridAnglePreset;
   /** Grid cell size in pixels. @defaultValue 60 */
   cellSize?: number;
-  /** Grid opacity value between 0 and 1. @defaultValue 0.5 */
+  /** Grid scroll speed multiplier. 0 holds it still. @defaultValue 1 */
+  speed?: number;
+  /** Grid opacity value between 0 and 1. @defaultValue 0.65 */
   opacity?: number;
-  /** Color theme variant for grid lines. @defaultValue "default" */
+  /** Color theme variant for grid lines and horizon glow. @defaultValue "default" */
   variant?: RetroGridVariant;
   /** Custom line color override for light mode. */
   lightLineColor?: string;
@@ -285,6 +333,7 @@ interface ProgramInfo {
     containerSize: WebGLUniformLocation;
     devicePixelRatio: WebGLUniformLocation;
     lineColor: WebGLUniformLocation;
+    speed: WebGLUniformLocation;
     time: WebGLUniformLocation;
     viewportSize: WebGLUniformLocation;
   };
@@ -355,6 +404,7 @@ function getProgramInfo(
     "u_device_pixel_ratio",
   );
   const lineColor = gl.getUniformLocation(program, "u_line_color");
+  const speed = gl.getUniformLocation(program, "u_speed");
   const time = gl.getUniformLocation(program, "u_time");
   const viewportSize = gl.getUniformLocation(program, "u_viewport_size");
 
@@ -365,6 +415,7 @@ function getProgramInfo(
     !containerSize ||
     !devicePixelRatio ||
     !lineColor ||
+    !speed ||
     !time ||
     !viewportSize
   ) {
@@ -380,6 +431,7 @@ function getProgramInfo(
       containerSize,
       devicePixelRatio,
       lineColor,
+      speed,
       time,
       viewportSize,
     },
@@ -460,7 +512,8 @@ export function RetroGrid({
   angle = 65,
   anglePreset,
   cellSize = 60,
-  opacity = 0.5,
+  speed = 1,
+  opacity = 0.65,
   variant = "default",
   lightLineColor,
   darkLineColor,
@@ -484,11 +537,14 @@ export function RetroGrid({
 
   const effectiveAngle = anglePreset ? ANGLE_PRESETS[anglePreset] : angle;
   const variantColor = VARIANT_COLORS[variant] ?? VARIANT_COLORS.default;
+  const variantToken =
+    VARIANT_BASE_TOKENS[variant] ?? VARIANT_BASE_TOKENS.default;
   const effectiveLightColor = lightLineColor ?? variantColor;
   const effectiveDarkColor = darkLineColor ?? variantColor;
 
   const angleRef = useRef(effectiveAngle);
   const cellSizeRef = useRef(cellSize);
+  const speedRef = useRef(speed);
   const darkLineColorRef = useRef(effectiveDarkColor);
   const lightLineColorRef = useRef(effectiveLightColor);
   const syncSceneRef = useRef<(() => void) | null>(null);
@@ -496,10 +552,17 @@ export function RetroGrid({
   useEffect(() => {
     angleRef.current = effectiveAngle;
     cellSizeRef.current = cellSize;
+    speedRef.current = speed;
     darkLineColorRef.current = effectiveDarkColor;
     lightLineColorRef.current = effectiveLightColor;
     syncSceneRef.current?.();
-  }, [effectiveAngle, cellSize, effectiveDarkColor, effectiveLightColor]);
+  }, [
+    effectiveAngle,
+    cellSize,
+    speed,
+    effectiveDarkColor,
+    effectiveLightColor,
+  ]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -656,6 +719,7 @@ export function RetroGrid({
         currentDevicePixelRatio,
       );
       gl.uniform4fv(programInfo.uniforms.lineColor, lineColor);
+      gl.uniform1f(programInfo.uniforms.speed, Math.max(0, speedRef.current));
       gl.uniform1f(
         programInfo.uniforms.time,
         reducedMotion?.matches ? 0 : timestamp / 1000,
@@ -788,12 +852,15 @@ export function RetroGrid({
     };
   }, []);
 
-  const gridStyles: CSSProperties = {
+  const gridStyles = {
+    "--retro-grid-color": variantToken,
     ...style,
     opacity,
-  };
+  } as CSSProperties;
   const normalizedAngle = clamp(effectiveAngle, MIN_ANGLE, MAX_ANGLE);
   const normalizedCellSize = Math.max(cellSize, 1);
+  // Horizon sits near the upper vanishing edge of the tilted plane
+  const horizonOffsetPct = clamp(48 - (normalizedAngle - 65) * 0.45, 30, 60);
 
   return (
     <div
@@ -819,10 +886,17 @@ export function RetroGrid({
             <div
               data-retro-grid-scroll="true"
               className="zen-bg-retro-fallback absolute"
-              style={createFallbackGridStyle(
-                normalizedCellSize,
-                effectiveLightColor,
-              )}
+              style={{
+                ...createFallbackGridStyle(
+                  normalizedCellSize,
+                  effectiveLightColor,
+                ),
+                animationDuration:
+                  speed > 0
+                    ? `${ANIMATION_DURATION_SECONDS / speed}s`
+                    : undefined,
+                animationPlayState: speed === 0 ? "paused" : undefined,
+              }}
             />
           </div>
         </div>
@@ -837,8 +911,8 @@ export function RetroGrid({
       {horizonGlow ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-48 blur-xl"
-          style={HORIZON_GLOW_STYLE}
+          className="pointer-events-none absolute inset-x-0 h-56 -translate-y-1/2 blur-xl"
+          style={{ ...HORIZON_GLOW_STYLE, top: `${horizonOffsetPct}%` }}
         />
       ) : null}
       <div

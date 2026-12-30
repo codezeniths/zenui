@@ -37,6 +37,17 @@ export const colorVariants: Record<SpinnerColor, string> = {
   success: "text-success-ink",
   warning: "text-warning-ink",
   info: "text-info-ink",
+  rose: "text-rose-ink",
+  orange: "text-orange-ink",
+  amber: "text-amber-ink",
+  gold: "text-gold-ink",
+  olive: "text-olive-ink",
+  emerald: "text-emerald-ink",
+  teal: "text-teal-ink",
+  cyan: "text-cyan-ink",
+  indigo: "text-indigo-ink",
+  violet: "text-violet-ink",
+  fuchsia: "text-fuchsia-ink",
   muted: "text-foreground-muted",
 };
 

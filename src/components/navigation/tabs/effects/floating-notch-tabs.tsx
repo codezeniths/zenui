@@ -25,7 +25,7 @@ export interface FloatingNotchTabsProps extends BaseTabEffectProps {
   /**
    * Visual treatment for the lifted active tab:
    * - `"notch"`: Carved concave SVG notch in the bar edge cradling a floating icon orb
-   * - `"bubble"`: Floating glass bubble popping above the pill track
+   * - `"bubble"`: Floating bubble orb seated cleanly on an intact rail with a crisp cutout ring
    * @defaultValue "notch"
    */
   notchStyle?: "notch" | "bubble" | undefined;
@@ -62,12 +62,12 @@ export function buildNotchBarPath(w: number, h: number, cx: number) {
 }
 
 /**
- * Floating Notch & Bounce Bubble Tabs effect.
+ * Floating Notch & Bubble Tabs effect.
  *
  * - `"notch"`: Carves a dynamic concave SVG notch in the bar edge that glides
  *   horizontally beneath a floating elevated icon orb.
- * - `"bubble"`: Keeps the glass pill bar intact while a bouncy glass bubble pops
- *   up above the active tab carrying its icon.
+ * - `"bubble"`: Keeps the rail intact while a clean floating bubble orb with a
+ *   surface-matched cutout ring lifts above the active tab.
  */
 export function FloatingNotchTabs({
   ref,
@@ -159,7 +159,7 @@ export function FloatingNotchTabs({
                 className={cn(
                   "relative inline-flex w-fit items-center gap-1 rounded-2xl px-5 py-1.5",
                   notchStyle === "bubble"
-                    ? "glass-panel border-line border"
+                    ? "bg-card border-line border"
                     : "border-0 bg-transparent shadow-none",
                   listClassName,
                 )}
@@ -187,11 +187,14 @@ export function FloatingNotchTabs({
                       "z-decor pointer-events-none absolute -top-5 left-0 flex size-10 -translate-x-1/2 items-center justify-center rounded-full",
                       notchStyle === "notch"
                         ? cn(toneTokens.solid, "border-line border")
-                        : cn(toneTokens.tint, "border backdrop-blur-md"),
+                        : cn(toneTokens.solid, "ring-card ring-4"),
                     )}
                     style={{
                       x: springCx,
-                      boxShadow: `0 6px 18px ${toneTokens.glowVar}`,
+                      boxShadow:
+                        notchStyle === "notch"
+                          ? `0 6px 18px ${toneTokens.glowVar}`
+                          : `0 8px 20px ${toneTokens.glowVar}`,
                     }}
                   >
                     <AnimatePresence mode="wait" initial={false}>
@@ -255,21 +258,6 @@ export function FloatingNotchTabs({
                           : "text-foreground-muted hover:text-foreground-emphasis",
                       )}
                     >
-                      {isActive && notchStyle === "bubble" && (
-                        <motion.div
-                          layoutId={`${uid}-bubble-active-slot`}
-                          aria-hidden="true"
-                          className={cn(
-                            "z-base pointer-events-none absolute inset-1 rounded-full border",
-                            toneTokens.tint,
-                          )}
-                          transition={
-                            shouldReduceMotion
-                              ? { duration: 0 }
-                              : { type: "spring", stiffness: 360, damping: 28 }
-                          }
-                        />
-                      )}
                       {showIcon && (
                         <div
                           className={cn(

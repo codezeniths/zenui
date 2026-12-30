@@ -3,16 +3,52 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { useEffect, useRef } from "react";
 
-import { cn } from "#lib/cn";
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
 import { createNoise } from "./_shared/noise";
+import { useReducedMotion } from "./_shared/use-reduced-motion";
+
+export const TOPO_BACKGROUND_NEUTRALS = ["default", "subtle", "muted"] as const;
+export type TopoBackgroundNeutral = (typeof TOPO_BACKGROUND_NEUTRALS)[number];
+
+export const TOPO_BACKGROUND_VARIANTS = [
+  ...TOPO_BACKGROUND_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type TopoBackgroundVariant = TopoBackgroundNeutral | ColorRole;
+
+const TOPO_VARIANT_CLASSES: Record<TopoBackgroundVariant, string> = {
+  default: "text-foreground",
+  subtle: "text-foreground-subtle",
+  muted: "text-foreground-muted",
+  primary: "text-primary",
+  secondary: "text-secondary-ink-muted",
+  success: "text-success",
+  warning: "text-warning",
+  info: "text-info",
+  destructive: "text-destructive",
+  rose: "text-rose",
+  orange: "text-orange",
+  amber: "text-amber",
+  gold: "text-gold",
+  olive: "text-olive",
+  emerald: "text-emerald",
+  teal: "text-teal",
+  cyan: "text-cyan",
+  indigo: "text-indigo",
+  violet: "text-violet",
+  fuchsia: "text-fuchsia",
+};
 
 export interface TopoBackgroundProps extends ComponentProps<"div"> {
   /** Extra classes for the root container. */
   className?: string;
   /** Content shown over the map. Pass `null` for a bare background. */
   children?: ReactNode;
+  /** Semantic color role for contour lines and elevation numerals. @defaultValue "default" */
+  variant?: TopoBackgroundVariant;
   /** Height difference between two contour lines. Lower draws more lines. @defaultValue 0.07 */
   interval?: number;
   /** How fast the terrain drifts. 0 holds it still. @defaultValue 1 */
@@ -263,6 +299,7 @@ function stepHill(hill: Hill, dt: number): boolean {
 export function TopoBackground({
   className,
   children,
+  variant = "default",
   interval = 0.07,
   speed = 1,
   interactive = true,
@@ -273,6 +310,7 @@ export function TopoBackground({
 }: TopoBackgroundProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const setRef = (node: HTMLDivElement | null) => {
     rootRef.current = node;
@@ -296,9 +334,6 @@ export function TopoBackground({
       return;
     }
 
-    const reduceMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const noise = createNoise(seed);
 
     let width = 0;
@@ -446,11 +481,11 @@ export function TopoBackground({
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       ctx.lineCap = "round";
-      ctx.globalAlpha = 0.16;
-      ctx.lineWidth = 0.75;
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 0.8;
       ctx.stroke(minor);
-      ctx.globalAlpha = 0.34;
-      ctx.lineWidth = 1.1;
+      ctx.globalAlpha = 0.44;
+      ctx.lineWidth = 1.2;
       ctx.stroke(major);
       if (labels) {
         drawLabels();
@@ -485,7 +520,6 @@ export function TopoBackground({
       }
     };
 
-    let colorTimer = 0;
     const checkColor = () => {
       const computed = getComputedStyle(canvas);
       const next = computed.color;
@@ -495,15 +529,6 @@ export function TopoBackground({
         if (reduceMotion || !raf) {
           paint(performance.now());
         }
-      }
-    };
-    const watchColor = () => {
-      if (visible && !colorTimer) {
-        checkColor();
-        colorTimer = window.setInterval(checkColor, 500);
-      } else if (!visible && colorTimer) {
-        window.clearInterval(colorTimer);
-        colorTimer = 0;
       }
     };
 
@@ -521,10 +546,18 @@ export function TopoBackground({
         : null;
     resizeObserver?.observe(canvas);
 
+    const themeObserver =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(checkColor)
+        : null;
+    themeObserver?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", `${"data"}-theme`],
+    });
+
     let onScreen = true;
     const updateVisible = () => {
       visible = onScreen && document.visibilityState === "visible";
-      watchColor();
       if (visible) start();
     };
     const intersection =
@@ -536,7 +569,6 @@ export function TopoBackground({
         : null;
     intersection?.observe(root);
     document.addEventListener("visibilitychange", updateVisible);
-    watchColor();
 
     const local = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
@@ -580,21 +612,25 @@ export function TopoBackground({
     return () => {
       if (raf) cancelAnimationFrame(raf);
       resizeObserver?.disconnect();
+      themeObserver?.disconnect();
       intersection?.disconnect();
       document.removeEventListener("visibilitychange", updateVisible);
-      if (colorTimer) window.clearInterval(colorTimer);
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);
       root.removeEventListener("pointerdown", onDown);
     };
-  }, [interval, speed, interactive, seed, labels]);
+  }, [interval, speed, interactive, seed, labels, variant, reduceMotion]);
+
+  const colorClass =
+    TOPO_VARIANT_CLASSES[variant] ?? TOPO_VARIANT_CLASSES.default;
 
   return (
     <div
       ref={setRef}
       data-effect="topo-background"
       className={cn(
-        "bg-background text-foreground relative flex min-h-140 w-full items-center justify-center overflow-hidden",
+        "bg-background relative flex size-full items-center justify-center overflow-hidden",
+        colorClass,
         className,
       )}
       {...props}

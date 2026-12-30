@@ -55,3 +55,42 @@ Keep the eight existing domains (`primitives`, `panels`, `fields`, `controls`, `
 - Switched `@codezeniths/zenui` to export TypeScript and CSS source files directly (`./src/...`) with no `tsdown` build step, so `zenui` can be cloned into `packages/zenui` of any Bun monorepo and transpiled directly by Vite and Next.js (`transpilePackages`).
 - Replaced `tsconfig`-only `@/*` aliases and deep relative `.storybook/*` paths with `package.json` `"imports"` (`"#/*": "./src/*"`, `"#.storybook/*": "./.storybook/*"`), requiring zero `tsconfig` path configuration in consuming apps.
 - Added `react` and `react-dom` to `devDependencies` alongside `peerDependencies` so standalone repo tooling works out of the box while monorepo apps share one React instance.
+
+## LiquidGlass relocation to Card effects (2026-12-29)
+
+- Moved `liquid-glass` from `src/components/layout/background/effects/` to `src/components/panels/card/effects/liquid-glass.tsx` (with owner approval) and replaced the SVG displacement approach with a real-time WebGL SDF bevel-refraction shader featuring Snell's-law normals, chromatic dispersion, Fresnel rims, spring-damped pointer specular & 3D tilt, and click liquid ripples.
+- Removed `layout/background/effects/liquid-glass.tsx` and its story/export entries; exposed `panels/card/effects/liquid-glass` (and short alias `card/effects/liquid-glass`) via `bun run generate:exports`.
+
+## Loader effects consolidation & redesign (2026-12-29)
+
+- Consolidated `deploy-loader`, `migration-loader`, and `destructive-loader` under `src/components/feedback/loader/effects/` into a single `WorkflowLoader` (`workflow-loader.tsx`) with owner approval. Each of the 17 canonical `ColorRole` values plus `neutral` ships its own distinct ring/orbital animation motif (`primary` triple gyro, `secondary` brackets, `success` launch beacon, `warning` radar sweep, `info` sonar pulse, `destructive` alert guard, plus 11 bespoke categorical motifs and monochrome `neutral`), alongside `color` override and `inline`/`overlay` modes.
+- Added `GyroLoader` (`gyro-loader.tsx`), a pure 1:1 replica of the 4-ring radially-masked conic gyro donut from `reference/web/src/components/feedback/loader/loader.tsx` supporting all 17 color roles plus `neutral`.
+- Renamed `IsometricLoader` to `TileShiftLoader` (`tile-shift-loader.tsx` + `loader.css`), keeping only the 5 active flat sliding tiles (`border-radius: 3px`, zero 3D extrusions, zero center dots, zero ghost slot matrix) with tactile `matte | frosted | glow` finishes, subtle color-role aura, and micro-luminance breathing.
+- Kept loader effect stories in the standard multi-section `<Stage>` layout (single-stage control bar remains exclusive to `layout/background/effects`).
+- Regenerated titles and package exports (`bun run generate:titles`, `bun run generate:exports`) to expose `workflow-loader`, `gyro-loader`, and `tile-shift-loader` under both domain-qualified and short aliases.
+
+## ProgressLoader rework & categorization (2026-12-30)
+
+- Strictly separated `src/components/feedback/progress-loader/` by actual ZenUI contracts while keeping all files inside the existing protected `feedback/progress-loader/` family:
+  - **Base** (`index.ts`): `ProgressBar` (`linear` and `blocks`), `progressBarVariants`, shared types, and `renderValue` slot (zero effect/widget imports).
+  - **Shared internals** (`_shared/`): consolidated the three duplicate tint maps into `_shared/tint-colors.ts`, moved `_shared/blur-count.tsx`, `_shared/step-row.tsx` (now honoring `detail ?? description` and `appearance`), and `_shared/use-step-progress.ts`.
+  - **Effects** (`effects/`): kept `blur-progress-count.tsx` (showcasing standalone + combined with both `linear` and `blocks` `ProgressBar` variants via `renderValue`). Removed standalone `blur-progress-bar.tsx`.
+  - **Widgets** (`widgets/`): moved `multi-step-loader.tsx` out of the base barrel (absorbing `ascending-step-loader.tsx` as `mode="ascending"` and renaming `focus` to `drawer`), moved `liquid-wave-progress-loader.tsx` from `effects/` to `widgets/` (using pure-vector SVG/CSS optical rim optics with zero WebGL context limits so all 17+ roles render richly without context-loss white washout), and kept `circular-progress-loader.tsx`. Removed standalone `overlay-progress-loader.tsx` and inlined lightweight container/fullscreen overlay framing with `Escape` dismissal directly into `MultiStepLoader`.
+- Made `MultiStepLoader` orthogonal across 4 layout modes (`list | drawer | stack | ascending`), 4 built-in indicators (`linear | blocks | circular | liquid-wave`) plus `renderIndicator`, numeric counter treatment (`static | blur`), and framing (`false | "container" | "fullscreen"`), showcased in a single `BackgroundEffectStage` workbench.
+- Fixed `mode="ascending"` with a strict two-zone non-overlapping layout (top bounded compact history deck capped at 3 shrunken completed steps + dedicated opaque bottom active step card slot inside `min-h-72`) driven by GPU `transform` + `opacity` transitions with a critically-damped spring.
+- Removed size ladder showcases from `loader` and `progress-loader` effect/widget stories.
+- Regenerated titles and package exports (`bun run generate:titles`, `bun run generate:exports`).
+
+## Spinner effects consolidation (2026-12-30)
+
+- Consolidated `destructive-spinner`, `success-spinner`, and `warning-spinner` under `src/components/feedback/spinner/effects/` into a single `PulseArcSpinner` (`pulse-arc-spinner.tsx`, `data-effect="pulse-arc"`).
+- Each of the 17 canonical color roles plus `neutral` ships a distinct subtle preset across outer ring style (`solid | dashed | dotted`), core geometry (`circle | diamond | ring`), orbiting beacon dot, cadence, and overlay icon, supporting both `inline` and `overlay` modes.
+- Removed optical size ladder showcases from all `spinner` effect and widget stories.
+- Regenerated titles and package exports (`bun run generate:titles`, `bun run generate:exports`).
+
+## Dock widgets rework & CollapsibleDock extraction (2026-12-30)
+
+- Approved standalone `CollapsibleDock` widget (`src/components/navigation/dock/widgets/collapsible-dock.tsx`) extracted out of `FloatingDock` so base `Dock` stays server-safe and zero-motion while `FloatingDock` focuses purely on pointer magnification.
+- Added `speed` presets (`fast | balanced | slow`, default `balanced`) to both `FloatingDock` and `CollapsibleDock`; `fast` preserves the original `{ mass: 0.1, stiffness: 150, damping: 12 }` spring curve verbatim.
+- Rebuilt `floating-dock.stories.tsx` and added `collapsible-dock.stories.tsx` as single-stage `BackgroundEffectStage` workbenches with orientation, alignment/expand-side, tooltip-side, and speed controls.
+- Regenerated titles and package exports (`bun run generate:titles`, `bun run generate:exports`).

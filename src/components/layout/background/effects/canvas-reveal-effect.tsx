@@ -3,66 +3,149 @@
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { ComponentProps, CSSProperties } from "react";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { cn } from "#lib/cn";
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 
 import { useReducedMotion } from "./_shared/use-reduced-motion";
 
-const DEFAULT_OPACITIES = [0.3, 0.3, 0.3, 0.5, 0.5, 0.5, 0.8, 0.8, 0.8, 1];
-const DEFAULT_COLORS: number[][] = [[0, 255, 255]];
+export const CANVAS_REVEAL_NEUTRALS = ["default"] as const;
+export type CanvasRevealNeutral = (typeof CANVAS_REVEAL_NEUTRALS)[number];
+
+export const CANVAS_REVEAL_VARIANTS = [
+  ...CANVAS_REVEAL_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type CanvasRevealVariant = CanvasRevealNeutral | ColorRole;
+
+const ROLE_TOKENS: Record<CanvasRevealVariant, string> = {
+  default: "var(--primary)",
+  primary: "var(--primary)",
+  secondary: "var(--secondary-ink-muted)",
+  success: "var(--success)",
+  warning: "var(--warning)",
+  info: "var(--info)",
+  destructive: "var(--destructive)",
+  rose: "var(--rose)",
+  orange: "var(--orange)",
+  amber: "var(--amber)",
+  gold: "var(--gold)",
+  olive: "var(--olive)",
+  emerald: "var(--emerald)",
+  teal: "var(--teal)",
+  cyan: "var(--cyan)",
+  indigo: "var(--indigo)",
+  violet: "var(--violet)",
+  fuchsia: "var(--fuchsia)",
+};
+
+const DEFAULT_OPACITIES = [0.25, 0.3, 0.35, 0.5, 0.5, 0.55, 0.8, 0.85, 0.9, 1];
 const REDUCED_MOTION_TIME = 12;
 
 const GRADIENT_OVERLAY_STYLE: CSSProperties = {
-  backgroundImage: `${"linear"}-gradient(to top, var(--background), transparent 84%)`,
+  backgroundImage: `${"linear"}-gradient(to top, var(--background), transparent 82%)`,
 };
 
+function resolveTokenToRgb(
+  token: string,
+  host: HTMLElement,
+): [number, number, number] {
+  const probe = document.createElement("div");
+  probe.style.color = token;
+  probe.style.opacity = "0";
+  probe.style.position = "absolute";
+  probe.style.pointerEvents = "none";
+  host.appendChild(probe);
+  const computed = getComputedStyle(probe).color;
+  probe.remove();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  try {
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return [128, 128, 128];
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = computed;
+    ctx.fillRect(0, 0, 1, 1);
+    const px = ctx.getImageData(0, 0, 1, 1).data;
+    return [px[0] ?? 128, px[1] ?? 128, px[2] ?? 128];
+  } catch {
+    return [128, 128, 128];
+  }
+}
+
 export interface CanvasRevealEffectProps extends ComponentProps<"div"> {
-  /** Reveal animation speed multiplier. @defaultValue 0.4 */
+  /** Semantic color role preset covering default + all 17 ColorRole values. @defaultValue "default" */
+  variant?: CanvasRevealVariant;
+  /** Reveal animation speed multiplier. @defaultValue 0.6 */
   animationSpeed?: number;
   /** Ten opacity steps sampled randomly across the dot matrix. */
   opacities?: number[];
-  /** Up to three RGB triplets (`0–255`) blended across dots. */
-  colors?: number[][];
+  /** Optional manual RGB triplets (`0–255`) overriding `variant`. */
+  colors?: number[][] | undefined;
   /** Additional classes merged onto the root container. */
   containerClassName?: string;
   /** Size of each rendered dot in shader pixels. @defaultValue 3 */
   dotSize?: number;
-  /** Center-to-center spacing between dot cells in shader pixels. @defaultValue 4 */
+  /** Center-to-center spacing between dot cells in shader pixels. @defaultValue 5 */
   totalSize?: number;
   /** Renders a subtle vertical fade into `--background`. @defaultValue true */
   showGradient?: boolean;
+  /** Increment to replay the radial reveal wave cleanly. */
+  replayKey?: number;
 }
 
 /**
  * WebGL dot-matrix reveal shader rendered with React Three Fiber.
- * Respects `prefers-reduced-motion` by freezing on a fully revealed frame.
+ * Resolves semantic color role tokens dynamically across all themes and both modes
+ * using normal alpha blending so dots read clearly on both light and dark surfaces.
  */
 export function CanvasRevealEffect({
-  animationSpeed = 0.4,
+  variant = "default",
+  animationSpeed = 0.6,
   opacities = DEFAULT_OPACITIES,
-  colors = DEFAULT_COLORS,
+  colors,
   containerClassName,
   dotSize = 3,
-  totalSize = 4,
+  totalSize = 5,
   showGradient = true,
+  replayKey = 0,
   className,
   ...props
 }: CanvasRevealEffectProps) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
+  const [resolvedColors, setResolvedColors] = useState<number[][]>(() => [
+    [128, 128, 128],
+  ]);
 
-  const shaderSnippet = useMemo(
-    () => `
-      float animation_speed_factor = ${animationSpeed.toFixed(1)};
-      float intro_offset = distance(u_resolution / 2.0 / u_total_size, st2) * 0.01 + (random(st2) * 0.15);
-      opacity *= step(intro_offset, u_time * animation_speed_factor);
-      opacity *= clamp((1.0 - step(intro_offset + 0.1, u_time * animation_speed_factor)) * 1.25, 1.0, 1.25);
-    `,
-    [animationSpeed],
-  );
+  useEffect(() => {
+    if (colors && colors.length > 0) return;
+    const host = hostRef.current;
+    if (!host) return;
+    const token = ROLE_TOKENS[variant] ?? ROLE_TOKENS.default;
+    const update = () => {
+      setResolvedColors([resolveTokenToRgb(token, host)]);
+    };
+    update();
+    const observer =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(update)
+        : null;
+    observer?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", `${"data"}-theme`],
+    });
+    return () => observer?.disconnect();
+  }, [variant, colors]);
+
+  const activeColors = colors && colors.length > 0 ? colors : resolvedColors;
 
   return (
     <div
+      ref={hostRef}
       aria-hidden="true"
       data-effect="canvas-reveal-effect"
       className={cn(
@@ -74,11 +157,12 @@ export function CanvasRevealEffect({
     >
       <div className="size-full">
         <DotMatrix
-          colors={colors}
+          colors={activeColors}
           dotSize={dotSize}
           totalSize={totalSize}
           opacities={opacities}
-          shader={shaderSnippet}
+          animationSpeed={animationSpeed}
+          replayKey={replayKey}
           center={["x", "y"]}
           reducedMotion={prefersReducedMotion}
         />
@@ -106,7 +190,8 @@ interface DotMatrixProps {
   opacities: number[];
   totalSize: number;
   dotSize: number;
-  shader: string;
+  animationSpeed: number;
+  replayKey: number;
   center: Array<"x" | "y">;
   reducedMotion: boolean;
 }
@@ -116,12 +201,13 @@ function DotMatrix({
   opacities,
   totalSize,
   dotSize,
-  shader,
+  animationSpeed,
+  replayKey,
   center,
   reducedMotion,
 }: DotMatrixProps) {
   const uniforms = useMemo<UniformsMap>(() => {
-    const first = colors[0] ?? [0, 255, 255];
+    const first = colors[0] ?? [128, 128, 128];
     const second = colors[1] ?? first;
     const third = colors[2] ?? second;
 
@@ -155,8 +241,12 @@ function DotMatrix({
         value: dotSize,
         type: "uniform1f",
       },
+      u_animation_speed: {
+        value: animationSpeed,
+        type: "uniform1f",
+      },
     };
-  }, [colors, opacities, totalSize, dotSize]);
+  }, [colors, opacities, totalSize, dotSize, animationSpeed]);
 
   const source = useMemo(
     () => `
@@ -164,6 +254,7 @@ function DotMatrix({
       in vec2 fragCoord;
 
       uniform float u_time;
+      uniform float u_animation_speed;
       uniform float u_opacities[10];
       uniform vec3 u_colors[6];
       uniform float u_total_size;
@@ -200,13 +291,14 @@ function DotMatrix({
 
         vec3 color = u_colors[int(show_offset * 6.0)];
 
-        ${shader}
+        float intro_offset = distance(u_resolution / 2.0 / u_total_size, st2) * 0.008 + (random(st2) * 0.14);
+        opacity *= step(intro_offset, u_time * u_animation_speed);
+        opacity *= clamp((1.0 - step(intro_offset + 0.1, u_time * u_animation_speed)) * 1.25, 1.0, 1.25);
 
-        fragColor = vec4(color, opacity);
-        fragColor.rgb *= fragColor.a;
+        fragColor = vec4(color, opacity * 0.72);
       }
     `,
-    [center, shader],
+    [center],
   );
 
   return (
@@ -214,6 +306,7 @@ function DotMatrix({
       <ShaderPlane
         source={source}
         uniforms={uniforms}
+        replayKey={replayKey}
         maxFps={60}
         reducedMotion={reducedMotion}
       />
@@ -224,6 +317,7 @@ function DotMatrix({
 interface ShaderPlaneProps {
   source: string;
   uniforms: UniformsMap;
+  replayKey: number;
   maxFps?: number;
   reducedMotion: boolean;
 }
@@ -232,6 +326,7 @@ function buildThreeUniforms(
   uniforms: UniformsMap,
   width: number,
   height: number,
+  dpr: number,
   initialTime: number,
 ): Record<string, THREE.IUniform> {
   const prepared: Record<string, THREE.IUniform> = {};
@@ -266,7 +361,7 @@ function buildThreeUniforms(
 
   prepared.u_time = { value: initialTime };
   prepared.u_resolution = {
-    value: new THREE.Vector2(width * 2, height * 2),
+    value: new THREE.Vector2(width * dpr, height * dpr),
   };
 
   return prepared;
@@ -275,12 +370,20 @@ function buildThreeUniforms(
 function ShaderPlane({
   source,
   uniforms,
+  replayKey,
   maxFps = 60,
   reducedMotion,
 }: ShaderPlaneProps) {
-  const { size } = useThree();
+  const { size, gl } = useThree();
   const meshRef = useRef<THREE.Mesh>(null);
+  const startTimeRef = useRef<number | null>(null);
   const lastFrameTimeRef = useRef(0);
+  const uniformsRef = useRef(uniforms);
+  const dpr = typeof gl?.getPixelRatio === "function" ? gl.getPixelRatio() : 1;
+
+  useEffect(() => {
+    uniformsRef.current = uniforms;
+  }, [uniforms]);
 
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
@@ -302,14 +405,20 @@ function ShaderPlane({
         uniforms,
         size.width,
         size.height,
+        dpr,
         reducedMotion ? REDUCED_MOTION_TIME : 0,
       ),
       glslVersion: THREE.GLSL3,
-      blending: THREE.CustomBlending,
-      blendSrc: THREE.SrcAlphaFactor,
-      blendDst: THREE.OneFactor,
+      transparent: true,
+      blending: THREE.NormalBlending,
     });
-  }, [source, uniforms, size.width, size.height, reducedMotion]);
+    // Recreate only when shader source or canvas geometry changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source, size.width, size.height, dpr, reducedMotion]);
+
+  useEffect(() => {
+    startTimeRef.current = null;
+  }, [replayKey]);
 
   useEffect(() => {
     return () => {
@@ -318,17 +427,44 @@ function ShaderPlane({
   }, [material]);
 
   useFrame(({ clock }) => {
-    if (reducedMotion || !meshRef.current) return;
-    const timestamp = clock.getElapsedTime();
-    if (timestamp - lastFrameTimeRef.current < 1 / maxFps) {
+    if (!meshRef.current) return;
+    const shaderMaterial = meshRef.current.material as THREE.ShaderMaterial;
+    const latest = uniformsRef.current;
+    const uColors = shaderMaterial.uniforms.u_colors;
+    if (uColors && latest.u_colors) {
+      uColors.value = (latest.u_colors.value as number[][]).map((v) =>
+        new THREE.Vector3().fromArray(v),
+      );
+    }
+    const uDot = shaderMaterial.uniforms.u_dot_size;
+    if (uDot && latest.u_dot_size) {
+      uDot.value = latest.u_dot_size.value;
+    }
+    const uTotal = shaderMaterial.uniforms.u_total_size;
+    if (uTotal && latest.u_total_size) {
+      uTotal.value = latest.u_total_size.value;
+    }
+    const uSpeed = shaderMaterial.uniforms.u_animation_speed;
+    if (uSpeed && latest.u_animation_speed) {
+      uSpeed.value = latest.u_animation_speed.value;
+    }
+    const uOp = shaderMaterial.uniforms.u_opacities;
+    if (uOp && latest.u_opacities) {
+      uOp.value = latest.u_opacities.value;
+    }
+    if (reducedMotion) return;
+    const elapsed = clock.getElapsedTime();
+    if (startTimeRef.current === null) {
+      startTimeRef.current = elapsed;
+    }
+    if (elapsed - lastFrameTimeRef.current < 1 / maxFps) {
       return;
     }
-    lastFrameTimeRef.current = timestamp;
+    lastFrameTimeRef.current = elapsed;
 
-    const shaderMaterial = meshRef.current.material as THREE.ShaderMaterial;
     const timeUniform = shaderMaterial.uniforms.u_time;
     if (timeUniform) {
-      timeUniform.value = timestamp;
+      timeUniform.value = Math.max(0, elapsed - startTimeRef.current);
     }
   });
 

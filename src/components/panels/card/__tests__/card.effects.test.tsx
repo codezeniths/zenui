@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { axe } from "vitest-axe";
 import { createRef } from "react";
 
@@ -16,9 +16,8 @@ import { CometCard } from "../effects/comet-card";
 import { GradientHoverCard } from "../effects/gradient-hover-border";
 import { GradientWashCard } from "../effects/gradient-wash";
 import { Interactive3DCard } from "../effects/interactive-3d-card";
+import { LiquidGlassCard } from "../effects/liquid-glass";
 import { MagicCard } from "../effects/magic-card";
-import { OrbitalRingsCard } from "../effects/orbital-rings";
-import { ParticleCard } from "../effects/particle-card";
 import { ShineBorderCard } from "../effects/shine-border";
 
 const EFFECTS = [
@@ -100,6 +99,17 @@ const EFFECTS = [
     ),
   },
   {
+    name: "liquid-glass",
+    render: (props: Record<string, unknown>) => (
+      <LiquidGlassCard {...props}>Content</LiquidGlassCard>
+    ),
+    renderAsChild: () => (
+      <LiquidGlassCard asChild>
+        <a href="#glass">Glass link</a>
+      </LiquidGlassCard>
+    ),
+  },
+  {
     name: "magic-card",
     render: (props: Record<string, unknown>) => (
       <MagicCard {...props}>Content</MagicCard>
@@ -108,28 +118,6 @@ const EFFECTS = [
       <MagicCard asChild>
         <a href="#magic">Magic link</a>
       </MagicCard>
-    ),
-  },
-  {
-    name: "orbital-rings",
-    render: (props: Record<string, unknown>) => (
-      <OrbitalRingsCard {...props}>Content</OrbitalRingsCard>
-    ),
-    renderAsChild: () => (
-      <OrbitalRingsCard asChild>
-        <a href="#orbital">Orbital link</a>
-      </OrbitalRingsCard>
-    ),
-  },
-  {
-    name: "particle-card",
-    render: (props: Record<string, unknown>) => (
-      <ParticleCard {...props}>Content</ParticleCard>
-    ),
-    renderAsChild: () => (
-      <ParticleCard asChild>
-        <a href="#particle">Particle link</a>
-      </ParticleCard>
     ),
   },
   {
@@ -292,16 +280,7 @@ describe("card effects contract", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders ParticleCard with shared canvas and GradientWashCard directions", () => {
-    const particle = render(
-      <ParticleCard tone="cyan" spacing={18} seed={99}>
-        Field
-      </ParticleCard>,
-    );
-    const canvas = particle.container.querySelector("canvas");
-    expect(canvas).toBeInTheDocument();
-    expect(canvas).toHaveAttribute("aria-hidden", "true");
-
+  it("renders GradientWashCard directions", () => {
     const wash = render(
       <GradientWashCard tone="teal" direction="bottom-right" trigger="always">
         Wash
@@ -310,5 +289,100 @@ describe("card effects contract", () => {
     expect(
       wash.container.querySelector('[data-effect="gradient-wash"]'),
     ).toBeInTheDocument();
+  });
+
+  it("remounts BorderBeam animation nodes immediately when duration changes", () => {
+    const { container, rerender } = render(
+      <BorderBeamCard tone="primary" duration={6} beamSize={120}>
+        Beam
+      </BorderBeamCard>,
+    );
+    const initialNodes = Array.from(
+      container.querySelectorAll(".zen-card-border-beam-mask > div"),
+    );
+    expect(initialNodes).toHaveLength(2);
+
+    rerender(
+      <BorderBeamCard tone="primary" duration={3} beamSize={120}>
+        Beam
+      </BorderBeamCard>,
+    );
+    const updatedNodes = Array.from(
+      container.querySelectorAll(".zen-card-border-beam-mask > div"),
+    );
+    expect(updatedNodes).toHaveLength(2);
+    expect(updatedNodes[0]).not.toBe(initialNodes[0]);
+    expect(updatedNodes[1]).not.toBe(initialNodes[1]);
+  });
+
+  it("supports all CardSpotlight mask variants", () => {
+    const variants = [
+      "radial",
+      "ellipse",
+      "conic",
+      "linear-beam",
+      "dot-grid",
+      "line-grid",
+    ] as const;
+    const { container, rerender } = render(
+      <CardSpotlight tone="primary" maskVariant="radial">
+        Spot
+      </CardSpotlight>,
+    );
+    const card = container.querySelector('[data-effect="card-spotlight"]');
+    for (const variant of variants) {
+      rerender(
+        <CardSpotlight tone="primary" maskVariant={variant}>
+          Spot
+        </CardSpotlight>,
+      );
+      expect(card).toHaveAttribute("data-mask-variant", variant);
+    }
+  });
+
+  it("remounts ShineBorder immediately when duration changes", () => {
+    const { container, rerender } = render(
+      <ShineBorderCard duration={16} tone="primary">
+        Shine
+      </ShineBorderCard>,
+    );
+    const initialLayer = container.querySelector(".zen-shine-border");
+    expect(initialLayer).toBeInTheDocument();
+
+    rerender(
+      <ShineBorderCard duration={4} tone="primary">
+        Shine
+      </ShineBorderCard>,
+    );
+    const updatedLayer = container.querySelector(".zen-shine-border");
+    expect(updatedLayer).toBeInTheDocument();
+    expect(updatedLayer).not.toBe(initialLayer);
+  });
+
+  it("unmounts CardSpotlight hover halo promptly when showSpotlightGlow turns false", async () => {
+    const { container, rerender } = render(
+      <CardSpotlight tone="primary" showSpotlightGlow>
+        Spot
+      </CardSpotlight>,
+    );
+    const card = container.querySelector('[data-effect="card-spotlight"]');
+    expect(card).toBeInTheDocument();
+
+    fireEvent.mouseEnter(card!);
+    expect(container.querySelectorAll('[aria-hidden="true"]').length).toBe(3);
+
+    rerender(
+      <CardSpotlight tone="primary" showSpotlightGlow={false}>
+        Spot
+      </CardSpotlight>,
+    );
+    await waitFor(
+      () => {
+        expect(container.querySelectorAll('[aria-hidden="true"]').length).toBe(
+          1,
+        );
+      },
+      { timeout: 1000 },
+    );
   });
 });

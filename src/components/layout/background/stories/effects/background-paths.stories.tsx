@@ -1,24 +1,72 @@
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { BackgroundPaths } from "../../effects/background-paths";
-import { Badge } from "#components/primitives/badge";
-import { cn } from "#lib/cn";
+import { useArgs } from "storybook/preview-api";
+
+import {
+  BACKGROUND_PATHS_NEUTRALS,
+  BACKGROUND_PATHS_VARIANTS,
+  BackgroundPaths,
+  type BackgroundPathsProps,
+  type BackgroundPathsVariant,
+} from "../../effects/background-paths";
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectHero,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  resolveBadgeColor,
+} from "#storybook/kit";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
+
+const GEOMETRY_OPTIONS = [
+  { value: "diagonal", label: "Diagonal", angle: -8, spread: 1, count: 42 },
+  { value: "tight", label: "Tight", angle: -24, spread: 0.5, count: 28 },
+  { value: "wide", label: "Wide", angle: 0, spread: 1.55, count: 60 },
+  { value: "steep", label: "Steep", angle: 26, spread: 0.85, count: 24 },
+] as const;
+
+const MOTION_OPTIONS = [
+  { value: "still", label: "Still", speed: 0, interactive: false },
+  { value: "calm", label: "Calm", speed: 0.6, interactive: true },
+  { value: "flowing", label: "Flowing", speed: 1.4, interactive: true },
+  { value: "brisk", label: "Brisk", speed: 3.2, interactive: true },
+] as const;
+
+type GeometryKey = (typeof GEOMETRY_OPTIONS)[number]["value"];
+type MotionKey = (typeof MOTION_OPTIONS)[number]["value"];
+
+function deriveGeometryKey(angle?: number, spread?: number): GeometryKey {
+  if (angle !== undefined && angle >= 15) return "steep";
+  if (angle !== undefined && angle <= -18) return "tight";
+  if (spread !== undefined && spread >= 1.3) return "wide";
+  return "diagonal";
+}
+
+function deriveMotionKey(speed?: number, interactive?: boolean): MotionKey {
+  if (speed === 0 && !interactive) return "still";
+  if (speed !== undefined && speed >= 2.2) return "brisk";
+  if (speed !== undefined && speed <= 0.8) return "calm";
+  return "flowing";
+}
 
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "background-paths"),
   component: BackgroundPaths,
   tags: ["!autodocs"],
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+  },
   args: {
+    variant: "primary",
     count: 42,
     spread: 1,
     angle: -8,
-    speed: 1,
+    speed: 1.4,
     interactive: true,
   },
   argTypes: {
+    variant: { control: "select", options: [...BACKGROUND_PATHS_VARIANTS] },
     count: { control: { type: "range", min: 6, max: 90, step: 3 } },
     spread: { control: { type: "range", min: 0.2, max: 2, step: 0.1 } },
     angle: { control: { type: "range", min: -45, max: 45, step: 1 } },
@@ -30,162 +78,84 @@ const meta = preview.meta({
 
 export default meta;
 
+function BackgroundPathsStage({
+  current,
+  updateArgs,
+}: {
+  current: BackgroundPathsProps;
+  updateArgs: (patch: Partial<BackgroundPathsProps>) => void;
+}) {
+  const activeVariant: BackgroundPathsVariant = current.variant ?? "primary";
+  const activeGeometry = deriveGeometryKey(current.angle, current.spread);
+  const activeMotion = deriveMotionKey(current.speed, current.interactive);
+
+  const controls = (
+    <>
+      <BackgroundEffectRoleSelect<BackgroundPathsVariant>
+        label="Color role"
+        value={activeVariant}
+        neutrals={BACKGROUND_PATHS_NEUTRALS}
+        onValueChange={(variant) => updateArgs({ variant })}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<GeometryKey>
+        label="Geometry"
+        value={activeGeometry}
+        options={GEOMETRY_OPTIONS}
+        onValueChange={(key) => {
+          const preset = GEOMETRY_OPTIONS.find((item) => item.value === key);
+          if (preset) {
+            updateArgs({
+              angle: preset.angle,
+              spread: preset.spread,
+              count: preset.count,
+            });
+          }
+        }}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<MotionKey>
+        label="Motion"
+        value={activeMotion}
+        options={MOTION_OPTIONS}
+        onValueChange={(key) => {
+          const preset = MOTION_OPTIONS.find((item) => item.value === key);
+          if (preset) {
+            updateArgs({
+              speed: preset.speed,
+              interactive: preset.interactive,
+            });
+          }
+        }}
+      />
+    </>
+  );
+
+  return (
+    <BackgroundEffectStage controls={controls}>
+      <BackgroundPaths {...current}>
+        <BackgroundEffectHero
+          badge={`Paths · ${activeVariant}`}
+          badgeColor={resolveBadgeColor(activeVariant)}
+          heading="Calm motion that follows you"
+          subtext="Three depth-layered canvas ribbons flow smoothly and part gently around the pointer."
+          primaryAction="Get started"
+          secondaryAction="Learn more"
+        />
+      </BackgroundPaths>
+    </BackgroundEffectStage>
+  );
+}
+
 export const Overview = meta.story({
   name: "Background Paths",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <div className="border-line relative overflow-hidden rounded-xl border">
-        <BackgroundPaths {...args} className="h-96 min-h-0">
-          <Card variant="elevated" className="relative max-w-md">
-            <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-              <Badge variant="tint" color="primary" size="xs">
-                background-paths
-              </Badge>
-              <Typography variant="h4" color="heading">
-                Flowing ribbon lines
-              </Typography>
-              <Typography variant="subtext" color="muted">
-                Move the cursor across the frame to gently part the three canvas
-                depth layers.
-              </Typography>
-            </CardContent>
-          </Card>
-        </BackgroundPaths>
-      </div>
-
-      <Stage
-        category="Effects"
-        subtitle="Full-frame canvas ribbon"
-        title="BackgroundPaths default hero"
-        description="Built-in calm default typography layered over three depth-sorted ribbon planes that respond to cursor motion."
-        specs={["2D canvas", "3 depth layers", "cursor parting"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="border-line overflow-hidden rounded-xl border">
-          <BackgroundPaths className="h-96 min-h-0" />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Colors"
-        subtitle="Inherits currentColor"
-        title="Semantic foreground tinting"
-        description="Because the canvas paints with computed text color, any semantic text utility retints the ribbon automatically."
-        specs={["currentColor", "theme-reactive"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={4}>
-          {(
-            [
-              { label: "primary", cls: "text-primary" },
-              { label: "secondary", cls: "text-secondary" },
-              { label: "cyan", cls: "text-cyan" },
-              { label: "violet", cls: "text-violet" },
-            ] as const
-          ).map((item) => (
-            <div
-              key={item.label}
-              className="border-line relative overflow-hidden rounded-lg border"
-            >
-              <BackgroundPaths
-                className={cn("h-44 min-h-0", item.cls)}
-                count={24}
-                speed={0.8}
-              >
-                <div className="relative flex h-full w-full items-end p-2">
-                  <Badge variant="outline" size="xs">
-                    {item.label}
-                  </Badge>
-                </div>
-              </BackgroundPaths>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Geometry"
-        subtitle="Angle, spread & density"
-        title="Ribbon tilt and fan-out variants"
-        description="Adjust angle, spread, and count to shift between quiet horizons and energetic sweeping arcs."
-        specs={["angle", "spread", "count"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {[
-            {
-              label: "Angle -24° · Tight",
-              angle: -24,
-              spread: 0.55,
-              count: 30,
-            },
-            { label: "Angle 0° · Wide", angle: 0, spread: 1.4, count: 48 },
-            { label: "Angle +22° · Sparse", angle: 22, spread: 0.9, count: 18 },
-          ].map((preset) => (
-            <div
-              key={preset.label}
-              className="border-line relative overflow-hidden rounded-lg border"
-            >
-              <BackgroundPaths
-                className="h-44 min-h-0"
-                angle={preset.angle}
-                spread={preset.spread}
-                count={preset.count}
-              >
-                <div className="relative flex h-full w-full items-end p-2">
-                  <Badge variant="tint" color="primary" size="xs">
-                    {preset.label}
-                  </Badge>
-                </div>
-              </BackgroundPaths>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Motion"
-        subtitle="Speed & interaction"
-        title="Still vs flowing comparison"
-        description="Set speed={0} and interactive={false} for a completely static decorative frame."
-        specs={["speed", "interactive"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={2}>
-          <div className="border-line overflow-hidden rounded-lg border">
-            <BackgroundPaths
-              className="h-44 min-h-0"
-              speed={0}
-              interactive={false}
-              count={30}
-            >
-              <Badge variant="outline" size="xs">
-                Static (speed: 0 · interactive: false)
-              </Badge>
-            </BackgroundPaths>
-          </div>
-          <div className="border-line overflow-hidden rounded-lg border">
-            <BackgroundPaths
-              className="h-44 min-h-0"
-              speed={2.2}
-              interactive
-              count={36}
-            >
-              <Badge variant="tint" color="cyan" size="xs">
-                Fast interactive (speed: 2.2)
-              </Badge>
-            </BackgroundPaths>
-          </div>
-        </Matrix>
-      </Stage>
-    </div>
-  ),
+  render: function Render(args) {
+    const [liveArgs, updateArgs] = useArgs<BackgroundPathsProps>();
+    return (
+      <BackgroundPathsStage
+        current={{ ...args, ...liveArgs }}
+        updateArgs={updateArgs}
+      />
+    );
+  },
 });

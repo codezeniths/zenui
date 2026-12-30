@@ -3,15 +3,50 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { useRef } from "react";
 
-import { cn } from "#lib/cn";
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
 import { DotFieldCanvas } from "../../../_shared/dot-field-canvas";
+
+export const DOT_FIELD_NEUTRALS = ["default", "subtle", "muted"] as const;
+export type DotFieldNeutral = (typeof DOT_FIELD_NEUTRALS)[number];
+
+export const DOT_FIELD_VARIANTS = [
+  ...DOT_FIELD_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type DotFieldVariant = DotFieldNeutral | ColorRole;
+
+const DOT_FIELD_COLOR_VARS: Record<DotFieldVariant, string | null> = {
+  default: null,
+  subtle: "--control",
+  muted: "--foreground-muted",
+  primary: "--primary",
+  secondary: "--secondary-ink-muted",
+  success: "--success",
+  warning: "--warning",
+  info: "--info",
+  destructive: "--destructive",
+  rose: "--rose",
+  orange: "--orange",
+  amber: "--amber",
+  gold: "--gold",
+  olive: "--olive",
+  emerald: "--emerald",
+  teal: "--teal",
+  cyan: "--cyan",
+  indigo: "--indigo",
+  violet: "--violet",
+  fuchsia: "--fuchsia",
+};
 
 export interface DotFieldProps extends ComponentProps<"div"> {
   className?: string;
   /** Content shown over the field. Pass `null` for a bare background. */
   children?: ReactNode;
+  /** Semantic color role for the halftone dots. @defaultValue "default" */
+  variant?: DotFieldVariant;
   /** Distance between dots, in px. @defaultValue 16 */
   spacing?: number;
   /** Let a swipe push the dots and a click send a shockwave. @defaultValue true */
@@ -20,7 +55,7 @@ export interface DotFieldProps extends ComponentProps<"div"> {
   seed?: number;
 }
 
-const DOT_FIELD_MASK = `${"radial"}-gradient(ellipse 75% 70% at 50% 50%, var(--foreground) 40%, transparent 100%), ${"radial"}-gradient(ellipse 34% 22% at 50% 50%, color-mix(in oklab, var(--foreground) 35%, transparent), var(--foreground) 100%)`;
+const DOT_FIELD_MASK = `${"radial"}-gradient(ellipse 78% 74% at 50% 50%, var(--foreground) 42%, transparent 100%), ${"radial"}-gradient(ellipse 34% 22% at 50% 50%, color-mix(in oklab, var(--foreground) 35%, transparent), var(--foreground) 100%)`;
 
 const MASK_CANVAS_STYLE: CSSProperties = {
   maskImage: DOT_FIELD_MASK,
@@ -37,6 +72,7 @@ const MASK_CANVAS_STYLE: CSSProperties = {
 export function DotField({
   className,
   children,
+  variant = "default",
   spacing = 16,
   interactive = true,
   seed = 7,
@@ -59,7 +95,7 @@ export function DotField({
       ref={setRef}
       data-effect="dot-field"
       className={cn(
-        "bg-background text-foreground relative flex min-h-140 w-full items-center justify-center overflow-hidden",
+        "bg-background text-foreground relative flex size-full items-center justify-center overflow-hidden",
         className,
       )}
       {...props}
@@ -69,6 +105,7 @@ export function DotField({
           spacing={spacing}
           interactive={interactive}
           seed={seed}
+          colorVarName={DOT_FIELD_COLOR_VARS[variant] ?? null}
           interactionRef={rootRef}
           style={MASK_CANVAS_STYLE}
         />

@@ -1,12 +1,12 @@
 /* =============================================================================
-   Loader Effects — 3D isometric lattice, conic/radar/dash spins & pulse tokens
-   Token-driven, fallback-safe, reduced-motion compliant.
+   Loader Effects — Workflow motifs, Gyro conic donut & Flat Tile Shift
+   Token-driven, theme-adaptive across all 17 palettes, reduced-motion safe.
    ============================================================================= */
 
 :root {
   --loader-delay: 0.2s;
   --loader-in-duration: 0.5s;
-  --loader-in-delay: 0.1s;
+  --loader-in-delay: 0.08s;
   --loader-timing: cubic-bezier(0.65, 0, 0.35, 1);
   --loader-in-timing: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -50,11 +50,11 @@
 @keyframes loader-core-pulse {
   0%,
   100% {
-    transform: scale(0.92);
-    opacity: 0.85;
+    transform: scale(0.94);
+    opacity: 0.86;
   }
   50% {
-    transform: scale(1.08);
+    transform: scale(1.06);
     opacity: 1;
   }
 }
@@ -71,164 +71,248 @@
   }
 }
 
-/* ── 3D Isometric Keyframes ── */
-@keyframes squarefadein {
+@keyframes loader-ping-ring {
   0% {
-    transform: scale(0.4) rotateY(-90deg);
+    transform: scale(0.86);
+    opacity: 0.72;
+  }
+  75%,
+  100% {
+    transform: scale(1.42);
     opacity: 0;
   }
-  60% {
-    transform: scale(1.12) rotateY(10deg);
+}
+
+@keyframes loader-sonar {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes loader-tilt-a {
+  0% {
+    transform: rotateX(62deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(62deg) rotateZ(360deg);
+  }
+}
+
+@keyframes loader-tilt-b {
+  0% {
+    transform: rotateY(62deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateY(62deg) rotateZ(0deg);
+  }
+}
+
+@keyframes loader-square-spin {
+  0% {
+    transform: rotate(45deg);
+  }
+  100% {
+    transform: rotate(405deg);
+  }
+}
+
+@keyframes loader-scan-y {
+  0%,
+  100% {
+    top: 12%;
+    opacity: 0.3;
+  }
+  50% {
+    top: 86%;
+    opacity: 0.95;
+  }
+}
+
+@keyframes loader-scan-x {
+  0%,
+  100% {
+    left: 12%;
+    opacity: 0.3;
+  }
+  50% {
+    left: 86%;
+    opacity: 0.95;
+  }
+}
+
+/* ── Classic 5-Tile Flat Sliding Keyframes (TileShiftLoader) ── */
+@keyframes tile-fade-in {
+  0% {
+    transform: scale(0.76);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.03);
     opacity: 1;
   }
   100% {
-    transform: scale(1) rotateY(0deg);
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tile-breathe {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
     opacity: 1;
   }
 }
 
 @keyframes square1 {
   0% {
-    left: calc(0 * var(--loader-offset, 36px));
-    top: calc(0 * var(--loader-offset, 36px));
+    left: calc(0 * var(--loader-offset, 34px));
+    top: calc(0 * var(--loader-offset, 34px));
   }
   8.333% {
-    left: calc(0 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(0 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   100% {
-    left: calc(0 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(0 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
 }
 
 @keyframes square2 {
   0% {
-    left: calc(0 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(0 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   8.333% {
-    left: calc(0 * var(--loader-offset, 36px));
-    top: calc(2 * var(--loader-offset, 36px));
+    left: calc(0 * var(--loader-offset, 34px));
+    top: calc(2 * var(--loader-offset, 34px));
   }
   16.67% {
-    left: calc(1 * var(--loader-offset, 36px));
-    top: calc(2 * var(--loader-offset, 36px));
+    left: calc(1 * var(--loader-offset, 34px));
+    top: calc(2 * var(--loader-offset, 34px));
   }
   25% {
-    left: calc(1 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(1 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   83.33% {
-    left: calc(1 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(1 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   91.67% {
-    left: calc(1 * var(--loader-offset, 36px));
-    top: calc(0 * var(--loader-offset, 36px));
+    left: calc(1 * var(--loader-offset, 34px));
+    top: calc(0 * var(--loader-offset, 34px));
   }
   100% {
-    left: calc(0 * var(--loader-offset, 36px));
-    top: calc(0 * var(--loader-offset, 36px));
+    left: calc(0 * var(--loader-offset, 34px));
+    top: calc(0 * var(--loader-offset, 34px));
   }
 }
 
 @keyframes square3 {
   0%,
   100% {
-    left: calc(1 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(1 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   16.67% {
-    left: calc(1 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(1 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   25% {
-    left: calc(1 * var(--loader-offset, 36px));
-    top: calc(0 * var(--loader-offset, 36px));
+    left: calc(1 * var(--loader-offset, 34px));
+    top: calc(0 * var(--loader-offset, 34px));
   }
   33.33% {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(0 * var(--loader-offset, 36px));
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(0 * var(--loader-offset, 34px));
   }
   41.67% {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   66.67% {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   75% {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(2 * var(--loader-offset, 36px));
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(2 * var(--loader-offset, 34px));
   }
   83.33% {
-    left: calc(1 * var(--loader-offset, 36px));
-    top: calc(2 * var(--loader-offset, 36px));
+    left: calc(1 * var(--loader-offset, 34px));
+    top: calc(2 * var(--loader-offset, 34px));
   }
   91.67% {
-    left: calc(1 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(1 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
 }
 
 @keyframes square4 {
   0% {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   33.33% {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   41.67% {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(2 * var(--loader-offset, 36px));
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(2 * var(--loader-offset, 34px));
   }
   50% {
-    left: calc(3 * var(--loader-offset, 36px));
-    top: calc(2 * var(--loader-offset, 36px));
+    left: calc(3 * var(--loader-offset, 34px));
+    top: calc(2 * var(--loader-offset, 34px));
   }
   58.33% {
-    left: calc(3 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(3 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   100% {
-    left: calc(3 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(3 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
 }
 
 @keyframes square5 {
   0% {
-    left: calc(3 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(3 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   50% {
-    left: calc(3 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(3 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   58.33% {
-    left: calc(3 * var(--loader-offset, 36px));
-    top: calc(0 * var(--loader-offset, 36px));
+    left: calc(3 * var(--loader-offset, 34px));
+    top: calc(0 * var(--loader-offset, 34px));
   }
   66.67% {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(0 * var(--loader-offset, 36px));
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(0 * var(--loader-offset, 34px));
   }
   75% {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
   100% {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
   }
 }
 
 @layer components {
-  /* ── Shared Workflow Loader Animations ── */
+  /* ── Shared Workflow Animations ── */
   .zen-loader-conic,
   .animate-loader-conic {
     animation: loader-conic-spin var(--loader-spin-duration, 3s) infinite linear;
@@ -254,7 +338,7 @@
   }
 
   .zen-loader-core-pulse {
-    animation: loader-core-pulse var(--loader-pulse-duration, 1.2s) infinite
+    animation: loader-core-pulse var(--loader-pulse-duration, 1.4s) infinite
       ease-in-out;
   }
 
@@ -263,155 +347,122 @@
       ease-in-out;
   }
 
-  /* ── 3D Isometric Cube Container ── */
-  .zen-isometric-loader-stage,
-  .isometric-loader-stage {
+  .zen-loader-ping-ring {
+    animation: loader-ping-ring 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .zen-loader-sonar {
+    animation: loader-sonar 1.8s ease-out infinite;
+  }
+
+  .zen-loader-tilt-a {
+    animation: loader-tilt-a 2.6s linear infinite;
+  }
+
+  .zen-loader-tilt-b {
+    animation: loader-tilt-b 3.1s linear infinite;
+  }
+
+  .zen-loader-square-spin {
+    animation: loader-square-spin var(--loader-spin-duration, 3.2s) linear
+      infinite;
+  }
+
+  .zen-loader-scan-y {
+    animation: loader-scan-y 1.8s ease-in-out infinite;
+  }
+
+  .zen-loader-scan-x {
+    animation: loader-scan-x 2.3s ease-in-out infinite;
+  }
+
+  /* ── TileShiftLoader: Minimal Flat Tactile Sliding Tiles ── */
+  .zen-tile-shift-stage {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    perspective: 600px;
-    transform-style: preserve-3d;
     user-select: none;
   }
 
-  .zen-isometric-loader-box,
-  .isometric-loader-box {
+  .zen-tile-shift-box {
     position: relative;
-    width: calc(3 * var(--loader-offset, 36px) + var(--loader-square, 24px));
-    height: calc(2 * var(--loader-offset, 36px) + var(--loader-square, 24px));
-    transform-style: preserve-3d;
+    width: calc(3 * var(--loader-offset, 34px) + var(--loader-square, 26px));
+    height: calc(2 * var(--loader-offset, 34px) + var(--loader-square, 26px));
   }
 
-  /* ── Square Base Face: Semantic Role Tokens (Primary Default) ── */
-  .zen-isometric-loader-box > div,
-  .isometric-loader-box > div {
-    --loader-cube-bg: var(--loader-color-base, var(--primary));
-    --loader-cube-border: color-mix(
-      in oklab,
-      var(--loader-color-emphasis, var(--primary-emphasis)) 45%,
-      transparent
-    );
-    --loader-cube-shadow:
-      0 0 12px 2px
-        color-mix(
-          in oklab,
-          var(--loader-color-base, var(--primary)) 28%,
-          transparent
-        ),
-      0 4px 12px
-        color-mix(in oklab, var(--foreground-emphasis) 20%, transparent),
-      inset 0 1px 1px
-        color-mix(in oklab, var(--foreground-inverse) 22%, transparent),
-      inset 0 -1px 1px
-        color-mix(in oklab, var(--foreground-emphasis) 18%, transparent);
-    display: inline-block;
-    width: var(--loader-square, 24px);
-    height: var(--loader-square, 24px);
+  .zen-tile {
     position: absolute;
-    margin: 0;
-    padding: 0;
-    border-radius: var(--radius-xs, 4px);
-    transform-style: preserve-3d;
-    transform-origin: center center;
-    background-color: var(--loader-cube-bg);
-    box-shadow: var(--loader-cube-shadow);
+    width: var(--loader-square, 26px);
+    height: var(--loader-square, 26px);
+    border-radius: 3px;
+    background: var(--tile-bg, var(--card));
+    backdrop-filter: var(--tile-filter, none);
     border-width: 1px;
     border-style: solid;
-    border-color: var(--loader-cube-border);
-    will-change: transform, left, top;
+    border-color: var(--tile-border, var(--line));
+    box-shadow: var(--tile-shadow, none);
+    will-change: left, top, opacity;
   }
 
-  /* ── Right 3D Face ── */
-  .zen-isometric-loader-box > div::before,
-  .isometric-loader-box > div::before {
-    content: "";
-    position: absolute;
-    right: calc(-1 * var(--loader-depth, 5px));
-    top: 2px;
-    width: var(--loader-depth, 5px);
-    height: 100%;
-    background-color: var(--loader-color-emphasis, var(--primary-emphasis));
-    border-radius: 0 2px 2px 0;
-    opacity: 0.9;
-    transform: skewY(-3deg);
-    transform-origin: left center;
-  }
-
-  /* ── Top 3D Face ── */
-  .zen-isometric-loader-box > div::after,
-  .isometric-loader-box > div::after {
-    content: "";
-    position: absolute;
-    top: calc(-1 * var(--loader-depth, 5px));
-    left: 2px;
-    width: 100%;
-    height: var(--loader-depth, 5px);
-    background-color: var(--loader-color-subtle, var(--primary-subtle));
-    border-radius: 2px 2px 0 0;
-    opacity: 0.85;
-    transform: skewX(-3deg);
-    transform-origin: bottom center;
-  }
-
-  /* ── Per-Square Animation Mappings ── */
-  .zen-iso-square1,
-  .iso-square1 {
-    left: calc(0 * var(--loader-offset, 36px));
-    top: calc(0 * var(--loader-offset, 36px));
+  /* Classic 5-Tile Cascade Mapping */
+  .zen-tile-square1 {
+    left: calc(0 * var(--loader-offset, 34px));
+    top: calc(0 * var(--loader-offset, 34px));
     animation:
       square1 var(--loader-duration, 2.4s) var(--loader-delay, 0.2s)
         var(--loader-timing, cubic-bezier(0.65, 0, 0.35, 1)) infinite,
-      squarefadein var(--loader-in-duration, 0.5s)
-        calc(1 * var(--loader-in-delay, 0.1s))
-        var(--loader-in-timing, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+      tile-fade-in var(--loader-in-duration, 0.5s)
+        calc(1 * var(--loader-in-delay, 0.08s))
+        var(--loader-in-timing, cubic-bezier(0.34, 1.56, 0.64, 1)) both,
+      tile-breathe var(--loader-duration, 2.4s) 0s ease-in-out infinite;
   }
 
-  .zen-iso-square2,
-  .iso-square2 {
-    left: calc(0 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+  .zen-tile-square2 {
+    left: calc(0 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
     animation:
       square2 var(--loader-duration, 2.4s) var(--loader-delay, 0.2s)
         var(--loader-timing, cubic-bezier(0.65, 0, 0.35, 1)) infinite,
-      squarefadein var(--loader-in-duration, 0.5s)
-        calc(2 * var(--loader-in-delay, 0.1s))
-        var(--loader-in-timing, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+      tile-fade-in var(--loader-in-duration, 0.5s)
+        calc(2 * var(--loader-in-delay, 0.08s))
+        var(--loader-in-timing, cubic-bezier(0.34, 1.56, 0.64, 1)) both,
+      tile-breathe var(--loader-duration, 2.4s) -0.48s ease-in-out infinite;
   }
 
-  .zen-iso-square3,
-  .iso-square3 {
-    left: calc(1 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+  .zen-tile-square3 {
+    left: calc(1 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
     animation:
       square3 var(--loader-duration, 2.4s) var(--loader-delay, 0.2s)
         var(--loader-timing, cubic-bezier(0.65, 0, 0.35, 1)) infinite,
-      squarefadein var(--loader-in-duration, 0.5s)
-        calc(3 * var(--loader-in-delay, 0.1s))
-        var(--loader-in-timing, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+      tile-fade-in var(--loader-in-duration, 0.5s)
+        calc(3 * var(--loader-in-delay, 0.08s))
+        var(--loader-in-timing, cubic-bezier(0.34, 1.56, 0.64, 1)) both,
+      tile-breathe var(--loader-duration, 2.4s) -0.96s ease-in-out infinite;
   }
 
-  .zen-iso-square4,
-  .iso-square4 {
-    left: calc(2 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+  .zen-tile-square4 {
+    left: calc(2 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
     animation:
       square4 var(--loader-duration, 2.4s) var(--loader-delay, 0.2s)
         var(--loader-timing, cubic-bezier(0.65, 0, 0.35, 1)) infinite,
-      squarefadein var(--loader-in-duration, 0.5s)
-        calc(4 * var(--loader-in-delay, 0.1s))
-        var(--loader-in-timing, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+      tile-fade-in var(--loader-in-duration, 0.5s)
+        calc(4 * var(--loader-in-delay, 0.08s))
+        var(--loader-in-timing, cubic-bezier(0.34, 1.56, 0.64, 1)) both,
+      tile-breathe var(--loader-duration, 2.4s) -1.44s ease-in-out infinite;
   }
 
-  .zen-iso-square5,
-  .iso-square5 {
-    left: calc(3 * var(--loader-offset, 36px));
-    top: calc(1 * var(--loader-offset, 36px));
+  .zen-tile-square5 {
+    left: calc(3 * var(--loader-offset, 34px));
+    top: calc(1 * var(--loader-offset, 34px));
     animation:
       square5 var(--loader-duration, 2.4s) var(--loader-delay, 0.2s)
         var(--loader-timing, cubic-bezier(0.65, 0, 0.35, 1)) infinite,
-      squarefadein var(--loader-in-duration, 0.5s)
-        calc(5 * var(--loader-in-delay, 0.1s))
-        var(--loader-in-timing, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+      tile-fade-in var(--loader-in-duration, 0.5s)
+        calc(5 * var(--loader-in-delay, 0.08s))
+        var(--loader-in-timing, cubic-bezier(0.34, 1.56, 0.64, 1)) both,
+      tile-breathe var(--loader-duration, 2.4s) -1.92s ease-in-out infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -425,21 +476,22 @@
     .zen-loader-dash-reverse,
     .zen-loader-core-pulse,
     .zen-loader-core-pulse-sm,
-    .zen-iso-square1,
-    .iso-square1,
-    .zen-iso-square2,
-    .iso-square2,
-    .zen-iso-square3,
-    .iso-square3,
-    .zen-iso-square4,
-    .iso-square4,
-    .zen-iso-square5,
-    .iso-square5 {
+    .zen-loader-ping-ring,
+    .zen-loader-sonar,
+    .zen-loader-tilt-a,
+    .zen-loader-tilt-b,
+    .zen-loader-square-spin,
+    .zen-loader-scan-y,
+    .zen-loader-scan-x,
+    .zen-tile-square1,
+    .zen-tile-square2,
+    .zen-tile-square3,
+    .zen-tile-square4,
+    .zen-tile-square5 {
       animation: none;
     }
 
-    .zen-isometric-loader-box > div,
-    .isometric-loader-box > div {
+    .zen-tile {
       opacity: 1;
       transform: none;
       will-change: auto;

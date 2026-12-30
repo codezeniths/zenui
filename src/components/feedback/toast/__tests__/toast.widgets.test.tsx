@@ -4,6 +4,7 @@ import { axe } from "vitest-axe";
 import { createRef } from "react";
 
 import {
+  getMorphAccentEdge,
   getMorphExpandEdge,
   getMorphPillAlign,
   MORPH_TOAST_COLORS,
@@ -25,12 +26,60 @@ afterEach(() => {
 });
 
 describe("MorphToast", () => {
-  it("resolves pill alignment and expand edge from position", () => {
+  it("resolves pill alignment, expand edge, and accent edge from position", () => {
     expect(getMorphPillAlign("top-left")).toBe("left");
     expect(getMorphPillAlign("top-center")).toBe("center");
     expect(getMorphPillAlign("bottom-right")).toBe("right");
     expect(getMorphExpandEdge("top-right")).toBe("bottom");
     expect(getMorphExpandEdge("bottom-left")).toBe("top");
+    expect(getMorphAccentEdge("top-left")).toBe("top");
+    expect(getMorphAccentEdge("top-center")).toBe("top");
+    expect(getMorphAccentEdge("top-right")).toBe("top");
+    expect(getMorphAccentEdge("bottom-left")).toBe("bottom");
+    expect(getMorphAccentEdge("bottom-center")).toBe("bottom");
+    expect(getMorphAccentEdge("bottom-right")).toBe("bottom");
+  });
+
+  it("renders direction-aware horizontal accent bars across all 6 viewport anchors", () => {
+    const cases = [
+      { position: "top-left", edge: "top", align: "left" },
+      { position: "top-center", edge: "top", align: "center" },
+      { position: "top-right", edge: "top", align: "right" },
+      { position: "bottom-left", edge: "bottom", align: "left" },
+      { position: "bottom-center", edge: "bottom", align: "center" },
+      { position: "bottom-right", edge: "bottom", align: "right" },
+    ] as const;
+
+    const { container, rerender } = render(
+      <MorphToast
+        id="morph-accent"
+        title="Accent geometry"
+        description="Checks top/bottom pill-aligned accent placement."
+        variant="direction-accent"
+        color="amber"
+        position="top-left"
+        autopilot={false}
+      />,
+    );
+
+    for (const c of cases) {
+      rerender(
+        <MorphToast
+          id="morph-accent"
+          title="Accent geometry"
+          description="Checks top/bottom pill-aligned accent placement."
+          variant="direction-accent"
+          color="amber"
+          position={c.position}
+          autopilot={false}
+        />,
+      );
+      const accent = container.querySelector("[data-morph-accent]");
+      expect(accent).toBeTruthy();
+      expect(accent).toHaveAttribute("data-accent-edge", c.edge);
+      expect(accent).toHaveAttribute("data-accent-align", c.align);
+      expect(container.querySelector("[data-morph-accent-glow]")).toBeTruthy();
+    }
   });
 
   it("forwards ref, merges className, and exposes semantic data attributes", () => {
@@ -213,7 +262,7 @@ describe("MorphToast", () => {
         id="morph-colors"
         title="Palette check"
         description="Checks custom properties and tier attributes."
-        variant="left-accent"
+        variant="direction-accent"
         color="neutral"
         roundness={24}
         autopilot={false}
@@ -221,7 +270,7 @@ describe("MorphToast", () => {
     );
 
     const status = screen.getByRole("status");
-    expect(status).toHaveAttribute("data-variant", "left-accent");
+    expect(status).toHaveAttribute("data-variant", "direction-accent");
     expect(status.style.getPropertyValue("--_mh")).toBe("40px");
     expect(status.style.getPropertyValue("--toast-close-bg")).not.toBe("");
 

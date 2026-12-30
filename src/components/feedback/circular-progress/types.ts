@@ -7,11 +7,22 @@ export type CircularProgressSize =
 
 export type CircularProgressColor =
   | "primary"
+  | "secondary"
   | "success"
   | "warning"
   | "destructive"
   | "info"
+  | "rose"
+  | "orange"
+  | "amber"
+  | "gold"
+  | "olive"
+  | "emerald"
+  | "teal"
+  | "cyan"
+  | "indigo"
   | "violet"
+  | "fuchsia"
   | "neutral";
 
 export type CircularProgressVariant = "solid" | "tinted" | "gradient";

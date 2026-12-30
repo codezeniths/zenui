@@ -1,24 +1,75 @@
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
-import { cn } from "#lib/cn";
+import { useArgs } from "storybook/preview-api";
+
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectHero,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  resolveBadgeColor,
+} from "#storybook/kit";
+import {
+  TOPO_BACKGROUND_NEUTRALS,
+  TOPO_BACKGROUND_VARIANTS,
+  TopoBackground,
+  type TopoBackgroundProps,
+  type TopoBackgroundVariant,
+} from "../../effects/topo-background";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { TopoBackground } from "../../effects/topo-background";
-import { Typography } from "#components/primitives/typography";
+
+const DENSITY_OPTIONS = [
+  { value: "dense", label: "Dense", interval: 0.045 },
+  { value: "standard", label: "Standard", interval: 0.07 },
+  { value: "minimal", label: "Minimal", interval: 0.12 },
+] as const;
+
+const MOTION_OPTIONS = [
+  { value: "still", label: "Still", speed: 0, interactive: false },
+  { value: "calm", label: "Calm", speed: 0.8, interactive: true },
+  { value: "brisk", label: "Brisk", speed: 2.2, interactive: true },
+] as const;
+
+const LABELS_OPTIONS = [
+  { value: "on", label: "On", labels: true },
+  { value: "off", label: "Off", labels: false },
+] as const;
+
+type DensityKey = (typeof DENSITY_OPTIONS)[number]["value"];
+type MotionKey = (typeof MOTION_OPTIONS)[number]["value"];
+type LabelsKey = (typeof LABELS_OPTIONS)[number]["value"];
+
+function deriveDensityKey(interval?: number): DensityKey {
+  if (interval === undefined) return "standard";
+  if (interval <= 0.055) return "dense";
+  if (interval >= 0.1) return "minimal";
+  return "standard";
+}
+
+function deriveMotionKey(speed?: number, interactive?: boolean): MotionKey {
+  if (speed === 0 && !interactive) return "still";
+  if (speed !== undefined && speed >= 1.6) return "brisk";
+  return "calm";
+}
 
 const meta = preview.meta({
   ...title("layout", "background", "Effects", "topo-background"),
   component: TopoBackground,
   tags: ["!autodocs"],
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+  },
   args: {
+    variant: "primary",
     interval: 0.07,
-    speed: 1,
+    speed: 0.8,
     interactive: true,
     seed: 26,
     labels: true,
   },
   argTypes: {
+    variant: { control: "select", options: [...TOPO_BACKGROUND_VARIANTS] },
     interval: { control: { type: "range", min: 0.03, max: 0.16, step: 0.01 } },
     speed: { control: { type: "range", min: 0, max: 3, step: 0.2 } },
     interactive: { control: "boolean" },
@@ -30,143 +81,89 @@ const meta = preview.meta({
 
 export default meta;
 
+function TopoBackgroundStage({
+  current,
+  updateArgs,
+}: {
+  current: TopoBackgroundProps;
+  updateArgs: (patch: Partial<TopoBackgroundProps>) => void;
+}) {
+  const activeVariant: TopoBackgroundVariant = current.variant ?? "primary";
+  const activeDensity = deriveDensityKey(current.interval);
+  const activeMotion = deriveMotionKey(current.speed, current.interactive);
+  const activeLabels: LabelsKey = current.labels === false ? "off" : "on";
+
+  const controls = (
+    <>
+      <BackgroundEffectRoleSelect<TopoBackgroundVariant>
+        label="Color role"
+        value={activeVariant}
+        neutrals={TOPO_BACKGROUND_NEUTRALS}
+        onValueChange={(variant) => updateArgs({ variant })}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<DensityKey>
+        label="Contours"
+        value={activeDensity}
+        options={DENSITY_OPTIONS}
+        onValueChange={(key) => {
+          const preset = DENSITY_OPTIONS.find((item) => item.value === key);
+          if (preset) updateArgs({ interval: preset.interval });
+        }}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<MotionKey>
+        label="Motion"
+        value={activeMotion}
+        options={MOTION_OPTIONS}
+        onValueChange={(key) => {
+          const preset = MOTION_OPTIONS.find((item) => item.value === key);
+          if (preset) {
+            updateArgs({
+              speed: preset.speed,
+              interactive: preset.interactive,
+            });
+          }
+        }}
+      />
+      <BackgroundEffectDivider />
+      <BackgroundEffectTabs<LabelsKey>
+        label="Labels"
+        value={activeLabels}
+        options={LABELS_OPTIONS}
+        onValueChange={(key) => {
+          const preset = LABELS_OPTIONS.find((item) => item.value === key);
+          if (preset) updateArgs({ labels: preset.labels });
+        }}
+      />
+    </>
+  );
+
+  return (
+    <BackgroundEffectStage controls={controls}>
+      <TopoBackground {...current}>
+        <BackgroundEffectHero
+          badge={`Topo · ${activeVariant}`}
+          badgeColor={resolveBadgeColor(activeVariant)}
+          heading="Terrain that responds to you"
+          subtext="Move the cursor to raise a hill across marching-squares contours, or click to send a ripple."
+          primaryAction="Get started"
+          secondaryAction="Learn more"
+        />
+      </TopoBackground>
+    </BackgroundEffectStage>
+  );
+}
+
 export const Overview = meta.story({
   name: "Topo Background",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <div className="border-line overflow-hidden rounded-xl border">
-        <TopoBackground {...args} className="h-96 min-h-0">
-          <Card variant="elevated" className="relative max-w-md">
-            <CardContent className="flex flex-col items-center gap-2 py-6 text-center">
-              <Badge variant="tint" color="primary" size="xs">
-                topo-background
-              </Badge>
-              <Typography variant="h4" color="heading">
-                Living contour map
-              </Typography>
-              <Typography variant="subtext" color="muted">
-                Marching-squares terrain with elevation labels, cursor hills,
-                and click ripples.
-              </Typography>
-            </CardContent>
-          </Card>
-        </TopoBackground>
-      </div>
-
-      <Stage
-        category="Effects"
-        subtitle="2D canvas contour map"
-        title="TopoBackground default hero"
-        description="Deterministic seeded terrain drifts smoothly beneath centered copy, avoiding label collisions automatically."
-        specs={["marching squares", "elevation labels", "cursor hill + ripple"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="border-line overflow-hidden rounded-xl border">
-          <TopoBackground className="h-96 min-h-0" />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Colors"
-        subtitle="Inherits currentColor"
-        title="Semantic foreground tinting"
-        description="Apply any semantic text utility class to tint contour lines and elevation numerals."
-        specs={["currentColor", "theme-reactive"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={4}>
-          {(
-            [
-              { label: "primary", cls: "text-primary" },
-              { label: "secondary", cls: "text-secondary" },
-              { label: "emerald", cls: "text-emerald" },
-              { label: "cyan", cls: "text-cyan" },
-            ] as const
-          ).map((item) => (
-            <div
-              key={item.label}
-              className="border-line overflow-hidden rounded-lg border"
-            >
-              <TopoBackground
-                className={cn("h-44 min-h-0", item.cls)}
-                interval={0.08}
-                speed={0.6}
-                labels={false}
-              >
-                <div className="relative flex h-full w-full items-end p-2">
-                  <Badge variant="outline" size="xs">
-                    {item.label}
-                  </Badge>
-                </div>
-              </TopoBackground>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Density & Motion"
-        subtitle="interval, labels & speed"
-        title="Contour density and static mode"
-        description="Lower interval values draw denser contour bands; set speed={0} and interactive={false} for a still survey map."
-        specs={["interval", "labels", "speed", "interactive"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {[
-            {
-              label: "Dense labeled (0.045)",
-              interval: 0.045,
-              labels: true,
-              speed: 1,
-              interactive: true,
-              seed: 12,
-            },
-            {
-              label: "Standard (0.07)",
-              interval: 0.07,
-              labels: true,
-              speed: 1,
-              interactive: true,
-              seed: 26,
-            },
-            {
-              label: "Minimal static (0.12)",
-              interval: 0.12,
-              labels: false,
-              speed: 0,
-              interactive: false,
-              seed: 44,
-            },
-          ].map((preset) => (
-            <div
-              key={preset.label}
-              className="border-line overflow-hidden rounded-lg border"
-            >
-              <TopoBackground
-                className="h-44 min-h-0"
-                interval={preset.interval}
-                labels={preset.labels}
-                speed={preset.speed}
-                interactive={preset.interactive}
-                seed={preset.seed}
-              >
-                <div className="relative flex h-full w-full items-end p-2">
-                  <Badge variant="tint" color="primary" size="xs">
-                    {preset.label}
-                  </Badge>
-                </div>
-              </TopoBackground>
-            </div>
-          ))}
-        </Matrix>
-      </Stage>
-    </div>
-  ),
+  render: function Render(args) {
+    const [liveArgs, updateArgs] = useArgs<TopoBackgroundProps>();
+    return (
+      <TopoBackgroundStage
+        current={{ ...args, ...liveArgs }}
+        updateArgs={updateArgs}
+      />
+    );
+  },
 });

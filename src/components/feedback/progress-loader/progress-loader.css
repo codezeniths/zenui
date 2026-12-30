@@ -1,4 +1,4 @@
-/* Hardware-accelerated CSS animations for ProgressLoader bars and blocks. */
+/* Hardware-accelerated CSS animations for ProgressLoader bars, blocks, and ascending stage. */
 
 @keyframes zen-progress-shimmer-sweep {
   0% {
@@ -28,6 +28,10 @@
   will-change: transform;
   animation: zen-progress-shimmer-sweep var(--zen-progress-shimmer-duration, 2s)
     ease-in-out infinite;
+}
+
+.zen-progress-shimmer-svg {
+  transform-box: fill-box;
 }
 
 .zen-progress-pulse {

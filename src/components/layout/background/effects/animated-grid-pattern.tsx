@@ -39,6 +39,8 @@ export interface AnimatedGridPatternProps extends SVGProps<SVGSVGElement> {
   variant?: GridPatternVariant;
   /** Directional edge or radial fade mask. @defaultValue "none" */
   fade?: PatternFade;
+  /** Deterministic seed controlling cell placement. @defaultValue 1 */
+  seed?: number;
   /** Optional custom class name for the grid line stroke styling. */
   lineClassName?: string;
   /** Custom class name applied to individual animated square elements. */
@@ -52,8 +54,16 @@ type SquareNode = {
   iteration: number;
 };
 
+function createRng(seed: number): () => number {
+  let state = seed >>> 0 || 1;
+  return () => {
+    state = (state * 1_664_525 + 1_013_904_223) >>> 0;
+    return state / 4_294_967_296;
+  };
+}
+
 /**
- * Living animated SVG grid pattern featuring stochastic cells pulsing with motion,
+ * Living animated SVG grid pattern featuring deterministic cells pulsing with motion,
  * non-overlapping distant node distribution, and semantic token grid styling.
  */
 export function AnimatedGridPattern({
@@ -69,6 +79,7 @@ export function AnimatedGridPattern({
   repeatDelay = 0.6,
   variant = "default",
   fade = "none",
+  seed = 1,
   lineClassName,
   squaresClassName,
   className,
@@ -78,9 +89,14 @@ export function AnimatedGridPattern({
 }: AnimatedGridPatternProps) {
   const id = useId();
   const containerRef = useRef<SVGSVGElement | null>(null);
+  const rngRef = useRef<() => number>(createRng(seed));
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [squares, setSquares] = useState<Array<SquareNode>>([]);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    rngRef.current = createRng(seed);
+  }, [seed]);
 
   const setRef = (node: SVGSVGElement | null) => {
     containerRef.current = node;
@@ -99,10 +115,11 @@ export function AnimatedGridPattern({
     ): [number, number] => {
       const cols = Math.max(1, Math.floor((boxWidth || 800) / width));
       const rows = Math.max(1, Math.floor((boxHeight || 600) / height));
+      const rand = rngRef.current;
 
       for (let attempt = 0; attempt < 25; attempt++) {
-        const candidateX = Math.floor(Math.random() * cols);
-        const candidateY = Math.floor(Math.random() * rows);
+        const candidateX = Math.floor(rand() * cols);
+        const candidateY = Math.floor(rand() * rows);
 
         const isTooClose = existingPositions.some(([exX, exY]) => {
           const dx = Math.abs(exX - candidateX);
@@ -115,10 +132,7 @@ export function AnimatedGridPattern({
         }
       }
 
-      return [
-        Math.floor(Math.random() * cols),
-        Math.floor(Math.random() * rows),
-      ];
+      return [Math.floor(rand() * cols), Math.floor(rand() * rows)];
     },
     [height, minDistance, width],
   );
@@ -146,8 +160,10 @@ export function AnimatedGridPattern({
   const updateSquarePosition = useCallback(
     (squareId: number) => {
       setSquares((currentSquares) => {
-        const current = currentSquares[squareId];
-        if (!current || current.id !== squareId) return currentSquares;
+        const index = currentSquares.findIndex((sq) => sq.id === squareId);
+        if (index === -1) return currentSquares;
+        const current = currentSquares[index];
+        if (!current) return currentSquares;
 
         const otherPositions = currentSquares
           .filter((sq) => sq.id !== squareId)
@@ -160,7 +176,7 @@ export function AnimatedGridPattern({
         );
 
         const nextSquares = currentSquares.slice();
-        nextSquares[squareId] = {
+        nextSquares[index] = {
           ...current,
           pos: nextPos,
           iteration: current.iteration + 1,
@@ -190,7 +206,26 @@ export function AnimatedGridPattern({
           return { width: nextWidth, height: nextHeight };
         });
         if (nextWidth > 0 && nextHeight > 0) {
-          setSquares(generateSquares(numSquares, nextWidth, nextHeight));
+          const cols = Math.max(1, Math.floor(nextWidth / width));
+          const rows = Math.max(1, Math.floor(nextHeight / height));
+          setSquares((prev) => {
+            if (prev.length !== numSquares) {
+              return generateSquares(numSquares, nextWidth, nextHeight);
+            }
+            const needsClamp = prev.some(
+              (sq) => sq.pos[0] >= cols || sq.pos[1] >= rows,
+            );
+            if (!needsClamp) {
+              return prev;
+            }
+            return prev.map((sq) => ({
+              ...sq,
+              pos: [
+                Math.min(sq.pos[0], cols - 1),
+                Math.min(sq.pos[1], rows - 1),
+              ],
+            }));
+          });
         }
       }
     });
@@ -200,7 +235,7 @@ export function AnimatedGridPattern({
     return () => {
       resizeObserver.disconnect();
     };
-  }, [generateSquares, numSquares]);
+  }, [generateSquares, height, numSquares, width]);
 
   const effectiveDash =
     typeof strokeDasharray === "number"
@@ -246,10 +281,21 @@ export function AnimatedGridPattern({
         </pattern>
       </defs>
       <rect width="100%" height="100%" strokeWidth={0} fill={`url(#${id})`} />
-      <svg x={x} y={y} className="overflow-visible">
+      <svg
+        x={x}
+        y={y}
+        className="overflow-visible"
+        key={`${duration}-${repeatDelay}-${numSquares}-${width}-${height}-${seed}`}
+      >
         {squares.map(
-          ({ pos: [squareX, squareY], id: sqId, iteration }, index) =>
-            prefersReducedMotion ? (
+          ({ pos: [squareX, squareY], id: sqId, iteration }, index) => {
+            const staggerStep =
+              repeatDelay <= 0
+                ? Math.min(0.18, duration * 0.08)
+                : Math.min(0.32, duration * 0.14 + repeatDelay * 0.12);
+            const delay = (index % 10) * staggerStep;
+
+            return prefersReducedMotion ? (
               <rect
                 key={`${sqId}-${iteration}`}
                 width={width - 1}
@@ -267,9 +313,10 @@ export function AnimatedGridPattern({
                 transition={{
                   duration,
                   repeat: 1,
-                  delay: (index % 8) * 0.28,
+                  delay,
                   repeatType: "reverse",
                   repeatDelay,
+                  ease: "easeInOut",
                 }}
                 onAnimationComplete={() => updateSquarePosition(sqId)}
                 key={`${sqId}-${iteration}`}
@@ -280,7 +327,8 @@ export function AnimatedGridPattern({
                 className={squareClass}
                 strokeWidth={0}
               />
-            ),
+            );
+          },
         )}
       </svg>
     </svg>

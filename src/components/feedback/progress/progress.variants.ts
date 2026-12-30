@@ -30,11 +30,22 @@ export const progressIndicatorVariants = cva(
     variants: {
       color: {
         primary: "bg-primary",
+        secondary: "bg-secondary-ink",
         success: "bg-success",
         warning: "bg-warning",
         destructive: "bg-destructive",
         info: "bg-info",
+        rose: "bg-rose",
+        orange: "bg-orange",
+        amber: "bg-amber",
+        gold: "bg-gold",
+        olive: "bg-olive",
+        emerald: "bg-emerald",
+        teal: "bg-teal",
+        cyan: "bg-cyan",
+        indigo: "bg-indigo",
         violet: "bg-violet",
+        fuchsia: "bg-fuchsia",
         neutral: "bg-foreground-muted",
       },
       variant: {
@@ -49,6 +60,7 @@ export const progressIndicatorVariants = cva(
     },
     compoundVariants: [
       { variant: "tinted", color: "primary", className: "bg-primary-ink" },
+      { variant: "tinted", color: "secondary", className: "bg-secondary-ink" },
       { variant: "tinted", color: "success", className: "bg-success-ink" },
       { variant: "tinted", color: "warning", className: "bg-warning-ink" },
       {
@@ -57,7 +69,17 @@ export const progressIndicatorVariants = cva(
         className: "bg-destructive-ink",
       },
       { variant: "tinted", color: "info", className: "bg-info-ink" },
+      { variant: "tinted", color: "rose", className: "bg-rose-ink" },
+      { variant: "tinted", color: "orange", className: "bg-orange-ink" },
+      { variant: "tinted", color: "amber", className: "bg-amber-ink" },
+      { variant: "tinted", color: "gold", className: "bg-gold-ink" },
+      { variant: "tinted", color: "olive", className: "bg-olive-ink" },
+      { variant: "tinted", color: "emerald", className: "bg-emerald-ink" },
+      { variant: "tinted", color: "teal", className: "bg-teal-ink" },
+      { variant: "tinted", color: "cyan", className: "bg-cyan-ink" },
+      { variant: "tinted", color: "indigo", className: "bg-indigo-ink" },
       { variant: "tinted", color: "violet", className: "bg-violet-ink" },
+      { variant: "tinted", color: "fuchsia", className: "bg-fuchsia-ink" },
       {
         variant: "tinted",
         color: "neutral",

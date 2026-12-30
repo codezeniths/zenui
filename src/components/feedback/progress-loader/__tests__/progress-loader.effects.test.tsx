@@ -3,14 +3,12 @@ import { render, screen } from "@testing-library/react";
 import { axe } from "vitest-axe";
 import { createRef } from "react";
 
-import {
-  PROGRESS_LOADER_COLOR_ROLES,
-  type ProgressLoaderEffectTint,
-} from "../effects/_shared/tint-colors";
 import { BlurProgressCount } from "../effects/blur-progress-count";
-import { LiquidWaveProgressLoader } from "../effects/liquid-wave-progress-loader";
+import { PROGRESS_LOADER_COLOR_ROLES } from "../_shared/tint-colors";
+import { ProgressBar } from "../progress-bar";
+import type { ProgressLoaderTint } from "../types";
 
-const ALL_TINTS: readonly ProgressLoaderEffectTint[] = [
+const ALL_TINTS: readonly ProgressLoaderTint[] = [
   ...PROGRESS_LOADER_COLOR_ROLES,
   "neutral",
   "default",
@@ -75,6 +73,45 @@ describe("BlurProgressCount (effect)", () => {
     ).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("composes cleanly inside both linear and blocks ProgressBar variants via renderValue", async () => {
+    const { container } = render(
+      <div className="flex flex-col gap-4">
+        <ProgressBar
+          value={72}
+          variant="linear"
+          showValue
+          aria-label="Linear upload progress"
+          renderValue={(v) => <BlurProgressCount value={v} blur={false} />}
+        />
+        <ProgressBar
+          value={50}
+          variant="blocks"
+          appearance="gradient"
+          tint="teal"
+          showValue
+          aria-label="Blocks upload progress"
+          renderValue={(v) => (
+            <BlurProgressCount
+              value={v}
+              tint="teal"
+              unit=" MB"
+              blur={false}
+              formatValue={(n) => String(n * 2)}
+            />
+          )}
+        />
+      </div>,
+    );
+
+    const counters = container.querySelectorAll(
+      '[data-effect="blur-progress-count"]',
+    );
+    expect(counters).toHaveLength(2);
+    expect(counters[0]?.textContent).toBe("72%");
+    expect(counters[1]?.textContent).toBe("100 MB");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("supports all 17 semantic/categorical color roles plus neutral and default", () => {
     const { container } = render(
       <div>
@@ -106,117 +143,6 @@ describe("BlurProgressCount (effect)", () => {
   it("handles non-finite values safely and has no accessibility violations", async () => {
     const { container } = render(<BlurProgressCount value={Number.NaN} />);
     expect(screen.getByText("0%")).toBeTruthy();
-    expect(await axe(container)).toHaveNoViolations();
-  });
-});
-
-describe("LiquidWaveProgressLoader (effect)", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it("renders accessible progressbar with ref forwarding, className merge, and data attributes", () => {
-    const ref = createRef<HTMLDivElement>();
-    const { container } = render(
-      <LiquidWaveProgressLoader
-        ref={ref}
-        value={58}
-        size="lg"
-        tint="teal"
-        shape="rounded"
-        variant="liquid-glass"
-        label="Hydrating"
-        className="custom-wave"
-      />,
-    );
-
-    const bar = screen.getByRole("progressbar", { name: "Hydrating" });
-    expect(bar).toHaveAttribute("data-slot", "liquid-wave-progress-loader");
-    expect(bar).toHaveAttribute("data-effect", "liquid-wave-progress-loader");
-    expect(bar).toHaveAttribute("data-variant", "liquid-glass");
-    expect(bar).toHaveAttribute("data-shape", "rounded");
-    expect(bar).toHaveAttribute("data-tint", "teal");
-    expect(bar).toHaveAttribute("data-size", "lg");
-    expect(bar).toHaveAttribute("aria-valuenow", "58");
-    expect(bar).toHaveClass("custom-wave");
-    expect(ref.current).toBe(bar);
-    expect(
-      container.querySelector('[data-slot="liquid-wave-glass-dome"]'),
-    ).toBeTruthy();
-  });
-
-  it("omits glass dome for default variant and marks completion at 100%", () => {
-    const { container } = render(
-      <LiquidWaveProgressLoader value={140} variant="default" />,
-    );
-    const bar = screen.getByRole("progressbar");
-    expect(bar).toHaveAttribute("aria-valuenow", "100");
-    expect(bar).toHaveAttribute("data-complete", "true");
-    expect(
-      container.querySelector('[data-slot="liquid-wave-glass-dome"]'),
-    ).toBeNull();
-  });
-
-  it("supports all 17 semantic/categorical color roles plus neutral and default", () => {
-    const { container } = render(
-      <div>
-        {ALL_TINTS.map((tint) => (
-          <LiquidWaveProgressLoader
-            key={tint}
-            value={45}
-            tint={tint}
-            label={`${tint} wave`}
-          />
-        ))}
-      </div>,
-    );
-
-    for (const tint of ALL_TINTS) {
-      expect(
-        container.querySelector(
-          `[data-effect="liquid-wave-progress-loader"][data-tint="${tint}"]`,
-        ),
-      ).toBeTruthy();
-    }
-  });
-
-  it("cleans up requestAnimationFrame and event listeners on unmount", () => {
-    const rafSpy = vi
-      .spyOn(window, "requestAnimationFrame")
-      .mockReturnValue(42);
-    const cancelSpy = vi
-      .spyOn(window, "cancelAnimationFrame")
-      .mockImplementation(() => {});
-    const removeDocListener = vi.spyOn(document, "removeEventListener");
-
-    const { unmount } = render(<LiquidWaveProgressLoader value={50} />);
-    expect(rafSpy).toHaveBeenCalled();
-
-    unmount();
-    expect(cancelSpy).toHaveBeenCalledWith(42);
-    expect(removeDocListener).toHaveBeenCalledWith(
-      "visibilitychange",
-      expect.any(Function),
-    );
-  });
-
-  it("honors prefers-reduced-motion: reduce without scheduling animation frames", () => {
-    const restore = mockReducedMotion(true);
-    const rafSpy = vi.spyOn(window, "requestAnimationFrame");
-    try {
-      render(<LiquidWaveProgressLoader value={62} label="Reduced wave" />);
-      const bar = screen.getByRole("progressbar", { name: "Reduced wave" });
-      expect(bar).toHaveAttribute("data-reduced-motion", "true");
-      expect(rafSpy).not.toHaveBeenCalled();
-    } finally {
-      restore();
-    }
-  });
-
-  it("has no accessibility violations", async () => {
-    const { container } = render(
-      <LiquidWaveProgressLoader value={64} label="Upload progress" />,
-    );
     expect(await axe(container)).toHaveNoViolations();
   });
 });

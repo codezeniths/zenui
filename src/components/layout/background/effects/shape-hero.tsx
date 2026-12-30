@@ -3,9 +3,42 @@
 import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useRef } from "react";
 
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 import { Button } from "#components/primitives/button";
-import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
+
+import { useReducedMotion } from "./_shared/use-reduced-motion";
+
+export const SHAPE_HERO_NEUTRALS = ["default"] as const;
+export type ShapeHeroNeutral = (typeof SHAPE_HERO_NEUTRALS)[number];
+
+export const SHAPE_HERO_VARIANTS = [
+  ...SHAPE_HERO_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type ShapeHeroVariant = ShapeHeroNeutral | ColorRole;
+
+const SHAPE_ACCENT_CLASSES: Record<ShapeHeroVariant, string> = {
+  default: "bg-primary text-primary-foreground",
+  primary: "bg-primary text-primary-foreground",
+  secondary: "bg-secondary text-secondary-foreground",
+  success: "bg-success text-success-foreground",
+  warning: "bg-warning text-warning-foreground",
+  info: "bg-info text-info-foreground",
+  destructive: "bg-destructive text-destructive-foreground",
+  rose: "bg-rose text-rose-foreground",
+  orange: "bg-orange text-orange-foreground",
+  amber: "bg-amber text-amber-foreground",
+  gold: "bg-gold text-gold-foreground",
+  olive: "bg-olive text-olive-foreground",
+  emerald: "bg-emerald text-emerald-foreground",
+  teal: "bg-teal text-teal-foreground",
+  cyan: "bg-cyan text-cyan-foreground",
+  indigo: "bg-indigo text-indigo-foreground",
+  violet: "bg-violet text-violet-foreground",
+  fuchsia: "bg-fuchsia text-fuchsia-foreground",
+};
 
 export interface HeroShape {
   id: string;
@@ -28,6 +61,8 @@ export interface ShapeHeroProps extends Omit<
   actions?: ReactNode;
   /** Heading element for the title, so the page decides its heading level. @defaultValue "h1" */
   as?: "h1" | "h2" | "h3" | "p";
+  /** Semantic color role applied to accent capsules. @defaultValue "default" */
+  variant?: ShapeHeroVariant;
   /** Shapes that drop into the hero, pile up and can be thrown around. */
   shapes?: HeroShape[];
   /** Share of the hero's area the pile may fill; extra shapes are left out. @defaultValue 0.3 */
@@ -457,14 +492,19 @@ export function ShapeHero({
   description = "Interactive surfaces with gentle physics. Grab a shape and throw it.",
   actions = <DefaultActions />,
   as: Heading = "h1",
-  shapes = DEFAULT_SHAPES,
+  variant = "default",
+  shapes,
   fill = 0.3,
   ref,
   ...props
 }: ShapeHeroProps) {
   const rootRef = useRef<HTMLElement | null>(null);
   const layerRef = useRef<HTMLDivElement | null>(null);
-  const shapeKey = shapes.map((shape) => shape.id).join("|");
+  const reduceMotion = useReducedMotion();
+  const accentClass =
+    SHAPE_ACCENT_CLASSES[variant] ?? SHAPE_ACCENT_CLASSES.default;
+  const resolvedShapes = shapes ?? buildDefaultShapes(accentClass);
+  const shapeKey = resolvedShapes.map((shape) => shape.id).join("|");
 
   const setRef = (node: HTMLElement | null) => {
     rootRef.current = node;
@@ -480,9 +520,6 @@ export function ShapeHero({
     const layer = layerRef.current;
     if (!root || !layer) return;
 
-    const reduceMotion =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const elements = Array.from(
       layer.querySelectorAll<HTMLElement>("[data-shape]"),
     );
@@ -553,7 +590,7 @@ export function ShapeHero({
                 wake();
               }
             },
-            { threshold: 0.3 },
+            { threshold: 0.05 },
           )
         : null;
     intersection?.observe(root);
@@ -629,14 +666,14 @@ export function ShapeHero({
       layer.removeEventListener("pointerup", onUp);
       layer.removeEventListener("pointercancel", onUp);
     };
-  }, [shapeKey, fill]);
+  }, [shapeKey, fill, reduceMotion]);
 
   return (
     <section
       ref={setRef}
       data-effect="shape-hero"
       className={cn(
-        "bg-background text-foreground-emphasis relative flex min-h-180 w-full flex-col items-center overflow-hidden px-6 pt-24 pb-24 sm:pt-28",
+        "bg-background text-foreground-emphasis relative flex size-full flex-col items-center overflow-hidden px-6 pt-16 pb-20 sm:pt-20",
         className,
       )}
       {...props}
@@ -646,7 +683,7 @@ export function ShapeHero({
         className="group/shapes absolute inset-0 touch-pan-y"
         ref={layerRef}
       >
-        {shapes.map((shape) => (
+        {resolvedShapes.map((shape) => (
           <div
             key={shape.id}
             data-shape=""
@@ -706,39 +743,44 @@ function DefaultActions() {
 const PILL = "h-14 px-7 font-medium text-lg tracking-tight";
 const OUTLINE = "border border-line bg-section text-section-foreground";
 const SOLID = "border border-line bg-card text-card-foreground";
-const ACCENT = "bg-primary text-primary-foreground";
 
-const DEFAULT_SHAPES: HeroShape[] = [
-  { id: "pull-cord", content: "Pull Cord", className: cn(PILL, SOLID) },
-  { id: "detent-dial", content: "Detent Dial", className: cn(PILL, OUTLINE) },
-  { id: "dot-1", className: cn("size-16", ACCENT) },
-  { id: "wheel-picker", content: "Wheel Picker", className: cn(PILL, OUTLINE) },
-  { id: "topo", content: "Topo", className: cn(PILL, ACCENT) },
-  { id: "split-flap", content: "Split Flap", className: cn(PILL, OUTLINE) },
-  { id: "dot-2", className: cn("size-12", SOLID) },
-  {
-    id: "notification-stack",
-    content: "Notification Stack",
-    className: cn(PILL, OUTLINE),
-  },
-  { id: "paper-fold", content: "Paper Fold", className: cn(PILL, SOLID) },
-  { id: "dot-3", className: cn("size-20", OUTLINE) },
-  { id: "toss-board", content: "Toss Board", className: cn(PILL, OUTLINE) },
-  { id: "react", content: "React", className: cn(PILL, OUTLINE) },
-  { id: "motion", content: "Motion", className: cn(PILL, SOLID) },
-  { id: "dot-4", className: cn("size-14", OUTLINE) },
-  { id: "tailwind", content: "Tailwind CSS", className: cn(PILL, OUTLINE) },
-  { id: "primitives", content: "Primitives", className: cn(PILL, OUTLINE) },
-  { id: "peel-sticker", content: "Peel Sticker", className: cn(PILL, SOLID) },
-  { id: "dot-5", className: cn("size-12", ACCENT) },
-  {
-    id: "background-paths",
-    content: "Background Paths",
-    className: cn(PILL, OUTLINE),
-  },
-  { id: "flow-field", content: "Flow Field", className: cn(PILL, OUTLINE) },
-  { id: "dot-6", className: cn("size-16", SOLID) },
-  { id: "typescript", content: "TypeScript", className: cn(PILL, OUTLINE) },
-];
+function buildDefaultShapes(accentClass: string): HeroShape[] {
+  return [
+    { id: "pull-cord", content: "Pull Cord", className: cn(PILL, SOLID) },
+    { id: "detent-dial", content: "Detent Dial", className: cn(PILL, OUTLINE) },
+    { id: "dot-1", className: cn("size-16", accentClass) },
+    {
+      id: "wheel-picker",
+      content: "Wheel Picker",
+      className: cn(PILL, OUTLINE),
+    },
+    { id: "topo", content: "Topo", className: cn(PILL, accentClass) },
+    { id: "split-flap", content: "Split Flap", className: cn(PILL, OUTLINE) },
+    { id: "dot-2", className: cn("size-12", SOLID) },
+    {
+      id: "notification-stack",
+      content: "Notification Stack",
+      className: cn(PILL, OUTLINE),
+    },
+    { id: "paper-fold", content: "Paper Fold", className: cn(PILL, SOLID) },
+    { id: "dot-3", className: cn("size-20", OUTLINE) },
+    { id: "toss-board", content: "Toss Board", className: cn(PILL, OUTLINE) },
+    { id: "react", content: "React", className: cn(PILL, OUTLINE) },
+    { id: "motion", content: "Motion", className: cn(PILL, SOLID) },
+    { id: "dot-4", className: cn("size-14", OUTLINE) },
+    { id: "tailwind", content: "Tailwind CSS", className: cn(PILL, OUTLINE) },
+    { id: "primitives", content: "Primitives", className: cn(PILL, OUTLINE) },
+    { id: "peel-sticker", content: "Peel Sticker", className: cn(PILL, SOLID) },
+    { id: "dot-5", className: cn("size-12", accentClass) },
+    {
+      id: "background-paths",
+      content: "Background Paths",
+      className: cn(PILL, OUTLINE),
+    },
+    { id: "flow-field", content: "Flow Field", className: cn(PILL, OUTLINE) },
+    { id: "dot-6", className: cn("size-16", SOLID) },
+    { id: "typescript", content: "TypeScript", className: cn(PILL, OUTLINE) },
+  ];
+}
 
 export default ShapeHero;

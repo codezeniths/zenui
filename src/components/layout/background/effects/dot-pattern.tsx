@@ -4,20 +4,42 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { SVGProps } from "react";
 
-import { cn } from "#lib/cn";
+import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 
 import { getPatternFadeStyle, type PatternFade } from "./_shared/fade-mask";
 import { useReducedMotion } from "./_shared/use-reduced-motion";
 
-export type DotPatternVariant =
-  "default" | "subtle" | "primary" | "secondary" | "muted";
+export const DOT_PATTERN_NEUTRALS = ["default", "subtle", "muted"] as const;
+export type DotPatternNeutral = (typeof DOT_PATTERN_NEUTRALS)[number];
+
+export const DOT_PATTERN_VARIANTS = [
+  ...DOT_PATTERN_NEUTRALS,
+  ...COLOR_FAMILIES,
+] as const;
+
+export type DotPatternVariant = DotPatternNeutral | ColorRole;
 
 const DOT_VARIANT_CLASSES: Record<DotPatternVariant, string> = {
   default: "zen-bg-dot-default",
   subtle: "zen-bg-dot-subtle",
+  muted: "zen-bg-dot-muted",
   primary: "zen-bg-dot-primary",
   secondary: "zen-bg-dot-secondary",
-  muted: "zen-bg-dot-muted",
+  success: "zen-bg-dot-success",
+  warning: "zen-bg-dot-warning",
+  info: "zen-bg-dot-info",
+  destructive: "zen-bg-dot-destructive",
+  rose: "zen-bg-dot-rose",
+  orange: "zen-bg-dot-orange",
+  amber: "zen-bg-dot-amber",
+  gold: "zen-bg-dot-gold",
+  olive: "zen-bg-dot-olive",
+  emerald: "zen-bg-dot-emerald",
+  teal: "zen-bg-dot-teal",
+  cyan: "zen-bg-dot-cyan",
+  indigo: "zen-bg-dot-indigo",
+  violet: "zen-bg-dot-violet",
+  fuchsia: "zen-bg-dot-fuchsia",
 };
 
 function pseudoUnit(seed: number): number {
@@ -40,7 +62,7 @@ export interface DotPatternProps extends SVGProps<SVGSVGElement> {
   cy?: number;
   /** The radius of each dot. @defaultValue 1.25 */
   cr?: number;
-  /** Semantic color variant for dots. @defaultValue "default" */
+  /** Semantic color variant for dots and ambient glow. @defaultValue "default" */
   variant?: DotPatternVariant;
   /** Directional edge or radial fade mask. @defaultValue "none" */
   fade?: PatternFade;
@@ -51,8 +73,7 @@ export interface DotPatternProps extends SVGProps<SVGSVGElement> {
 
 /**
  * Animated or static SVG dot pattern background.
- *
- * Expands to fill its container and supports directional and radial edge fades.
+ * Glow circles follow the selected `variant` color across the full viewport.
  */
 export function DotPattern({
   width = 24,
@@ -110,23 +131,27 @@ export function DotPattern({
     return () => window.removeEventListener("resize", updateDimensions);
   }, [glow]);
 
+  // Distribute glowing accents evenly across the full container area (no top-row clustering).
   const dots = useMemo(() => {
     if (!glow || dimensions.width <= 0 || dimensions.height <= 0) {
       return [];
     }
-    const cols = Math.ceil(dimensions.width / width);
-    const rows = Math.ceil(dimensions.height / height);
-    const total = Math.min(cols * rows, 400);
+    const cols = Math.max(1, Math.ceil(dimensions.width / width));
+    const rows = Math.max(1, Math.ceil(dimensions.height / height));
+    const totalCells = cols * rows;
+    const maxGlowDots = Math.min(totalCells, 260);
     const cyValue = typeof cy === "number" ? cy : 1;
     const cxValue = typeof cx === "number" ? cx : 1;
-    return Array.from({ length: total }, (_, index) => {
-      const col = index % cols;
-      const row = Math.floor(index / cols);
+
+    return Array.from({ length: maxGlowDots }, (_, index) => {
+      const pick = Math.floor(pseudoUnit(index * 7 + 3) * totalCells);
+      const col = pick % cols;
+      const row = Math.floor(pick / cols);
       return {
         x: col * width + cxValue,
         y: row * height + cyValue,
-        delay: pseudoUnit(index + 1) * 5,
-        duration: pseudoUnit(index + 101) * 3 + 2,
+        delay: pseudoUnit(index + 1) * 3.5,
+        duration: pseudoUnit(index + 101) * 2.4 + 1.4,
       };
     });
   }, [cx, cy, dimensions.height, dimensions.width, glow, height, width]);
@@ -167,21 +192,19 @@ export function DotPattern({
               key={`${dot.x}-${dot.y}-${index}`}
               cx={dot.x}
               cy={dot.y}
-              r={cr * 1.5}
+              r={cr * 1.6}
               fill="currentColor"
-              opacity={0.45}
-              className="text-primary"
+              opacity={0.75}
             />
           ) : (
             <motion.circle
               key={`${dot.x}-${dot.y}-${index}`}
               cx={dot.x}
               cy={dot.y}
-              r={cr * 1.5}
+              r={cr * 1.6}
               fill="currentColor"
-              className="text-primary"
-              initial={{ opacity: 0.15 }}
-              animate={{ opacity: [0.15, 0.95, 0.15] }}
+              initial={{ opacity: 0.2 }}
+              animate={{ opacity: [0.2, 1, 0.2] }}
               transition={{
                 duration: dot.duration,
                 repeat: Infinity,

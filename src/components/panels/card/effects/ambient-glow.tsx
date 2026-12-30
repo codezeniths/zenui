@@ -63,7 +63,7 @@ const ORB_SIZE_CLASS_MAP: Record<AmbientGlowSize, string> = {
 const CONE_SIZE_CLASS_MAP: Record<AmbientGlowSize, string> = {
   sm: "w-72 h-44",
   md: "w-96 h-60",
-  lg: "w-full h-72",
+  lg: "w-120 h-72",
 };
 
 const POSITION_CLASS_MAP: Record<AmbientGlowSpotPosition, string> = {
@@ -200,10 +200,11 @@ export function AmbientGlow({
     return () => {
       parent.removeEventListener("pointerenter", onEnter);
       parent.removeEventListener("pointerleave", onLeave);
+      setParentHovered(false);
     };
   }, [hoverBoost, hovered]);
 
-  const isHovered = hovered ?? parentHovered;
+  const isHovered = hovered ?? (hoverBoost ? parentHovered : false);
   const resolvedSpots =
     spots && spots.length > 0
       ? spots
@@ -318,7 +319,11 @@ export function AmbientGlowCard({
         setHovered(false);
         onPointerLeave?.(event);
       }}
-      className={cn("relative isolate overflow-hidden", className)}
+      className={cn(
+        "relative isolate overflow-hidden",
+        hoverBoost && "cursor-pointer",
+        className,
+      )}
       {...props}
     >
       {asChild ? (

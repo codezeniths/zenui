@@ -7,55 +7,19 @@ import { useEffect } from "react";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
-import { BlurProgressCount } from "../effects/blur-progress-count";
+import {
+  PROGRESS_LOADER_COLOR_ROLES,
+  TINT_COLOR_MAP,
+} from "../_shared/tint-colors";
+import type { ProgressGaugeSize, ProgressLoaderTint } from "../types";
+import { BlurProgressCount } from "../_shared/blur-count";
 import { usePrefersReducedMotion } from "../../../_shared/use-prefers-reduced-motion";
 
-export const CIRCULAR_PROGRESS_COLOR_ROLES = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "info",
-  "destructive",
-  "rose",
-  "orange",
-  "amber",
-  "gold",
-  "olive",
-  "emerald",
-  "teal",
-  "cyan",
-  "indigo",
-  "violet",
-  "fuchsia",
-] as const;
+export const CIRCULAR_PROGRESS_COLOR_ROLES = PROGRESS_LOADER_COLOR_ROLES;
 
-export type CircularProgressLoaderTint =
-  (typeof CIRCULAR_PROGRESS_COLOR_ROLES)[number] | "neutral" | "default";
+export type CircularProgressLoaderTint = ProgressLoaderTint;
 
-const CIRCULAR_TINT_VAR_MAP: Record<CircularProgressLoaderTint, string> = {
-  primary: "var(--primary)",
-  secondary: "var(--secondary-ink)",
-  success: "var(--success)",
-  warning: "var(--warning)",
-  info: "var(--info)",
-  destructive: "var(--destructive)",
-  rose: "var(--rose)",
-  orange: "var(--orange)",
-  amber: "var(--amber)",
-  gold: "var(--gold)",
-  olive: "var(--olive)",
-  emerald: "var(--emerald)",
-  teal: "var(--teal)",
-  cyan: "var(--cyan)",
-  indigo: "var(--indigo)",
-  violet: "var(--violet)",
-  fuchsia: "var(--fuchsia)",
-  neutral: "var(--foreground-muted)",
-  default: "var(--primary)",
-};
-
-export type CircularProgressLoaderSize = "sm" | "md" | "lg" | "xl";
+export type CircularProgressLoaderSize = ProgressGaugeSize;
 
 export type CircularProgressLoaderVariant = "default" | "glass" | "glow";
 
@@ -131,7 +95,7 @@ const SIZE_CONFIG: Record<
 };
 
 /**
- * Circular animated progress loader with critically-damped spring physics
+ * Circular animated progress gauge with critically-damped spring physics
  * driving the SVG arc, luminous under-glow, polar-locked tip dot, and
  * centered optical-blur progress counter in lockstep.
  */
@@ -159,8 +123,9 @@ export function CircularProgressLoader({
   const isDone = clampedValue >= 100;
 
   const config = SIZE_CONFIG[size] ?? SIZE_CONFIG.md;
-  const activeColorVar =
-    CIRCULAR_TINT_VAR_MAP[tint ?? "primary"] ?? CIRCULAR_TINT_VAR_MAP.primary;
+  const activeTint =
+    TINT_COLOR_MAP[tint ?? "primary"] ?? TINT_COLOR_MAP.primary;
+  const activeColorVar = activeTint.colorVar;
   const effectiveStroke = strokeWidth ?? config.stroke;
 
   const targetValue = indeterminate ? 28 : clampedValue;

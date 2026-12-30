@@ -41,6 +41,7 @@ export function CubeCarousel({
   return (
     <Carousel
       ref={ref}
+      effect={reducedMotion ? "none" : "cube"}
       data-effect="cube"
       opts={{
         loop: true,
