@@ -1,7 +1,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-const COLOR_FAMILIES = [
+export const COLOR_FAMILIES = [
   "primary",
   "secondary",
   "success",
@@ -20,6 +20,8 @@ const COLOR_FAMILIES = [
   "violet",
   "fuchsia",
 ] as const;
+
+export type ColorRole = (typeof COLOR_FAMILIES)[number];
 
 const SURFACE_LAYERS = [
   "section",

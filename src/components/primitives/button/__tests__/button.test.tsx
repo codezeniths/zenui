@@ -104,7 +104,7 @@ describe("Button base component", () => {
     expect(link).toHaveAttribute("data-slot", "button");
     expect(link).not.toHaveAttribute("type");
     expect(link).not.toHaveAttribute("disabled");
-    expect(link).toHaveClass("border", "border-control", "h-8");
+    expect(link).toHaveClass("border", "border-line", "h-8");
   });
 
   it("exposes semantic variants, sizes, widths, and standardized destructive styling without danger alias", () => {

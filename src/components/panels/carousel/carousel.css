@@ -1,5 +1,100 @@
-/* Vertical track offset for Carousel. */
+/* Vertical track offset and 3D hardware-accelerated utilities for Carousel. */
 
 .zen-carousel-track-vertical {
   height: calc(100% + 1rem);
+}
+
+@layer components {
+  /* =============================================================================
+     Carousel Core Resets & Hardware Acceleration
+     ============================================================================= */
+
+  [data-slot="carousel-viewport"] {
+    position: relative;
+    width: 100%;
+  }
+
+  [data-slot="carousel-viewport"].zen-carousel-preserve-3d,
+  [data-slot="carousel-track"].zen-carousel-preserve-3d,
+  [data-slot="carousel-item"].zen-carousel-preserve-3d,
+  [data-slot="carousel-item-inner"].zen-carousel-preserve-3d,
+  [data-slot="carousel-viewport"].carousel-preserve-3d,
+  [data-slot="carousel-track"].carousel-preserve-3d,
+  [data-slot="carousel-item"].carousel-preserve-3d,
+  [data-slot="carousel-item-inner"].carousel-preserve-3d {
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+  }
+
+  /* 3D Spatial Perspective Contexts */
+  .zen-carousel-perspective-1200,
+  .carousel-perspective-1200 {
+    perspective: 1200px;
+    -webkit-perspective: 1200px;
+  }
+
+  .zen-carousel-perspective-1500,
+  .carousel-perspective-1500 {
+    perspective: 1500px;
+    -webkit-perspective: 1500px;
+  }
+
+  .zen-carousel-preserve-3d,
+  .carousel-preserve-3d {
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+  }
+
+  .zen-carousel-backface-hidden,
+  .carousel-backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .zen-carousel-gpu,
+  .carousel-gpu {
+    will-change: transform, opacity;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .zen-interactive-3d-wrapper,
+  .interactive-3d-wrapper {
+    will-change: transform, opacity;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="carousel-viewport"].zen-carousel-preserve-3d,
+    [data-slot="carousel-track"].zen-carousel-preserve-3d,
+    [data-slot="carousel-item"].zen-carousel-preserve-3d,
+    [data-slot="carousel-item-inner"].zen-carousel-preserve-3d,
+    [data-slot="carousel-viewport"].carousel-preserve-3d,
+    [data-slot="carousel-track"].carousel-preserve-3d,
+    [data-slot="carousel-item"].carousel-preserve-3d,
+    [data-slot="carousel-item-inner"].carousel-preserve-3d,
+    .zen-carousel-preserve-3d,
+    .carousel-preserve-3d,
+    .zen-interactive-3d-wrapper,
+    .interactive-3d-wrapper {
+      transform-style: flat;
+      -webkit-transform-style: flat;
+    }
+
+    .zen-carousel-perspective-1200,
+    .carousel-perspective-1200,
+    .zen-carousel-perspective-1500,
+    .carousel-perspective-1500 {
+      perspective: none;
+      -webkit-perspective: none;
+    }
+
+    .zen-carousel-gpu,
+    .carousel-gpu,
+    .zen-interactive-3d-wrapper,
+    .interactive-3d-wrapper {
+      will-change: auto;
+      transform: none;
+    }
+  }
 }

@@ -33,6 +33,8 @@ describe("ThemeToggler", () => {
 
     const button = screen.getByRole("button", { name: "Toggle theme" });
     expect(button).toHaveTextContent("Dark");
+    expect(button).toHaveClass("w-auto");
+    expect(button).not.toHaveClass("size-9");
     await user.click(button);
     expect(button).toHaveTextContent("Light");
   });

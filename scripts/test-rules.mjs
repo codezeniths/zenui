@@ -35,14 +35,82 @@ for (const [path, source] of [
   [base, '<div style={{color:"red"}}/>'],
   [base, "<div>Codezeniths</div>"],
   [base.replace("button.tsx", "effects/a.tsx"), 'import "./b"'],
+  [base.replace("button.tsx", "effects/a.tsx"), 'import "../widgets/w"'],
   [base.replace(".tsx", ".css"), ".example{background:#123}"],
   [story, 'export default {title:"Primitives/Button/Base"}'],
 ])
   assert(audit(path, source).length, source);
+assert.deepEqual(
+  audit(
+    base.replace("button.tsx", "effects/a.tsx"),
+    'import { useState } from "react"; import { motion } from "motion/react"; import { Sparkles } from "lucide-react"; import { Button } from "../button"; export const A = () => <Button />;',
+  ),
+  [],
+);
 const meta =
   'import {title} from "../../../../storybook/title"; export default {...title("primitives","button","Base")}';
 assert.deepEqual(audit(story, meta), []);
 assert(audit(story, meta.replace("button", "avatar")).length);
+
+const nestedEffectStory =
+  "src/components/primitives/button/stories/effects/shimmer-button.stories.tsx";
+const nestedWidgetStory =
+  "src/components/primitives/button/stories/widgets/hold-button.stories.tsx";
+const nestedEffectMeta =
+  'import {title} from "../../../../../storybook/title"; export default {...title("primitives","button","Effects","shimmer-button")}';
+const nestedWidgetMeta =
+  'import {title} from "../../../../../storybook/title"; export default {...title("primitives","button","Widgets","hold-button")}';
+assert.deepEqual(audit(nestedEffectStory, nestedEffectMeta), []);
+assert.deepEqual(audit(nestedWidgetStory, nestedWidgetMeta), []);
+assert.deepEqual(
+  audit(
+    nestedEffectStory,
+    `import { ShimmerButton } from "../../effects/shimmer-button"; ${nestedEffectMeta}`,
+  ),
+  [],
+);
+assert.deepEqual(
+  audit(
+    nestedEffectStory,
+    `import { ShimmerButton } from "#components/primitives/button/effects/shimmer-button"; ${nestedEffectMeta}`,
+  ),
+  [],
+);
+assert.deepEqual(
+  audit(
+    nestedWidgetStory,
+    `import { HoldButton } from "../../widgets/hold-button"; ${nestedWidgetMeta}`,
+  ),
+  [],
+);
+assert(
+  audit(
+    nestedEffectStory,
+    'import {title} from "../../../../../storybook/title"; export default {...title("primitives","button","Effects")}',
+  ).length,
+);
+assert(
+  audit(
+    nestedEffectStory,
+    nestedEffectMeta.replace("shimmer-button", "wrong-name"),
+  ).length,
+);
+assert(
+  audit(nestedEffectStory, nestedEffectMeta.replace('"Effects"', '"Base"'))
+    .length,
+);
+assert(
+  audit(
+    "src/components/primitives/button/stories/effects/Bad_Name.stories.tsx",
+    nestedEffectMeta,
+  ).length,
+);
+assert(
+  audit(
+    nestedEffectStory,
+    `${nestedEffectMeta}; export const S = () => <button>x</button>;`,
+  ).length,
+);
 console.log("Component rule regression tests passed");
 
 assert(
@@ -110,5 +178,28 @@ assert.deepEqual(
     'cva("inline-flex", { variants: { color: { primary: "bg-primary" } }, defaultVariants: { color: "primary" } });',
   ),
   [],
+);
+assert.deepEqual(
+  audit(
+    "src/components/feedback/spinner/spinner.css",
+    ".x { animation: a var(--spinner-speed, 1s); }",
+  ),
+  [],
+);
+assert.deepEqual(
+  audit(
+    "src/components/feedback/spinner/spinner.css",
+    ".x { color: var(--typo-missing-var, currentColor); }",
+  ),
+  [
+    "src/components/feedback/spinner/spinner.css unknown token --typo-missing-var",
+  ],
+);
+assert.deepEqual(
+  audit(
+    "src/components/feedback/../_shared/x.css",
+    ".x { animation: a var(--spinner-speed, 1s); }",
+  ),
+  ["src/components/feedback/../_shared/x.css unknown token --spinner-speed"],
 );
 console.log("Comment pollution and legacy pattern tests passed");

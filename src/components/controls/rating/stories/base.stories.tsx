@@ -35,10 +35,58 @@ const COLOR_ROWS: ReadonlyArray<{
     dotClass: "bg-primary",
   },
   {
+    tone: "secondary",
+    label: "Secondary",
+    usage: "Supporting hierarchy and secondary scores",
+    dotClass: "bg-secondary-ink",
+  },
+  {
+    tone: "success",
+    label: "Success",
+    usage: "Verified quality and positive benchmarks",
+    dotClass: "bg-success",
+  },
+  {
+    tone: "warning",
+    label: "Warning",
+    usage: "Moderate risk or caution thresholds",
+    dotClass: "bg-warning",
+  },
+  {
+    tone: "info",
+    label: "Info",
+    usage: "Informational confidence and relevance",
+    dotClass: "bg-info",
+  },
+  {
+    tone: "destructive",
+    label: "Destructive",
+    usage: "Critical severity or low-score alerts",
+    dotClass: "bg-destructive",
+  },
+  {
     tone: "rose",
     label: "Rose",
     usage: "Favorites, likes, and curated picks",
     dotClass: "bg-rose",
+  },
+  {
+    tone: "orange",
+    label: "Orange",
+    usage: "Heat, trending, and momentum indicators",
+    dotClass: "bg-orange",
+  },
+  {
+    tone: "gold",
+    label: "Gold",
+    usage: "Premium tiers and top-rated badges",
+    dotClass: "bg-gold",
+  },
+  {
+    tone: "olive",
+    label: "Olive",
+    usage: "Natural, archival, and editorial ratings",
+    dotClass: "bg-olive",
   },
   {
     tone: "emerald",
@@ -47,10 +95,34 @@ const COLOR_ROWS: ReadonlyArray<{
     dotClass: "bg-emerald",
   },
   {
+    tone: "teal",
+    label: "Teal",
+    usage: "Calm balance and wellness metrics",
+    dotClass: "bg-teal",
+  },
+  {
+    tone: "cyan",
+    label: "Cyan",
+    usage: "Technical precision and speed scores",
+    dotClass: "bg-cyan",
+  },
+  {
+    tone: "indigo",
+    label: "Indigo",
+    usage: "Deep focus and analytical benchmarks",
+    dotClass: "bg-indigo",
+  },
+  {
     tone: "violet",
     label: "Violet",
     usage: "Creative, priority, and highlight tags",
     dotClass: "bg-violet",
+  },
+  {
+    tone: "fuchsia",
+    label: "Fuchsia",
+    usage: "Expressive, featured, and spotlight picks",
+    dotClass: "bg-fuchsia",
   },
 ];
 

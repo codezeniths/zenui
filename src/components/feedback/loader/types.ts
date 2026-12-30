@@ -5,11 +5,22 @@ import type { LoaderVariantProps } from "./loader.variants";
 export type LoaderSize = "sm" | "md" | "lg";
 export type LoaderColor =
   | "primary"
+  | "secondary"
   | "success"
   | "warning"
   | "destructive"
   | "info"
+  | "rose"
+  | "orange"
+  | "amber"
+  | "gold"
+  | "olive"
+  | "emerald"
+  | "teal"
+  | "cyan"
+  | "indigo"
   | "violet"
+  | "fuchsia"
   | "neutral";
 
 export interface LoaderProps

@@ -1,4 +1,21 @@
-/* Base card spacing, header grid adaptation, and media corner clipping. */
+/* Base card spacing, header grid adaptation, media corner clipping, and effect utilities. */
+
+:root {
+  --zen-card-shine-start: 0% 0%;
+  --zen-card-shine-mid: 100% 100%;
+}
+
+@keyframes shine {
+  0% {
+    background-position: var(--zen-card-shine-start, 0% 0%);
+  }
+  50% {
+    background-position: var(--zen-card-shine-mid, 100% 100%);
+  }
+  to {
+    background-position: var(--zen-card-shine-start, 0% 0%);
+  }
+}
 
 .zen-card {
   --card-spacing: 1.25rem;
@@ -77,4 +94,77 @@
   padding: var(--card-spacing);
   border-bottom-left-radius: inherit;
   border-bottom-right-radius: inherit;
+}
+
+/* Card effect animations & masked border utilities */
+.zen-animate-shine,
+.animate-shine {
+  animation: shine var(--duration, 14s) infinite ease-in-out;
+}
+
+.zen-shine-border,
+.shine-border {
+  padding: var(--border-width, 1.5px);
+  background-size: var(--shine-bg-size, 350% 350%);
+  will-change: background-position;
+  -webkit-mask-image: var(--card-border-mask, none);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: var(--card-border-mask, none);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+
+.zen-gradient-hover-border,
+.gradient-hover-border {
+  padding: var(--border-width, 1.5px);
+  -webkit-mask-image: var(--card-border-mask, none);
+  -webkit-mask-clip: content-box, border-box;
+  -webkit-mask-composite: xor;
+  mask-image: var(--card-border-mask, none);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+
+.zen-card-border-beam-mask {
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--border-beam-width, 1.5px);
+  -webkit-mask-image: var(--card-beam-mask, none);
+  -webkit-mask-clip: padding-box, border-box;
+  -webkit-mask-composite: source-in;
+  mask-image: var(--card-beam-mask, none);
+  mask-clip: padding-box, border-box;
+  mask-composite: intersect;
+}
+
+/* 3D Perspective & Transform Contexts */
+.zen-card-perspective-1000,
+.card-perspective-1000 {
+  perspective: 1000px;
+}
+
+.zen-card-perspective-distant,
+.card-perspective-distant {
+  perspective: 1200px;
+}
+
+.zen-card-preserve-3d,
+.card-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.zen-card-preserve-3d-tree {
+  transform-style: preserve-3d;
+}
+
+.zen-card-preserve-3d-tree > * {
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zen-animate-shine,
+  .animate-shine {
+    animation: none;
+  }
 }

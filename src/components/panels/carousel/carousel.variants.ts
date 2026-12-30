@@ -15,20 +15,32 @@ export const carouselVariants = cva(
   },
 );
 
-export const carouselViewportVariants = cva(
-  "w-full min-w-0 max-w-full overflow-hidden",
-  {
-    variants: {
-      orientation: {
-        horizontal: "",
-        vertical: "h-full",
-      },
+export const carouselViewportVariants = cva("w-full min-w-0 max-w-full", {
+  variants: {
+    orientation: {
+      horizontal: "",
+      vertical: "h-full",
     },
-    defaultVariants: {
-      orientation: "horizontal",
+    effect: {
+      none: "overflow-hidden",
+      marquee: "overflow-hidden",
+      fade: "overflow-hidden",
+      opacity: "overflow-hidden",
+      scale: "overflow-hidden",
+      parallax: "overflow-hidden",
+      coverflow: "overflow-visible zen-carousel-perspective-1200",
+      "interactive-3d": "overflow-visible zen-carousel-perspective-1500",
+      cube: "overflow-visible zen-carousel-perspective-1200",
+      flip: "overflow-visible zen-carousel-perspective-1200",
+      cards: "overflow-visible",
+      wheel: "overflow-visible zen-carousel-perspective-1500",
     },
   },
-);
+  defaultVariants: {
+    orientation: "horizontal",
+    effect: "none",
+  },
+});
 
 export const carouselTrackVariants = cva("flex", {
   variants: {
@@ -36,9 +48,24 @@ export const carouselTrackVariants = cva("flex", {
       horizontal: "flex-row -ml-4 touch-pan-y",
       vertical: "flex-col -mt-4 zen-carousel-track-vertical touch-pan-x",
     },
+    effect: {
+      none: "",
+      marquee: "",
+      fade: "",
+      opacity: "",
+      scale: "",
+      parallax: "",
+      coverflow: "zen-carousel-preserve-3d",
+      "interactive-3d": "zen-carousel-preserve-3d ml-0 mt-0",
+      cube: "zen-carousel-preserve-3d ml-0 mt-0",
+      flip: "zen-carousel-preserve-3d ml-0 mt-0",
+      cards: "ml-0 mt-0",
+      wheel: "zen-carousel-preserve-3d ml-0 mt-0",
+    },
   },
   defaultVariants: {
     orientation: "horizontal",
+    effect: "none",
   },
 });
 
@@ -50,9 +77,24 @@ export const carouselItemVariants = cva(
         horizontal: "pl-4",
         vertical: "pt-4",
       },
+      effect: {
+        none: "",
+        marquee: "",
+        fade: "",
+        opacity: "transform-gpu",
+        scale: "transform-gpu will-change-transform",
+        parallax: "transform-gpu",
+        coverflow: "zen-carousel-preserve-3d",
+        "interactive-3d": "zen-carousel-preserve-3d pl-0 pt-0",
+        cube: "zen-carousel-preserve-3d pl-0 pt-0",
+        flip: "zen-carousel-preserve-3d pl-0 pt-0",
+        cards: "pl-0 pt-0 will-change-transform",
+        wheel: "zen-carousel-preserve-3d pl-0 pt-0",
+      },
     },
     defaultVariants: {
       orientation: "horizontal",
+      effect: "none",
     },
   },
 );
@@ -180,6 +222,17 @@ export const carouselProgressIndicatorVariants = cva(
         warning: "bg-warning",
         info: "bg-info",
         destructive: "bg-destructive",
+        rose: "bg-rose",
+        orange: "bg-orange",
+        amber: "bg-amber",
+        gold: "bg-gold",
+        olive: "bg-olive",
+        emerald: "bg-emerald",
+        teal: "bg-teal",
+        cyan: "bg-cyan",
+        indigo: "bg-indigo",
+        violet: "bg-violet",
+        fuchsia: "bg-fuchsia",
         neutral: "bg-foreground-muted",
       },
     },

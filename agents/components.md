@@ -44,7 +44,6 @@ src/components/<domain>/<component>/
   effects/<name>.tsx
   widgets/<name>.tsx         when applicable
   stories/base.stories.tsx
-  stories/effects.stories.tsx    only with effects
   stories/widgets.stories.tsx    only with widgets
   stories/showcase.stories.tsx
   __tests__/
@@ -105,7 +104,7 @@ Use widgets/<name>.tsx and a ComponentName or clear standalone export. Document 
 
 ### 9.1 Titles
 
-Use the generated domain/component pairs and the shared helper. Spread its metadata so Storybook can statically index the file. Example using the repo preview factory:
+Use the generated domain/component pairs and the shared helper. Spread its metadata so Storybook can statically index the file. Pass the optional 4th `subname` parameter for per-effect and per-widget story files (`title("primitives", "button", "Effects", "shimmer-button")` produces `Primitives/Button/Effects/Shimmer Button`). Example using the repo preview factory:
 
 ```tsx
 import preview from "#.storybook/preview";
@@ -120,11 +119,11 @@ export default meta;
 export const Playground = meta.story({});
 ```
 
-Never type a title by hand. Keep stories under their own family. The indexer derives the matching Domain/Component/Kind from disk. Capitalize kebab-case words. Order domains as in section 3, then components alphabetically, then Base, Effects, Widgets, Showcase.
+Never type a title by hand. Keep stories under their own family. The indexer derives the matching `Domain/Component/Kind` (or `Domain/Component/Kind/Subname` for nested `stories/{effects,widgets}/<kebab>.stories.tsx`) from disk. Capitalize kebab-case words. Order domains as in section 3, then components alphabetically, then Base, Effects, Widgets, Showcase.
 
 ### 9.2 Files
 
-One default export per kind. Export each section separately. No giant combined story.
+One default export per file. Top-level `stories/base.stories.tsx` and `stories/showcase.stories.tsx` hold the Base and Showcase stories; top-level `stories/widgets.stories.tsx` holds the widget `Gallery` overview page; each individual effect and widget gets its own `stories/effects/<kebab>.stories.tsx` or `stories/widgets/<kebab>.stories.tsx` file with `tags: ["!autodocs"]` and **one hoisted story export** (`Overview` with `name` matching the final `title()` segment) that renders the Controls-driven Playground stage at the top followed directly by all Showcase stages below it — keeping each effect or widget as a single flat clickable entry under `Effects` or `Widgets` in the Storybook sidebar.
 
 ### 9.3 Base
 
@@ -136,7 +135,7 @@ One story per effect with default, tones, sizes, loading and disabled in the sam
 
 ### 9.5 Showcase
 
-One or two base scenarios. At most one card-sized scenario per effect or widget. Skip context-free duplicates. Two effects may share a scenario. Show realistic neighbors instead of repeating controls. Full-screen stories belong in the separate Scenes group. Add `tags: ["!autodocs"]` to both `showcase.stories.tsx` and `scenes/*.stories.tsx` so autodocs remain scoped to Base, Effects, and Widgets.
+One or two base scenarios. At most one card-sized scenario per effect or widget. Skip context-free duplicates. Two effects may share a scenario. Show realistic neighbors instead of repeating controls. Full-screen stories belong in the separate Scenes group. Add `tags: ["!autodocs"]` to `showcase.stories.tsx`, `scenes/*.stories.tsx`, and nested `stories/{effects,widgets}/<kebab>.stories.tsx` so autodocs remain scoped to Base and top-level Galleries.
 
 ### 9.6 Fixtures
 

@@ -1,23 +1,25 @@
-export { DEFAULT_TOTAL_BLOCKS, TINT_COLOR_MAP } from "./constants";
-export type { ProgressLoaderTintConfig } from "./constants";
-export { getStepStatus, MultiStepLoader } from "./multi-step-loader";
+export {
+  DEFAULT_TOTAL_BLOCKS,
+  PROGRESS_LOADER_COLOR_ROLES,
+  TINT_COLOR_MAP,
+  type ProgressLoaderTintConfig,
+} from "./_shared/tint-colors";
 export { ProgressBar } from "./progress-bar";
 export { progressBarVariants } from "./progress-bar.variants";
 export type { ProgressBarVariantProps } from "./progress-bar.variants";
-export { StepRow } from "./step-row";
 export type {
   MultiStepLayoutMode,
-  MultiStepLoaderProps,
   ProgressBarAppearance,
   ProgressBarProps,
   ProgressBarSize,
   ProgressBarVariant,
   ProgressBlockSpacing,
+  ProgressCounterMode,
+  ProgressGaugeSize,
+  ProgressIndicatorKind,
   ProgressLoaderStatus,
   ProgressLoaderTint,
+  ProgressOverlayMode,
   ProgressStep,
-  StepRowProps,
   StepStatus,
 } from "./types";
-export { useStepProgress } from "./use-step-progress";
-export type { UseStepProgressOptions } from "./use-step-progress";

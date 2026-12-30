@@ -12,7 +12,18 @@ export interface ProgressStep {
 
 export type ProgressLoaderStatus = "loading" | "success" | "error";
 
-export type MultiStepLayoutMode = "list" | "focus" | "stack";
+/** Layout modes supported by `MultiStepLoader`. */
+export type MultiStepLayoutMode = "list" | "drawer" | "stack" | "ascending";
+
+/** Built-in visual progress indicator kinds. */
+export type ProgressIndicatorKind =
+  "linear" | "blocks" | "circular" | "liquid-wave";
+
+/** Numeric readout treatment for progress indicators and headers. */
+export type ProgressCounterMode = "static" | "blur";
+
+/** Framing mode for `MultiStepLoader`. */
+export type ProgressOverlayMode = false | "container" | "fullscreen";
 
 export type ProgressBarVariant = "linear" | "blocks";
 
@@ -22,6 +33,8 @@ export type ProgressBarAppearance = "solid" | "tinted" | "gradient";
 
 export type ProgressBarSize = "xs" | "sm" | "md" | "lg" | "xl";
 
+export type ProgressGaugeSize = "sm" | "md" | "lg" | "xl";
+
 export type ProgressLoaderTint =
   | "primary"
   | "secondary"
@@ -29,15 +42,22 @@ export type ProgressLoaderTint =
   | "warning"
   | "destructive"
   | "info"
-  | "emerald"
-  | "amber"
   | "rose"
+  | "orange"
+  | "amber"
+  | "gold"
+  | "olive"
+  | "emerald"
   | "teal"
+  | "cyan"
+  | "indigo"
   | "violet"
+  | "fuchsia"
   | "neutral"
   | "default";
 
 export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
+  ref?: React.Ref<HTMLDivElement> | undefined;
   value?: number | undefined;
   variant?: ProgressBarVariant | undefined;
   /** Visual fill treatment matching Progress and CircularProgress. @defaultValue "solid" */
@@ -51,31 +71,9 @@ export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
   blockHeight?: number | undefined;
   gap?: number | undefined;
   showValue?: boolean | undefined;
+  /** Optional custom numeric readout renderer (keeps base decoupled from effects). */
+  renderValue?: ((value: number) => React.ReactNode) | undefined;
   indeterminate?: boolean | undefined;
   animationDuration?: number | undefined;
-  className?: string | undefined;
-}
-
-export interface StepRowProps extends React.HTMLAttributes<HTMLDivElement> {
-  step: ProgressStep;
-  status: StepStatus;
-  stepProgress?: number | undefined;
-  tint?: ProgressLoaderTint | undefined;
-  appearance?: ProgressBarAppearance | undefined;
-  className?: string | undefined;
-}
-
-export interface MultiStepLoaderProps extends React.HTMLAttributes<HTMLDivElement> {
-  steps: ProgressStep[];
-  currentStepIndex: number;
-  status?: ProgressLoaderStatus | undefined;
-  progressPercentage?: number | undefined;
-  stepProgress?: number | undefined;
-  mode?: MultiStepLayoutMode | undefined;
-  variant?: ProgressBarVariant | undefined;
-  appearance?: ProgressBarAppearance | undefined;
-  tint?: ProgressLoaderTint | undefined;
-  totalBlocks?: number | undefined;
-  errorMessage?: string | undefined;
   className?: string | undefined;
 }

@@ -14,7 +14,17 @@ export type ToastColor =
   | "warning"
   | "destructive"
   | "info"
-  | "violet";
+  | "rose"
+  | "orange"
+  | "amber"
+  | "gold"
+  | "olive"
+  | "emerald"
+  | "teal"
+  | "cyan"
+  | "indigo"
+  | "violet"
+  | "fuchsia";
 
 export type ToastPosition =
   | "top-left"

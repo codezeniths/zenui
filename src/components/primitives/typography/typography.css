@@ -1,0 +1,91 @@
+/* =============================================================================
+   Typography effects — animations and utilities (token-driven, reduced-motion safe)
+   ============================================================================= */
+
+:root {
+  --zen-typography-pos-start: 0% 50%;
+  --zen-typography-pos-mid: 100% 50%;
+  --zen-typography-clip: text;
+  --zen-shiny-pos-start: 100% 0;
+  --zen-shiny-pos-end: 0% 0;
+}
+
+@keyframes gradient {
+  0%,
+  100% {
+    background-position: var(--zen-typography-pos-start, 0% 50%);
+  }
+  50% {
+    background-position: var(--zen-typography-pos-mid, 100% 50%);
+  }
+}
+
+@keyframes shiny-text {
+  0% {
+    background-position: var(--zen-shiny-pos-start);
+  }
+  75%,
+  100% {
+    background-position: var(--zen-shiny-pos-end);
+  }
+}
+
+@keyframes aurora {
+  0% {
+    background-position: var(--zen-typography-pos-start, 0% 50%);
+  }
+  50% {
+    background-position: var(--zen-typography-pos-mid, 100% 50%);
+  }
+  100% {
+    background-position: var(--zen-typography-pos-start, 0% 50%);
+  }
+}
+
+@keyframes blink-cursor {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.zen-animate-gradient {
+  background-size: var(--bg-size, 300%) 100%;
+  background-clip: var(--zen-typography-clip);
+  -webkit-background-clip: text;
+  animation: gradient var(--gradient-duration, 8s) linear infinite;
+}
+
+.zen-animate-shiny-text {
+  background-position: var(--zen-shiny-pos-start);
+  background-size: var(--shiny-size, 300%) 100%;
+  background-clip: var(--zen-typography-clip);
+  -webkit-background-clip: text;
+  animation: shiny-text var(--shiny-duration, 8s) linear infinite;
+}
+
+.zen-animate-aurora {
+  background-clip: var(--zen-typography-clip);
+  -webkit-background-clip: text;
+  animation: aurora var(--aurora-duration, 10s) linear infinite;
+}
+
+.zen-animate-blink-cursor {
+  animation: blink-cursor 1s steps(2, start) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zen-animate-gradient,
+  .zen-animate-aurora,
+  .zen-animate-blink-cursor {
+    animation: none;
+  }
+
+  .zen-animate-shiny-text {
+    animation: none;
+    background-position: var(--zen-shiny-pos-end);
+  }
+}

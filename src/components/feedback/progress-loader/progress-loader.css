@@ -1,39 +1,42 @@
-/* Hardware-accelerated CSS animations for ProgressLoader bars and blocks. */
+/* Hardware-accelerated CSS animations for ProgressLoader bars, blocks, and ascending stage. */
 
 @keyframes zen-progress-shimmer-sweep {
   0% {
-    transform: translate3d(-120%, 0, 0) skewX(-16deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
+    transform: translate3d(-100%, 0, 0);
   }
   100% {
-    transform: translate3d(240%, 0, 0) skewX(-16deg);
-    opacity: 0;
+    transform: translate3d(300%, 0, 0);
   }
 }
 
 @keyframes zen-progress-glow-pulse {
   0%,
   100% {
-    opacity: 0.72;
+    opacity: 0.65;
   }
   50% {
     opacity: 1;
   }
 }
 
+:root {
+  --zen-progress-shimmer-duration: 2s;
+  --zen-progress-pulse-duration: 1.8s;
+}
+
 .zen-progress-shimmer {
-  will-change: transform, opacity;
-  animation: zen-progress-shimmer-sweep 2.6s linear infinite;
+  will-change: transform;
+  animation: zen-progress-shimmer-sweep var(--zen-progress-shimmer-duration, 2s)
+    ease-in-out infinite;
+}
+
+.zen-progress-shimmer-svg {
+  transform-box: fill-box;
 }
 
 .zen-progress-pulse {
-  animation: zen-progress-glow-pulse 1.8s ease-in-out infinite;
+  animation: zen-progress-glow-pulse var(--zen-progress-pulse-duration, 1.8s)
+    ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

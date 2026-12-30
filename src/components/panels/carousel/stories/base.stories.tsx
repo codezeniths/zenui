@@ -213,6 +213,17 @@ const PROGRESS_COLORS: ReadonlyArray<{
   { tone: "warning", label: "Warning" },
   { tone: "info", label: "Info" },
   { tone: "destructive", label: "Destructive" },
+  { tone: "rose", label: "Rose" },
+  { tone: "orange", label: "Orange" },
+  { tone: "amber", label: "Amber" },
+  { tone: "gold", label: "Gold" },
+  { tone: "olive", label: "Olive" },
+  { tone: "emerald", label: "Emerald" },
+  { tone: "teal", label: "Teal" },
+  { tone: "cyan", label: "Cyan" },
+  { tone: "indigo", label: "Indigo" },
+  { tone: "violet", label: "Violet" },
+  { tone: "fuchsia", label: "Fuchsia" },
   { tone: "neutral", label: "Neutral" },
 ];
 

@@ -4,10 +4,12 @@
 @import "../components/panels/accordion/accordion.css";
 @import "../components/primitives/badge/badge.css";
 @import "../components/primitives/button/button.css";
+@import "../components/primitives/typography/typography.css";
 @import "../components/panels/card/card.css";
 @import "../components/panels/collapsible/collapsible.css";
 @import "../components/primitives/icon/icon.css";
 @import "../components/panels/carousel/carousel.css";
+@import "../components/feedback/loader/loader.css";
 @import "../components/feedback/progress/progress.css";
 @import "../components/feedback/progress-loader/progress-loader.css";
 @import "../components/feedback/navigation-progress-bar/navigation-progress-bar.css";

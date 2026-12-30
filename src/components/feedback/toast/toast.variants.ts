@@ -22,7 +22,17 @@ export const toastVariants = cva(
         warning: "zen-toast-color-warning",
         destructive: "zen-toast-color-destructive",
         info: "zen-toast-color-info",
+        rose: "zen-toast-color-rose",
+        orange: "zen-toast-color-orange",
+        amber: "zen-toast-color-amber",
+        gold: "zen-toast-color-gold",
+        olive: "zen-toast-color-olive",
+        emerald: "zen-toast-color-emerald",
+        teal: "zen-toast-color-teal",
+        cyan: "zen-toast-color-cyan",
+        indigo: "zen-toast-color-indigo",
         violet: "zen-toast-color-violet",
+        fuchsia: "zen-toast-color-fuchsia",
       },
     },
     compoundVariants: [
@@ -67,6 +77,56 @@ export const toastVariants = cva(
         className: "bg-violet text-violet-foreground",
       },
       {
+        variant: "solid",
+        color: "rose",
+        className: "bg-rose text-rose-foreground",
+      },
+      {
+        variant: "solid",
+        color: "orange",
+        className: "bg-orange text-orange-foreground",
+      },
+      {
+        variant: "solid",
+        color: "amber",
+        className: "bg-amber text-amber-foreground",
+      },
+      {
+        variant: "solid",
+        color: "gold",
+        className: "bg-gold text-gold-foreground",
+      },
+      {
+        variant: "solid",
+        color: "olive",
+        className: "bg-olive text-olive-foreground",
+      },
+      {
+        variant: "solid",
+        color: "emerald",
+        className: "bg-emerald text-emerald-foreground",
+      },
+      {
+        variant: "solid",
+        color: "teal",
+        className: "bg-teal text-teal-foreground",
+      },
+      {
+        variant: "solid",
+        color: "cyan",
+        className: "bg-cyan text-cyan-foreground",
+      },
+      {
+        variant: "solid",
+        color: "indigo",
+        className: "bg-indigo text-indigo-foreground",
+      },
+      {
+        variant: "solid",
+        color: "fuchsia",
+        className: "bg-fuchsia text-fuchsia-foreground",
+      },
+      {
         variant: "left-accent",
         color: "neutral",
         className: "border-l-control",
@@ -105,6 +165,56 @@ export const toastVariants = cva(
         variant: "left-accent",
         color: "violet",
         className: "border-l-violet",
+      },
+      {
+        variant: "left-accent",
+        color: "rose",
+        className: "border-l-rose",
+      },
+      {
+        variant: "left-accent",
+        color: "orange",
+        className: "border-l-orange",
+      },
+      {
+        variant: "left-accent",
+        color: "amber",
+        className: "border-l-amber",
+      },
+      {
+        variant: "left-accent",
+        color: "gold",
+        className: "border-l-gold",
+      },
+      {
+        variant: "left-accent",
+        color: "olive",
+        className: "border-l-olive",
+      },
+      {
+        variant: "left-accent",
+        color: "emerald",
+        className: "border-l-emerald",
+      },
+      {
+        variant: "left-accent",
+        color: "teal",
+        className: "border-l-teal",
+      },
+      {
+        variant: "left-accent",
+        color: "cyan",
+        className: "border-l-cyan",
+      },
+      {
+        variant: "left-accent",
+        color: "indigo",
+        className: "border-l-indigo",
+      },
+      {
+        variant: "left-accent",
+        color: "fuchsia",
+        className: "border-l-fuchsia",
       },
     ],
     defaultVariants: {

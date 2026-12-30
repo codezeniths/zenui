@@ -8,6 +8,26 @@ import { Switch } from "../index";
 import { title } from "../../../../storybook/title";
 import { Typography } from "#components/primitives/typography";
 
+const SWITCH_COLORS = [
+  "primary",
+  "secondary",
+  "success",
+  "warning",
+  "info",
+  "destructive",
+  "rose",
+  "orange",
+  "amber",
+  "gold",
+  "olive",
+  "emerald",
+  "teal",
+  "cyan",
+  "indigo",
+  "violet",
+  "fuchsia",
+] as const;
+
 const SIZES = [
   { size: "sm" as const, px: "28×16px" },
   { size: "md" as const, px: "44×24px" },
@@ -24,7 +44,7 @@ const meta = preview.meta({
   },
   argTypes: {
     size: { control: "select", options: ["sm", "md", "lg"] },
-    color: { control: "select", options: ["primary", "success"] },
+    color: { control: "select", options: [...SWITCH_COLORS] },
     disabled: { control: "boolean" },
   },
 });
@@ -299,6 +319,44 @@ export const States = meta.story({
               </Typography>
             </div>
             <Switch id={row.id} {...row.props} />
+          </div>
+        ))}
+      </div>
+    </Stage>
+  ),
+});
+
+export const Colors = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => (
+    <Stage
+      category="Colors"
+      subtitle="Full semantic & categorical palette"
+      title="Switch colors"
+      description="All 17 semantic and categorical color roles across unchecked and checked states."
+      specs={["brand", "status", "categorical hues"]}
+      surface="flat"
+      align="stretch"
+      height="fit"
+    >
+      <div className="border-line bg-card mx-auto grid w-full max-w-5xl grid-cols-1 gap-3 rounded-xl border p-6 sm:grid-cols-2 lg:grid-cols-3">
+        {SWITCH_COLORS.map((color) => (
+          <div
+            key={color}
+            className="border-line bg-inset flex items-center justify-between gap-3 rounded-lg border px-4 py-3"
+          >
+            <Label htmlFor={`sw-color-${color}`} className="capitalize">
+              {color}
+            </Label>
+            <div className="flex items-center gap-2">
+              <Switch color={color} aria-label={`${color} off`} />
+              <Switch
+                id={`sw-color-${color}`}
+                color={color}
+                defaultChecked
+                aria-label={`${color} on`}
+              />
+            </div>
           </div>
         ))}
       </div>

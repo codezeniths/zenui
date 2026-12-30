@@ -91,6 +91,7 @@ export function useCarousel(): CarouselContextValue {
 
 export function Carousel({
   orientation = "horizontal",
+  effect = "none",
   opts,
   setApi,
   plugins,
@@ -148,38 +149,46 @@ export function Carousel({
 
     const onPlay = () => setIsPlaying(true);
     const onStop = () => setIsPlaying(false);
+    const emitter = api as unknown as PlayableEventEmitter;
+    let boundAutoplay = false;
+    let boundAutoScroll = false;
+
+    const bindPlayableEvents = (embla: EmblaCarouselType) => {
+      const registeredPlugins = embla.plugins() as Record<string, unknown>;
+      if (registeredPlugins.autoplay && !boundAutoplay) {
+        emitter.on("autoplay:play", onPlay);
+        emitter.on("autoplay:stop", onStop);
+        boundAutoplay = true;
+      }
+      if (registeredPlugins.autoScroll && !boundAutoScroll) {
+        emitter.on("autoScroll:play", onPlay);
+        emitter.on("autoScroll:stop", onStop);
+        boundAutoScroll = true;
+      }
+    };
+
+    const handleReInit = (embla: EmblaCarouselType) => {
+      bindPlayableEvents(embla);
+      onInit(embla);
+    };
 
     api.on("select", onSelect);
-    api.on("reInit", onInit);
-    api.on("init", onInit);
-
-    const registeredPlugins = api.plugins() as Record<string, unknown>;
-    // Optional Embla plugins only augment EmblaEventType when consumers import them.
-    const emitter = api as unknown as PlayableEventEmitter;
-    const autoplayEventPairs: Array<[string, () => void]> = [];
-    if (registeredPlugins.autoplay) {
-      autoplayEventPairs.push(
-        ["autoplay:play", onPlay],
-        ["autoplay:stop", onStop],
-      );
-    }
-    if (registeredPlugins.autoScroll) {
-      autoplayEventPairs.push(
-        ["autoScroll:play", onPlay],
-        ["autoScroll:stop", onStop],
-      );
-    }
-    for (const [event, handler] of autoplayEventPairs) {
-      emitter.on(event, handler);
-    }
+    api.on("reInit", handleReInit);
+    api.on("init", handleReInit);
+    bindPlayableEvents(api);
 
     return () => {
       cancelAnimationFrame(rafId);
       api.off("select", onSelect);
-      api.off("reInit", onInit);
-      api.off("init", onInit);
-      for (const [event, handler] of autoplayEventPairs) {
-        emitter.off(event, handler);
+      api.off("reInit", handleReInit);
+      api.off("init", handleReInit);
+      if (boundAutoplay) {
+        emitter.off("autoplay:play", onPlay);
+        emitter.off("autoplay:stop", onStop);
+      }
+      if (boundAutoScroll) {
+        emitter.off("autoScroll:play", onPlay);
+        emitter.off("autoScroll:stop", onStop);
       }
     };
   }, [api, setApi, onSelect, onInit]);
@@ -243,6 +252,7 @@ export function Carousel({
         scrollSnaps,
         scrollTo,
         orientation,
+        effect,
         isPlaying,
         hasAutoplay,
         toggleAutoplay,
@@ -260,6 +270,7 @@ export function Carousel({
         className={cn(carouselVariants({ orientation }), className)}
         data-slot="carousel"
         data-orientation={orientation}
+        data-effect={effect !== "none" ? effect : undefined}
         {...props}
       >
         {children}
@@ -270,27 +281,33 @@ export function Carousel({
 
 export function CarouselContent({
   asChild = false,
+  effect: propEffect,
   viewportClassName,
   className,
   children,
   ref,
   ...props
 }: CarouselContentProps) {
-  const { carouselRef, orientation } = useCarousel();
+  const { carouselRef, orientation, effect: contextEffect } = useCarousel();
+  const effect = propEffect ?? contextEffect ?? "none";
   const Comp = asChild ? Slot : "div";
 
   return (
     <div
       ref={carouselRef}
       className={cn(
-        carouselViewportVariants({ orientation }),
+        carouselViewportVariants({ orientation, effect }),
         viewportClassName,
       )}
       data-slot="carousel-viewport"
+      data-effect={effect !== "none" ? effect : undefined}
     >
       <Comp
         ref={ref}
-        className={cn(carouselTrackVariants({ orientation }), className)}
+        className={cn(
+          carouselTrackVariants({ orientation, effect }),
+          className,
+        )}
         data-slot="carousel-track"
         {...props}
       >
@@ -302,12 +319,14 @@ export function CarouselContent({
 
 export function CarouselItem({
   asChild = false,
+  effect: propEffect,
   className,
   children,
   ref,
   ...props
 }: CarouselItemProps) {
-  const { orientation } = useCarousel();
+  const { orientation, effect: contextEffect } = useCarousel();
+  const effect = propEffect ?? contextEffect ?? "none";
   const Comp = asChild ? Slot : "div";
 
   return (
@@ -316,10 +335,20 @@ export function CarouselItem({
       role="group"
       aria-roledescription="slide"
       data-slot="carousel-item"
-      className={cn(carouselItemVariants({ orientation }), className)}
+      data-effect={effect !== "none" ? effect : undefined}
+      className={cn(carouselItemVariants({ orientation, effect }), className)}
       {...props}
     >
-      {children}
+      {asChild || effect === "none" ? (
+        children
+      ) : (
+        <div
+          data-slot="carousel-item-inner"
+          className="zen-carousel-preserve-3d size-full"
+        >
+          {children}
+        </div>
+      )}
     </Comp>
   );
 }

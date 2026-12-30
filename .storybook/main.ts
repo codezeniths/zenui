@@ -5,6 +5,7 @@ export default {
   framework: "@storybook/react-vite",
   stories: [
     "../src/components/!(_shared)/*/stories/*.stories.tsx",
+    "../src/components/!(_shared)/*/stories/{effects,widgets}/*.stories.tsx",
     "../src/storybook/scenes/*.stories.tsx",
   ],
   experimental_indexers: (defaults = []) =>
@@ -20,6 +21,23 @@ export default {
             ...options,
             makeTitle: () => sceneTitle(scene).title,
           });
+        const nested =
+          /[/\\]components[/\\]([^/\\]+)[/\\]([^/\\]+)[/\\]stories[/\\](effects|widgets)[/\\]([a-z0-9-]+)\.stories\.tsx$/.exec(
+            file,
+          );
+        if (nested) {
+          const [, domain, component, kind, subname] = nested;
+          const args = [
+            domain,
+            component,
+            kind === "effects" ? "Effects" : "Widgets",
+            subname,
+          ] as Parameters<typeof title>;
+          return indexer.createIndex(file, {
+            ...options,
+            makeTitle: () => title(...args).title,
+          });
+        }
         const match =
           /[/\\]components[/\\]([^/\\]+)[/\\]([^/\\]+)[/\\]stories[/\\](base|effects|widgets|showcase)\.stories\.tsx$/.exec(
             file,

@@ -4,6 +4,7 @@ import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { createElement } from "react";
 import { definePreview } from "@storybook/react-vite";
+import { INITIAL_VIEWPORTS } from "storybook/viewport";
 
 import { ThemedDocsContainer } from "./docs/themed-docs-container";
 import { ThemeSync } from "./docs/theme-sync";
@@ -11,12 +12,27 @@ import { ZenDocsPage } from "./docs/docs-page";
 
 import "./preview.css";
 
+const VIEWPORT_OPTIONS = {
+  laptopLarge: {
+    name: "Large Laptop (1440×900)",
+    styles: {
+      width: "1440px",
+      height: "900px",
+    },
+    type: "desktop" as const,
+  },
+  ...INITIAL_VIEWPORTS,
+};
+
 export default definePreview({
   addons: [addonDocs(), addonA11y(), addonThemes()],
   tags: ["autodocs"],
   parameters: {
     backgrounds: { disable: true },
     a11y: { test: "todo" },
+    viewport: {
+      options: VIEWPORT_OPTIONS,
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,

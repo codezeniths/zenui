@@ -39,11 +39,17 @@ const TINT_SOLID_MAP: Record<SkeletonTint, string> = {
   warning: "bg-warning-muted",
   destructive: "bg-destructive-muted",
   info: "bg-info-muted",
-  emerald: "bg-emerald-muted",
-  amber: "bg-amber-muted",
   rose: "bg-rose-muted",
+  orange: "bg-orange-muted",
+  amber: "bg-amber-muted",
+  gold: "bg-gold-muted",
+  olive: "bg-olive-muted",
+  emerald: "bg-emerald-muted",
   teal: "bg-teal-muted",
+  cyan: "bg-cyan-muted",
+  indigo: "bg-indigo-muted",
   violet: "bg-violet-muted",
+  fuchsia: "bg-fuchsia-muted",
 };
 
 const TINT_TINTED_MAP: Record<SkeletonTint, string> = {
@@ -57,11 +63,17 @@ const TINT_TINTED_MAP: Record<SkeletonTint, string> = {
   warning: "bg-warning-subtle border border-warning-muted",
   destructive: "bg-destructive-subtle border border-destructive-muted",
   info: "bg-info-subtle border border-info-muted",
-  emerald: "bg-emerald-subtle border border-emerald-muted",
-  amber: "bg-amber-subtle border border-amber-muted",
   rose: "bg-rose-subtle border border-rose-muted",
+  orange: "bg-orange-subtle border border-orange-muted",
+  amber: "bg-amber-subtle border border-amber-muted",
+  gold: "bg-gold-subtle border border-gold-muted",
+  olive: "bg-olive-subtle border border-olive-muted",
+  emerald: "bg-emerald-subtle border border-emerald-muted",
   teal: "bg-teal-subtle border border-teal-muted",
+  cyan: "bg-cyan-subtle border border-cyan-muted",
+  indigo: "bg-indigo-subtle border border-indigo-muted",
   violet: "bg-violet-subtle border border-violet-muted",
+  fuchsia: "bg-fuchsia-subtle border border-fuchsia-muted",
 };
 
 const TINT_OUTLINE_MAP: Record<SkeletonTint, string> = {
@@ -75,11 +87,17 @@ const TINT_OUTLINE_MAP: Record<SkeletonTint, string> = {
   warning: "bg-transparent border border-warning-muted",
   destructive: "bg-transparent border border-destructive-muted",
   info: "bg-transparent border border-info-muted",
-  emerald: "bg-transparent border border-emerald-muted",
-  amber: "bg-transparent border border-amber-muted",
   rose: "bg-transparent border border-rose-muted",
+  orange: "bg-transparent border border-orange-muted",
+  amber: "bg-transparent border border-amber-muted",
+  gold: "bg-transparent border border-gold-muted",
+  olive: "bg-transparent border border-olive-muted",
+  emerald: "bg-transparent border border-emerald-muted",
   teal: "bg-transparent border border-teal-muted",
+  cyan: "bg-transparent border border-cyan-muted",
+  indigo: "bg-transparent border border-indigo-muted",
   violet: "bg-transparent border border-violet-muted",
+  fuchsia: "bg-transparent border border-fuchsia-muted",
 };
 
 const SHIMMER_TOKEN_MAP: Record<SkeletonTint, string> = {
@@ -93,11 +111,17 @@ const SHIMMER_TOKEN_MAP: Record<SkeletonTint, string> = {
   warning: "var(--warning)",
   destructive: "var(--destructive)",
   info: "var(--info)",
-  emerald: "var(--emerald)",
-  amber: "var(--amber)",
   rose: "var(--rose)",
+  orange: "var(--orange)",
+  amber: "var(--amber)",
+  gold: "var(--gold)",
+  olive: "var(--olive)",
+  emerald: "var(--emerald)",
   teal: "var(--teal)",
+  cyan: "var(--cyan)",
+  indigo: "var(--indigo)",
   violet: "var(--violet)",
+  fuchsia: "var(--fuchsia)",
 };
 
 const CARD_SURFACE_MAP: Record<SkeletonCardVariant, string> = {

@@ -285,6 +285,28 @@ function insideCva(node, source) {
 
 const failures = [];
 const slash = (p) => p.replaceAll("\\", "/");
+const componentVarsCache = new Map();
+function getComponentVars(compDir) {
+  let cached = componentVarsCache.get(compDir);
+  if (cached) return cached;
+  cached = new Set();
+  if (existsSync(compDir)) {
+    for (const file of globSync(`${compDir}/**/*.{ts,tsx}`)) {
+      const normalized = slash(file);
+      if (
+        normalized.includes("/stories/") ||
+        normalized.includes("/__tests__/") ||
+        normalized.includes("/_shared/")
+      )
+        continue;
+      for (const m of read(file).matchAll(/["'](--[\w-]+)["']\s*:/g)) {
+        cached.add(m[1]);
+      }
+    }
+  }
+  componentVarsCache.set(compDir, cached);
+  return cached;
+}
 const role =
   /^(?:bg|text|border|ring|outline|fill|stroke|from|via|to|placeholder|accent|caret|decoration)-/;
 const raw =
@@ -295,8 +317,16 @@ export function audit(path, text) {
   const report = (msg) => failures.push(normalizedPath + " " + msg);
   const css = path.endsWith(".css");
   const ownClasses = new Set(
-    [...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
+    [...text.matchAll(/["']?(--[\w-]+)["']?\s*:/g)].map((m) => m[1]),
   );
+  if (css && !normalizedPath.includes("/_shared/")) {
+    const match = normalizedPath.match(
+      /^(src\/components\/[a-z0-9-]+\/[a-z0-9-]+)\//,
+    );
+    if (match) {
+      for (const v of getComponentVars(match[1])) ownClasses.add(v);
+    }
+  }
   const literal = (value) => {
     if (raw.test(value) || banned.test(value) || /data-theme/.test(value))
       report("forbidden literal " + value.slice(0, 90));
@@ -403,7 +433,7 @@ export function audit(path, text) {
   }
   const scene = normalizedPath.startsWith("src/storybook/scenes/");
   const story = normalizedPath.includes("/stories/");
-  const effect = /\/effects\/[^/]+$/.test(normalizedPath);
+  const effect = !story && /\/effects\/[^/]+$/.test(normalizedPath);
   const base = /src\/components\/[^/]+\/[^/]+\/[^/]+$/.test(normalizedPath);
   const componentFile = normalizedPath.startsWith("src/components/");
   const isStageFile =
@@ -412,10 +442,19 @@ export function audit(path, text) {
   const parts = normalizedPath.split("/");
   let titled = false;
   let hasHelper = false;
+  const topLevelStory =
+    /\/stories\/(base|effects|widgets|showcase)\.stories\.tsx$/.test(
+      normalizedPath,
+    );
+  const nestedStory =
+    /\/stories\/(effects|widgets)\/[a-z0-9-]+\.stories\.tsx$/.test(
+      normalizedPath,
+    );
   if (
     story &&
     /\.stories\./.test(normalizedPath) &&
-    !/\/(base|effects|widgets|showcase)\.stories\.tsx$/.test(normalizedPath)
+    !topLevelStory &&
+    !nestedStory
   )
     report("invalid story file name");
 
@@ -488,6 +527,7 @@ export function audit(path, text) {
           (p.expression.kind === ts.SyntaxKind.ImportKeyword ||
             p.expression.getText(source) === "require"))
       ) {
+        if (!node.text.startsWith(".") && !node.text.startsWith("#")) return;
         const target = slash(
           relative(
             ".",
@@ -534,13 +574,18 @@ export function audit(path, text) {
           report("invalid dependency " + node.text);
       } else {
         literal(node.text);
+        const isTitleArg =
+          story &&
+          ts.isCallExpression(p) &&
+          p.expression.getText(source) === "title";
         const explicit =
           (ts.isJsxAttribute(p) && p.name.getText(source) === "className") ||
           (ts.isCallExpression(p) &&
             ["cn", "clsx", "cva"].includes(p.expression.getText(source))) ||
           (ts.isJsxExpression(p) &&
             p.parent?.name?.getText(source) === "className");
-        if (!ts.isJsxAttribute(p) || explicit) classes(node.text, explicit);
+        if (!isTitleArg && (!ts.isJsxAttribute(p) || explicit))
+          classes(node.text, explicit);
       }
     }
     if (ts.isJsxText(node)) literal(node.text);
@@ -567,14 +612,29 @@ export function audit(path, text) {
       node.expression.getText(source) === "title" &&
       ts.isSpreadAssignment(node.parent)
     ) {
-      const [d, c, k] = node.arguments.map((arg) =>
+      const args = node.arguments.map((arg) =>
         ts.isStringLiteral(arg) ? arg.text : "",
       );
-      const kind = parts.at(-1).split(".")[0];
-      titled =
-        d === parts[2] &&
-        c === parts[3] &&
-        k === kind[0].toUpperCase() + kind.slice(1);
+      if (nestedStory) {
+        const [d, c, k, s] = args;
+        const folder = parts.at(-2);
+        const expectedKind = folder === "effects" ? "Effects" : "Widgets";
+        const stem = parts.at(-1).replace(/\.stories\.tsx$/, "");
+        titled =
+          args.length === 4 &&
+          d === parts[2] &&
+          c === parts[3] &&
+          k === expectedKind &&
+          s === stem;
+      } else if (topLevelStory) {
+        const [d, c, k] = args;
+        const kind = parts.at(-1).split(".")[0];
+        titled =
+          args.length === 3 &&
+          d === parts[2] &&
+          c === parts[3] &&
+          k === kind[0].toUpperCase() + kind.slice(1);
+      }
     }
     ts.forEachChild(node, visit);
   }
@@ -607,7 +667,7 @@ const requireShowcase =
 for (const path of globSync("src/components/*/*/index.ts")) {
   if (/[/\\]_shared[/\\]/.test(path)) continue;
   const dir = dirname(path);
-  for (const kind of ["base", "showcase", "effects", "widgets"]) {
+  for (const kind of ["base", "showcase", "widgets"]) {
     const folder = dir + "/" + kind;
     const required =
       (kind === "base" && requireBaseStories) ||

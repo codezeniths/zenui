@@ -10,6 +10,17 @@ export type SpinnerColor =
   | "success"
   | "warning"
   | "info"
+  | "rose"
+  | "orange"
+  | "amber"
+  | "gold"
+  | "olive"
+  | "emerald"
+  | "teal"
+  | "cyan"
+  | "indigo"
+  | "violet"
+  | "fuchsia"
   | "muted";
 
 export type SpinnerVariant =

@@ -70,7 +70,17 @@ const VALID_COLORS: readonly ToastColor[] = [
   "warning",
   "destructive",
   "info",
+  "rose",
+  "orange",
+  "amber",
+  "gold",
+  "olive",
+  "emerald",
+  "teal",
+  "cyan",
+  "indigo",
   "violet",
+  "fuchsia",
 ];
 
 function isToastColor(value: unknown): value is ToastColor {

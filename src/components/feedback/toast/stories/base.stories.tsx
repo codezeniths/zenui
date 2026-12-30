@@ -6,13 +6,36 @@ import {
   Info,
   Layers,
   Loader2,
+  Play,
   RotateCcw,
   ShieldCheck,
   Sparkles,
   Terminal,
   Zap,
 } from "lucide-react";
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  Stage,
+} from "#storybook/kit";
 import { Card, CardContent } from "#components/panels/card";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "#components/controls/select";
 import {
   toast,
   type ToastColor,
@@ -22,11 +45,10 @@ import {
 } from "../index";
 import { Badge } from "#components/primitives/badge";
 import { Button } from "#components/primitives/button";
+import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
-import { Stage } from "../../../../storybook/kit";
-import { title } from "../../../../storybook/title";
+import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
-import { useState } from "react";
 
 const VARIANTS: ReadonlyArray<{
   variant: ToastVariant;
@@ -68,8 +90,8 @@ interface RoleEntry {
   tone: ToastColor;
   label: string;
   dotClass: string;
-  tintButton: StoryButtonVariant;
-  solidButton: StoryButtonVariant;
+  tintClass: string;
+  solidClass: string;
   title: string;
   desc: string;
   actionLabel: string;
@@ -81,8 +103,9 @@ const ROLE_ROWS: ReadonlyArray<RoleEntry> = [
     tone: "neutral",
     label: "Neutral",
     dotClass: "bg-foreground-muted",
-    tintButton: "subtle",
-    solidButton: "secondary",
+    tintClass: "bg-inset text-foreground border border-line hover:bg-highlight",
+    solidClass:
+      "bg-section text-section-foreground border border-line hover:bg-highlight",
     title: "Session Archived",
     desc: "Workspace logs saved locally.",
     actionLabel: "Open Logs",
@@ -97,8 +120,10 @@ const ROLE_ROWS: ReadonlyArray<RoleEntry> = [
     tone: "primary",
     label: "Primary",
     dotClass: "bg-primary",
-    tintButton: "primary-tint",
-    solidButton: "primary",
+    tintClass:
+      "bg-primary-subtle text-primary-ink border border-line hover:bg-primary-muted",
+    solidClass:
+      "bg-primary text-primary-foreground border border-primary hover:bg-primary-emphasis",
     title: "Release Published",
     desc: "Artifacts pushed to edge nodes.",
     actionLabel: "View Release",
@@ -110,8 +135,10 @@ const ROLE_ROWS: ReadonlyArray<RoleEntry> = [
     tone: "secondary",
     label: "Secondary",
     dotClass: "bg-secondary-ink",
-    tintButton: "secondary-tint",
-    solidButton: "secondary",
+    tintClass:
+      "bg-secondary-subtle text-secondary-ink border border-line hover:bg-secondary-muted",
+    solidClass:
+      "bg-secondary text-secondary-foreground border border-line hover:bg-secondary-emphasis",
     title: "Snapshot Verified",
     desc: "0 checksum mismatches found.",
     actionLabel: "View Audit",
@@ -126,8 +153,10 @@ const ROLE_ROWS: ReadonlyArray<RoleEntry> = [
     tone: "success",
     label: "Success",
     dotClass: "bg-success",
-    tintButton: "success-tint",
-    solidButton: "success",
+    tintClass:
+      "bg-success-subtle text-success-ink border border-line hover:bg-success-muted",
+    solidClass:
+      "bg-success text-success-foreground border border-success hover:bg-success-emphasis",
     title: "Cluster Synchronized",
     desc: "All nodes responding in 12ms.",
     actionLabel: "View Receipt",
@@ -142,8 +171,10 @@ const ROLE_ROWS: ReadonlyArray<RoleEntry> = [
     tone: "warning",
     label: "Warning",
     dotClass: "bg-warning",
-    tintButton: "warning-tint",
-    solidButton: "warning",
+    tintClass:
+      "bg-warning-subtle text-warning-ink border border-line hover:bg-warning-muted",
+    solidClass:
+      "bg-warning text-warning-foreground border border-warning hover:bg-warning-emphasis",
     title: "High Memory Usage",
     desc: "Heap crossed 88% threshold.",
     actionLabel: "Clean Cache",
@@ -158,8 +189,10 @@ const ROLE_ROWS: ReadonlyArray<RoleEntry> = [
     tone: "destructive",
     label: "Destructive",
     dotClass: "bg-destructive",
-    tintButton: "destructive-tint",
-    solidButton: "destructive",
+    tintClass:
+      "bg-destructive-subtle text-destructive-ink border border-line hover:bg-destructive-muted",
+    solidClass:
+      "bg-destructive text-destructive-foreground border border-destructive hover:bg-destructive-emphasis",
     title: "Worker Node Offline",
     desc: "Heartbeat timeout on thread #8.",
     actionLabel: "Restart Pod",
@@ -174,8 +207,10 @@ const ROLE_ROWS: ReadonlyArray<RoleEntry> = [
     tone: "info",
     label: "Info",
     dotClass: "bg-info",
-    tintButton: "info-tint",
-    solidButton: "info",
+    tintClass:
+      "bg-info-subtle text-info-ink border border-line hover:bg-info-muted",
+    solidClass:
+      "bg-info text-info-foreground border border-info hover:bg-info-emphasis",
     title: "Runtime Updated",
     desc: "v1.4.3 applied across pods.",
     actionLabel: "Inspect",
@@ -187,8 +222,10 @@ const ROLE_ROWS: ReadonlyArray<RoleEntry> = [
     tone: "violet",
     label: "Violet",
     dotClass: "bg-violet",
-    tintButton: "primary-tint",
-    solidButton: "primary",
+    tintClass:
+      "bg-violet-subtle text-violet-ink border border-line hover:bg-violet-muted",
+    solidClass:
+      "bg-violet text-violet-foreground border border-violet hover:bg-violet-emphasis",
     title: "Embeddings Ready",
     desc: "42,000 vectors indexed cleanly.",
     actionLabel: "Inspect",
@@ -196,6 +233,162 @@ const ROLE_ROWS: ReadonlyArray<RoleEntry> = [
       <Sparkles
         aria-hidden="true"
         className="text-violet-ink size-4 shrink-0"
+      />
+    ),
+  },
+  {
+    tone: "rose",
+    label: "Rose",
+    dotClass: "bg-rose",
+    tintClass:
+      "bg-rose-subtle text-rose-ink border border-line hover:bg-rose-muted",
+    solidClass:
+      "bg-rose text-rose-foreground border border-rose hover:bg-rose-emphasis",
+    title: "Item Favorited",
+    desc: "Added to your curated collection.",
+    actionLabel: "View List",
+    renderIcon: () => (
+      <Sparkles aria-hidden="true" className="text-rose-ink size-4 shrink-0" />
+    ),
+  },
+  {
+    tone: "orange",
+    label: "Orange",
+    dotClass: "bg-orange",
+    tintClass:
+      "bg-orange-subtle text-orange-ink border border-line hover:bg-orange-muted",
+    solidClass:
+      "bg-orange text-orange-foreground border border-orange hover:bg-orange-emphasis",
+    title: "Pipeline Queued",
+    desc: "Build 412 waiting for runner.",
+    actionLabel: "View Queue",
+    renderIcon: () => (
+      <Clock aria-hidden="true" className="text-orange-ink size-4 shrink-0" />
+    ),
+  },
+  {
+    tone: "amber",
+    label: "Amber",
+    dotClass: "bg-amber",
+    tintClass:
+      "bg-amber-subtle text-amber-ink border border-line hover:bg-amber-muted",
+    solidClass:
+      "bg-amber text-amber-foreground border border-amber hover:bg-amber-emphasis",
+    title: "Streak Milestone",
+    desc: "14 consecutive days completed.",
+    actionLabel: "Celebrate",
+    renderIcon: () => (
+      <Zap aria-hidden="true" className="text-amber-ink size-4 shrink-0" />
+    ),
+  },
+  {
+    tone: "gold",
+    label: "Gold",
+    dotClass: "bg-gold",
+    tintClass:
+      "bg-gold-subtle text-gold-ink border border-line hover:bg-gold-muted",
+    solidClass:
+      "bg-gold text-gold-foreground border border-gold hover:bg-gold-emphasis",
+    title: "Tier Unlocked",
+    desc: "Priority workspace quota active.",
+    actionLabel: "Details",
+    renderIcon: () => (
+      <Sparkles aria-hidden="true" className="text-gold-ink size-4 shrink-0" />
+    ),
+  },
+  {
+    tone: "olive",
+    label: "Olive",
+    dotClass: "bg-olive",
+    tintClass:
+      "bg-olive-subtle text-olive-ink border border-line hover:bg-olive-muted",
+    solidClass:
+      "bg-olive text-olive-foreground border border-olive hover:bg-olive-emphasis",
+    title: "Archive Compacted",
+    desc: "Saved 1.8 GB of cold storage.",
+    actionLabel: "Storage",
+    renderIcon: () => (
+      <Layers aria-hidden="true" className="text-olive-ink size-4 shrink-0" />
+    ),
+  },
+  {
+    tone: "emerald",
+    label: "Emerald",
+    dotClass: "bg-emerald",
+    tintClass:
+      "bg-emerald-subtle text-emerald-ink border border-line hover:bg-emerald-muted",
+    solidClass:
+      "bg-emerald text-emerald-foreground border border-emerald hover:bg-emerald-emphasis",
+    title: "Checks Passed",
+    desc: "Zero regressions detected.",
+    actionLabel: "Report",
+    renderIcon: () => (
+      <CheckCircle2
+        aria-hidden="true"
+        className="text-emerald-ink size-4 shrink-0"
+      />
+    ),
+  },
+  {
+    tone: "teal",
+    label: "Teal",
+    dotClass: "bg-teal",
+    tintClass:
+      "bg-teal-subtle text-teal-ink border border-line hover:bg-teal-muted",
+    solidClass:
+      "bg-teal text-teal-foreground border border-teal hover:bg-teal-emphasis",
+    title: "Stream Connected",
+    desc: "Live telemetry channel active.",
+    actionLabel: "Monitor",
+    renderIcon: () => (
+      <Loader2 aria-hidden="true" className="text-teal-ink size-4 shrink-0" />
+    ),
+  },
+  {
+    tone: "cyan",
+    label: "Cyan",
+    dotClass: "bg-cyan",
+    tintClass:
+      "bg-cyan-subtle text-cyan-ink border border-line hover:bg-cyan-muted",
+    solidClass:
+      "bg-cyan text-cyan-foreground border border-cyan hover:bg-cyan-emphasis",
+    title: "Cache Warmed",
+    desc: "99.4% hit rate across regions.",
+    actionLabel: "Metrics",
+    renderIcon: () => (
+      <RotateCcw aria-hidden="true" className="text-cyan-ink size-4 shrink-0" />
+    ),
+  },
+  {
+    tone: "indigo",
+    label: "Indigo",
+    dotClass: "bg-indigo",
+    tintClass:
+      "bg-indigo-subtle text-indigo-ink border border-line hover:bg-indigo-muted",
+    solidClass:
+      "bg-indigo text-indigo-foreground border border-indigo hover:bg-indigo-emphasis",
+    title: "Batch Complete",
+    desc: "120k analytics events processed.",
+    actionLabel: "Explore",
+    renderIcon: () => (
+      <Layers aria-hidden="true" className="text-indigo-ink size-4 shrink-0" />
+    ),
+  },
+  {
+    tone: "fuchsia",
+    label: "Fuchsia",
+    dotClass: "bg-fuchsia",
+    tintClass:
+      "bg-fuchsia-subtle text-fuchsia-ink border border-line hover:bg-fuchsia-muted",
+    solidClass:
+      "bg-fuchsia text-fuchsia-foreground border border-fuchsia hover:bg-fuchsia-emphasis",
+    title: "Render Exported",
+    desc: "4K assets ready for download.",
+    actionLabel: "Download",
+    renderIcon: () => (
+      <Sparkles
+        aria-hidden="true"
+        className="text-fuchsia-ink size-4 shrink-0"
       />
     ),
   },
@@ -348,6 +541,420 @@ function StackedPreview() {
   );
 }
 
+const WORKBENCH_TOASTER_ID = "toast-workbench";
+const PROMISE_RESOLVE_MS = 2200;
+const PROMISE_RESOLVED_DURATION_MS = 4000;
+
+type ToastTypeChoice =
+  | "default"
+  | "success"
+  | "info"
+  | "warning"
+  | "error"
+  | "loading"
+  | "promise-ok"
+  | "promise-error";
+
+const TOAST_TYPE_OPTIONS: ReadonlyArray<{
+  value: ToastTypeChoice;
+  label: string;
+}> = [
+  { value: "default", label: "Default" },
+  { value: "success", label: "Success" },
+  { value: "info", label: "Info" },
+  { value: "warning", label: "Warning" },
+  { value: "error", label: "Error" },
+  { value: "loading", label: "Loading" },
+  { value: "promise-ok", label: "Promise → OK" },
+  { value: "promise-error", label: "Promise → Error" },
+];
+
+const SEMANTIC_TYPE_COLORS: Partial<Record<ToastTypeChoice, ToastColor>> = {
+  success: "success",
+  info: "info",
+  warning: "warning",
+  error: "destructive",
+};
+
+const VARIANT_OPTIONS = [
+  { value: "subtle", label: "Subtle" },
+  { value: "tint", label: "Tint" },
+  { value: "glass", label: "Glass" },
+  { value: "left-accent", label: "Left Accent" },
+  { value: "solid", label: "Solid" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: ToastVariant;
+}>;
+
+const CLOSE_POS_OPTIONS = [
+  { value: "top-right", label: "Right" },
+  { value: "top-left", label: "Left" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: "top-left" | "top-right";
+}>;
+
+type ActionMode = "none" | "single" | "dual";
+
+const ACTION_MODE_OPTIONS = [
+  { value: "none", label: "None" },
+  { value: "single", label: "Single" },
+  { value: "dual", label: "Dual" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: ActionMode;
+}>;
+
+type TimerChoice = "2500" | "5000" | "8000" | "infinite";
+
+const TIMER_OPTIONS = [
+  { value: "2500", label: "2.5s" },
+  { value: "5000", label: "5s" },
+  { value: "8000", label: "8s" },
+  { value: "infinite", label: "∞" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: TimerChoice;
+}>;
+
+type StackChoice = "collapsed" | "expanded";
+
+const STACK_OPTIONS = [
+  { value: "collapsed", label: "Stack" },
+  { value: "expanded", label: "Expand" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: StackChoice;
+}>;
+
+const ROLE_ROW_BY_COLOR = new Map<ToastColor, RoleEntry>(
+  ROLE_ROWS.map((row) => [row.tone, row]),
+);
+
+function dispatchToastWithVariant(
+  variant: ToastVariant,
+  tone: ToastColor,
+  titleText: string,
+  description: string,
+  options: Parameters<typeof toast>[2],
+) {
+  const merged = { ...options, description };
+  if (variant === "subtle") {
+    toast.subtle(titleText, description, tone, merged);
+  } else if (variant === "glass") {
+    toast.glass(titleText, description, tone, merged);
+  } else if (variant === "solid") {
+    toast.solid(titleText, tone, merged);
+  } else if (variant === "left-accent") {
+    toast.leftAccent(titleText, tone, merged);
+  } else {
+    toast.tint(titleText, description, tone, merged);
+  }
+}
+
+function ToastWorkbench() {
+  const [toastType, setToastType] = useState<ToastTypeChoice>("default");
+  const [variant, setVariant] = useState<ToastVariant>("tint");
+  const [tone, setTone] = useState<ToastColor>("primary");
+  const [position, setPosition] = useState<ToastPosition>("top-right");
+  const [closeButtonPosition, setCloseButtonPosition] = useState<
+    "top-left" | "top-right"
+  >("top-right");
+  const [actionMode, setActionMode] = useState<ActionMode>("single");
+  const [timerChoice, setTimerChoice] = useState<TimerChoice>("5000");
+  const [stackChoice, setStackChoice] = useState<StackChoice>("collapsed");
+
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const clearTimers = useCallback(() => {
+    for (const id of timersRef.current) clearTimeout(id);
+    timersRef.current = [];
+  }, []);
+
+  useEffect(() => clearTimers, [clearTimers]);
+
+  const duration =
+    timerChoice === "infinite" ? Infinity : Number.parseInt(timerChoice, 10);
+
+  const lockedSemanticColor = SEMANTIC_TYPE_COLORS[toastType];
+  const isColorLocked = lockedSemanticColor !== undefined;
+  const isPromise = toastType === "promise-ok" || toastType === "promise-error";
+
+  const buildOpts = useCallback(
+    (actionLabel: string, id?: string, overrideDuration?: number) => ({
+      ...(id ? { id } : {}),
+      toasterId: WORKBENCH_TOASTER_ID,
+      duration: overrideDuration ?? duration,
+      ...(actionMode !== "none"
+        ? {
+            action: {
+              label: actionLabel,
+              onClick: () => {},
+            },
+          }
+        : {}),
+      ...(actionMode === "dual"
+        ? {
+            cancel: {
+              label: "Cancel",
+              onClick: () => {},
+            },
+          }
+        : {}),
+    }),
+    [actionMode, duration],
+  );
+
+  const triggerToast = () => {
+    if (isPromise) {
+      const id = `toast-promise-${Date.now()}`;
+      dispatchToastWithVariant(
+        variant,
+        tone,
+        "Deploying build...",
+        "Streaming artifacts to edge nodes.",
+        {
+          id,
+          toasterId: WORKBENCH_TOASTER_ID,
+          duration: PROMISE_RESOLVE_MS + 1000,
+          style: {
+            "--toast-duration": `${PROMISE_RESOLVE_MS}ms`,
+          } as CSSProperties,
+          icon: (
+            <Loader2
+              aria-hidden="true"
+              className="size-4 shrink-0 animate-spin"
+            />
+          ),
+        },
+      );
+      const isOk = toastType === "promise-ok";
+      const timer = setTimeout(() => {
+        dispatchToastWithVariant(
+          variant,
+          isOk ? "success" : "destructive",
+          isOk ? "Deployment complete" : "Deployment failed",
+          isOk
+            ? "Artifacts live across all edge regions."
+            : "Checksum mismatch detected on chunk 4.",
+          {
+            ...buildOpts(
+              isOk ? "View receipt" : "Retry",
+              id,
+              PROMISE_RESOLVED_DURATION_MS,
+            ),
+            className: "zen-toast-progress-reset",
+            icon: isOk ? (
+              <CheckCircle2 aria-hidden="true" className="size-5 shrink-0" />
+            ) : (
+              <AlertCircle aria-hidden="true" className="size-5 shrink-0" />
+            ),
+          },
+        );
+      }, PROMISE_RESOLVE_MS);
+      timersRef.current.push(timer);
+      return;
+    }
+
+    if (toastType === "loading") {
+      dispatchToastWithVariant(
+        variant,
+        tone,
+        "Synchronizing workspace...",
+        "Streaming configuration deltas from edge cluster.",
+        {
+          toasterId: WORKBENCH_TOASTER_ID,
+          duration: duration === Infinity ? Infinity : Math.max(duration, 4000),
+          icon: (
+            <Loader2
+              aria-hidden="true"
+              className="size-4 shrink-0 animate-spin"
+            />
+          ),
+        },
+      );
+      return;
+    }
+
+    const effectiveColor = lockedSemanticColor ?? tone;
+    const entry = ROLE_ROW_BY_COLOR.get(effectiveColor) ?? ROLE_ROWS[1];
+    if (!entry) return;
+
+    dispatchToastWithVariant(
+      variant,
+      effectiveColor,
+      entry.title,
+      entry.desc,
+      buildOpts(entry.actionLabel),
+    );
+  };
+
+  const handleClear = () => {
+    clearTimers();
+    toast.dismiss();
+  };
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-6"
+      controls={
+        <div className="flex w-full flex-col gap-2.5">
+          <div className="flex w-full flex-wrap items-end gap-x-3 gap-y-2.5">
+            <div className="flex w-fit shrink-0 flex-col gap-1">
+              <Typography
+                as="span"
+                variant="fineprint"
+                className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+              >
+                Type
+              </Typography>
+              <Select
+                value={toastType}
+                onValueChange={(next) => setToastType(next as ToastTypeChoice)}
+              >
+                <SelectTrigger
+                  aria-label="Type"
+                  size="sm"
+                  className="border-line bg-card text-card-foreground hover:border-control h-8 w-40 rounded-lg px-2.5"
+                >
+                  <SelectValue placeholder="Type" />
+                </SelectTrigger>
+                <SelectContent className="min-w-44">
+                  {TOAST_TYPE_OPTIONS.map((item) => (
+                    <SelectItem key={item.value} value={item.value}>
+                      <Typography as="span" variant="caption">
+                        {item.label}
+                      </Typography>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Variant"
+              value={variant}
+              options={VARIANT_OPTIONS}
+              onValueChange={setVariant}
+            />
+            <BackgroundEffectDivider />
+            <div
+              className={cn(
+                "transition-opacity",
+                isColorLocked && "pointer-events-none opacity-45",
+              )}
+              aria-disabled={isColorLocked}
+            >
+              <BackgroundEffectRoleSelect
+                label={isColorLocked ? "Color role · locked" : "Color role"}
+                value={tone}
+                neutrals={["neutral"]}
+                onValueChange={setTone}
+              />
+            </div>
+          </div>
+
+          <div className="flex w-full flex-wrap items-end gap-x-3 gap-y-2.5">
+            <div className="flex w-fit shrink-0 flex-col gap-1">
+              <Typography
+                as="span"
+                variant="fineprint"
+                className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+              >
+                Position
+              </Typography>
+              <Select
+                value={position}
+                onValueChange={(next) => setPosition(next as ToastPosition)}
+              >
+                <SelectTrigger
+                  aria-label="Position"
+                  size="sm"
+                  className="border-line bg-card text-card-foreground hover:border-control h-8 w-36 rounded-lg px-2.5"
+                >
+                  <SelectValue placeholder="Position" />
+                </SelectTrigger>
+                <SelectContent className="min-w-40">
+                  {POSITIONS.map((item) => (
+                    <SelectItem key={item.position} value={item.position}>
+                      <Typography as="span" variant="caption">
+                        {item.label}
+                      </Typography>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Close"
+              value={closeButtonPosition}
+              options={CLOSE_POS_OPTIONS}
+              onValueChange={setCloseButtonPosition}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Actions"
+              value={actionMode}
+              options={ACTION_MODE_OPTIONS}
+              onValueChange={setActionMode}
+            />
+            <BackgroundEffectDivider />
+            <div
+              className={cn(
+                "transition-opacity",
+                isPromise && "pointer-events-none opacity-45",
+              )}
+              aria-disabled={isPromise}
+            >
+              <BackgroundEffectTabs
+                label={isPromise ? "Timer · promise" : "Timer"}
+                value={timerChoice}
+                options={TIMER_OPTIONS}
+                onValueChange={setTimerChoice}
+              />
+            </div>
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Queue"
+              value={stackChoice}
+              options={STACK_OPTIONS}
+              onValueChange={setStackChoice}
+            />
+          </div>
+        </div>
+      }
+    >
+      <Toaster
+        id={WORKBENCH_TOASTER_ID}
+        variant={variant}
+        position={position}
+        closeButtonPosition={closeButtonPosition}
+        expand={stackChoice === "expanded"}
+        visibleToasts={6}
+      />
+
+      <div className="flex items-center justify-center gap-2.5">
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
+          onClick={triggerToast}
+        >
+          <Play aria-hidden="true" className="size-4" />
+          Trigger Toast
+        </Button>
+        <Button type="button" variant="outline" size="md" onClick={handleClear}>
+          <RotateCcw aria-hidden="true" className="size-4" />
+          Reset
+        </Button>
+      </div>
+    </BackgroundEffectStage>
+  );
+}
+
 const meta = preview.meta({
   ...title("feedback", "toast", "Base"),
   component: Toaster,
@@ -367,6 +974,14 @@ const meta = preview.meta({
 });
 
 export default meta;
+
+export const Workbench = meta.story({
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
+  },
+  render: () => <ToastWorkbench />,
+});
 
 export const Playground = meta.story({
   render: (args) => (
@@ -490,20 +1105,24 @@ export const SurfaceVariantsAndColors = meta.story({
                 const buttonVariant: StoryButtonVariant =
                   v.variant === "subtle"
                     ? "subtle"
-                    : v.variant === "tint"
-                      ? row.tintButton
-                      : v.variant === "glass"
-                        ? "secondary-tint"
-                        : v.variant === "solid"
-                          ? row.solidButton
-                          : "outline";
+                    : v.variant === "glass"
+                      ? "secondary-tint"
+                      : v.variant === "left-accent"
+                        ? "outline"
+                        : "unstyled";
+                const buttonColorClass =
+                  v.variant === "tint"
+                    ? row.tintClass
+                    : v.variant === "solid"
+                      ? row.solidClass
+                      : "";
 
                 return (
                   <div key={v.variant} className="lg:col-span-2">
                     <Button
                       variant={buttonVariant}
                       size="xs"
-                      className="w-full justify-center"
+                      className={cn("w-full justify-center", buttonColorClass)}
                       onClick={() => {
                         const opts = {
                           toasterId: "toast-matrix",
@@ -612,9 +1231,9 @@ export const ActionsAndCloseButtons = meta.story({
                   </div>
                 </div>
                 <Button
-                  variant={row.tintButton}
+                  variant="unstyled"
                   size="sm"
-                  className="w-full justify-center"
+                  className={cn("w-full justify-center", row.tintClass)}
                   onClick={() =>
                     toast.tint(row.title, row.desc, row.tone, {
                       toasterId: "toast-actions",

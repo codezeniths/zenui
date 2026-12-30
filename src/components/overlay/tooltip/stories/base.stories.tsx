@@ -72,7 +72,7 @@ const ARROWS: ReadonlyArray<{
 const COLOR_ROWS: ReadonlyArray<{
   variant: Exclude<TooltipVariant, "default" | "surface">;
   label: string;
-  badgeColor: "primary" | "success" | "warning" | "destructive";
+  badgeColor: Exclude<TooltipVariant, "default" | "surface">;
   dotClass: string;
   summary: string;
   kbd: string;
@@ -86,20 +86,36 @@ const COLOR_ROWS: ReadonlyArray<{
     kbd: "⌘1",
   },
   {
+    variant: "secondary",
+    label: "Secondary",
+    badgeColor: "secondary",
+    dotClass: "bg-secondary-ink",
+    summary: "Supporting hints and auxiliary controls.",
+    kbd: "⌘2",
+  },
+  {
     variant: "success",
     label: "Success",
     badgeColor: "success",
     dotClass: "bg-success",
     summary: "Verified states, saved edits, and completed checks.",
-    kbd: "⌘2",
+    kbd: "⌘3",
   },
   {
-    variant: "amber",
-    label: "Amber",
+    variant: "warning",
+    label: "Warning",
     badgeColor: "warning",
-    dotClass: "bg-amber",
-    summary: "Streaks, milestones, and subtle caution notes.",
-    kbd: "⌘3",
+    dotClass: "bg-warning",
+    summary: "Threshold alerts and pending confirmations.",
+    kbd: "⌘4",
+  },
+  {
+    variant: "info",
+    label: "Info",
+    badgeColor: "info",
+    dotClass: "bg-info",
+    summary: "Background sync, telemetry, and status notes.",
+    kbd: "⌘5",
   },
   {
     variant: "destructive",
@@ -107,7 +123,95 @@ const COLOR_ROWS: ReadonlyArray<{
     badgeColor: "destructive",
     dotClass: "bg-destructive",
     summary: "Warnings for irreversible or permanent actions.",
-    kbd: "⌘4",
+    kbd: "⌘6",
+  },
+  {
+    variant: "rose",
+    label: "Rose",
+    badgeColor: "rose",
+    dotClass: "bg-rose",
+    summary: "Favorites, curated picks, and engagement.",
+    kbd: "⌘7",
+  },
+  {
+    variant: "orange",
+    label: "Orange",
+    badgeColor: "orange",
+    dotClass: "bg-orange",
+    summary: "Build pipelines and throughput hints.",
+    kbd: "⌘8",
+  },
+  {
+    variant: "amber",
+    label: "Amber",
+    badgeColor: "amber",
+    dotClass: "bg-amber",
+    summary: "Streaks, milestones, and subtle caution notes.",
+    kbd: "⌘9",
+  },
+  {
+    variant: "gold",
+    label: "Gold",
+    badgeColor: "gold",
+    dotClass: "bg-gold",
+    summary: "Premium tiers and reward milestones.",
+    kbd: "⌘G",
+  },
+  {
+    variant: "olive",
+    label: "Olive",
+    badgeColor: "olive",
+    dotClass: "bg-olive",
+    summary: "Archive retention and storage notes.",
+    kbd: "⌘O",
+  },
+  {
+    variant: "emerald",
+    label: "Emerald",
+    badgeColor: "emerald",
+    dotClass: "bg-emerald",
+    summary: "Verification and sustainability badges.",
+    kbd: "⌘E",
+  },
+  {
+    variant: "teal",
+    label: "Teal",
+    badgeColor: "teal",
+    dotClass: "bg-teal",
+    summary: "Environment sync and stream actions.",
+    kbd: "⌘T",
+  },
+  {
+    variant: "cyan",
+    label: "Cyan",
+    badgeColor: "cyan",
+    dotClass: "bg-cyan",
+    summary: "Cache status and live stream controls.",
+    kbd: "⌘C",
+  },
+  {
+    variant: "indigo",
+    label: "Indigo",
+    badgeColor: "indigo",
+    dotClass: "bg-indigo",
+    summary: "Analytics compute and batch jobs.",
+    kbd: "⌘I",
+  },
+  {
+    variant: "violet",
+    label: "Violet",
+    badgeColor: "violet",
+    dotClass: "bg-violet",
+    summary: "Creative tools and highlight tags.",
+    kbd: "⌘V",
+  },
+  {
+    variant: "fuchsia",
+    label: "Fuchsia",
+    badgeColor: "fuchsia",
+    dotClass: "bg-fuchsia",
+    summary: "Media exports and spotlight actions.",
+    kbd: "⌘F",
   },
 ];
 

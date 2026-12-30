@@ -10,6 +10,19 @@ import type { ButtonProps } from "#components/primitives/button";
 
 export type EmblaViewportRefType = ReturnType<typeof useEmblaCarousel>[0];
 export type CarouselOrientation = "horizontal" | "vertical";
+export type CarouselEffect =
+  | "none"
+  | "marquee"
+  | "fade"
+  | "opacity"
+  | "scale"
+  | "parallax"
+  | "coverflow"
+  | "interactive-3d"
+  | "cube"
+  | "flip"
+  | "cards"
+  | "wheel";
 export type CarouselNavPlacement = "outside" | "inside" | "inline";
 export type CarouselDotsVariant = "bullets" | "fraction" | "bars";
 export type CarouselProgressMode = "continuous" | "steps";
@@ -21,6 +34,17 @@ export type CarouselProgressColor =
   | "warning"
   | "info"
   | "destructive"
+  | "rose"
+  | "orange"
+  | "amber"
+  | "gold"
+  | "olive"
+  | "emerald"
+  | "teal"
+  | "cyan"
+  | "indigo"
+  | "violet"
+  | "fuchsia"
   | "neutral";
 
 export interface CarouselContextValue {
@@ -35,6 +59,7 @@ export interface CarouselContextValue {
   scrollSnaps: number[];
   scrollTo: (index: number, jump?: boolean) => void;
   orientation: CarouselOrientation;
+  effect: CarouselEffect;
   isPlaying: boolean;
   hasAutoplay: boolean;
   toggleAutoplay: () => void;
@@ -44,6 +69,7 @@ export interface CarouselOwnProps {
   opts?: EmblaOptionsType | undefined;
   plugins?: EmblaPluginType[] | undefined;
   orientation?: CarouselOrientation | undefined;
+  effect?: CarouselEffect | undefined;
   setApi?: ((api: EmblaCarouselType | undefined) => void) | undefined;
   className?: string | undefined;
   children?: React.ReactNode | undefined;
@@ -55,12 +81,14 @@ export type CarouselProps = CarouselOwnProps &
 
 export interface CarouselContentProps extends React.ComponentProps<"div"> {
   asChild?: boolean | undefined;
+  effect?: CarouselEffect | undefined;
   viewportClassName?: string | undefined;
   ref?: React.Ref<HTMLDivElement> | undefined;
 }
 
 export interface CarouselItemProps extends React.ComponentProps<"div"> {
   asChild?: boolean | undefined;
+  effect?: CarouselEffect | undefined;
   ref?: React.Ref<HTMLDivElement> | undefined;
 }
 

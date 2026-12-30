@@ -50,30 +50,36 @@ export const ratingItemVariants = cva(
   },
 );
 
+const EMPTY_STAR_CLASS =
+  "text-foreground-faint fill-transparent hover:text-foreground-muted";
+
 export const ratingColorClasses: Record<
   RatingColor,
   { filled: string; empty: string }
 > = {
-  amber: {
-    filled: "text-amber fill-amber",
-    empty: "text-foreground-faint fill-transparent hover:text-foreground-muted",
+  amber: { filled: "text-amber fill-amber", empty: EMPTY_STAR_CLASS },
+  primary: { filled: "text-primary fill-primary", empty: EMPTY_STAR_CLASS },
+  secondary: {
+    filled: "text-secondary-ink fill-secondary",
+    empty: EMPTY_STAR_CLASS,
   },
-  primary: {
-    filled: "text-primary fill-primary",
-    empty: "text-foreground-faint fill-transparent hover:text-foreground-muted",
+  success: { filled: "text-success fill-success", empty: EMPTY_STAR_CLASS },
+  warning: { filled: "text-warning fill-warning", empty: EMPTY_STAR_CLASS },
+  info: { filled: "text-info fill-info", empty: EMPTY_STAR_CLASS },
+  destructive: {
+    filled: "text-destructive fill-destructive",
+    empty: EMPTY_STAR_CLASS,
   },
-  rose: {
-    filled: "text-rose fill-rose",
-    empty: "text-foreground-faint fill-transparent hover:text-foreground-muted",
-  },
-  emerald: {
-    filled: "text-emerald fill-emerald",
-    empty: "text-foreground-faint fill-transparent hover:text-foreground-muted",
-  },
-  violet: {
-    filled: "text-violet fill-violet",
-    empty: "text-foreground-faint fill-transparent hover:text-foreground-muted",
-  },
+  rose: { filled: "text-rose fill-rose", empty: EMPTY_STAR_CLASS },
+  orange: { filled: "text-orange fill-orange", empty: EMPTY_STAR_CLASS },
+  gold: { filled: "text-gold fill-gold", empty: EMPTY_STAR_CLASS },
+  olive: { filled: "text-olive fill-olive", empty: EMPTY_STAR_CLASS },
+  emerald: { filled: "text-emerald fill-emerald", empty: EMPTY_STAR_CLASS },
+  teal: { filled: "text-teal fill-teal", empty: EMPTY_STAR_CLASS },
+  cyan: { filled: "text-cyan fill-cyan", empty: EMPTY_STAR_CLASS },
+  indigo: { filled: "text-indigo fill-indigo", empty: EMPTY_STAR_CLASS },
+  violet: { filled: "text-violet fill-violet", empty: EMPTY_STAR_CLASS },
+  fuchsia: { filled: "text-fuchsia fill-fuchsia", empty: EMPTY_STAR_CLASS },
 };
 
 export const ratingVariantColorClasses: Record<
@@ -84,55 +90,141 @@ export const ratingVariantColorClasses: Record<
   outline: {
     amber: {
       filled: "text-amber-ink fill-transparent",
-      empty:
-        "text-foreground-faint fill-transparent hover:text-foreground-muted",
+      empty: EMPTY_STAR_CLASS,
     },
     primary: {
       filled: "text-primary-ink fill-transparent",
-      empty:
-        "text-foreground-faint fill-transparent hover:text-foreground-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    secondary: {
+      filled: "text-secondary-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
+    },
+    success: {
+      filled: "text-success-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
+    },
+    warning: {
+      filled: "text-warning-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
+    },
+    info: {
+      filled: "text-info-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
+    },
+    destructive: {
+      filled: "text-destructive-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
     },
     rose: {
       filled: "text-rose-ink fill-transparent",
-      empty:
-        "text-foreground-faint fill-transparent hover:text-foreground-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    orange: {
+      filled: "text-orange-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
+    },
+    gold: {
+      filled: "text-gold-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
+    },
+    olive: {
+      filled: "text-olive-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
     },
     emerald: {
       filled: "text-emerald-ink fill-transparent",
-      empty:
-        "text-foreground-faint fill-transparent hover:text-foreground-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    teal: {
+      filled: "text-teal-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
+    },
+    cyan: {
+      filled: "text-cyan-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
+    },
+    indigo: {
+      filled: "text-indigo-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
     },
     violet: {
       filled: "text-violet-ink fill-transparent",
-      empty:
-        "text-foreground-faint fill-transparent hover:text-foreground-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    fuchsia: {
+      filled: "text-fuchsia-ink fill-transparent",
+      empty: EMPTY_STAR_CLASS,
     },
   },
   tinted: {
     amber: {
       filled: "text-amber-ink fill-amber-muted",
-      empty:
-        "text-foreground-faint fill-transparent hover:text-foreground-muted",
+      empty: EMPTY_STAR_CLASS,
     },
     primary: {
       filled: "text-primary-ink fill-primary-muted",
-      empty:
-        "text-foreground-faint fill-transparent hover:text-foreground-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    secondary: {
+      filled: "text-secondary-ink fill-secondary-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    success: {
+      filled: "text-success-ink fill-success-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    warning: {
+      filled: "text-warning-ink fill-warning-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    info: {
+      filled: "text-info-ink fill-info-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    destructive: {
+      filled: "text-destructive-ink fill-destructive-muted",
+      empty: EMPTY_STAR_CLASS,
     },
     rose: {
       filled: "text-rose-ink fill-rose-muted",
-      empty:
-        "text-foreground-faint fill-transparent hover:text-foreground-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    orange: {
+      filled: "text-orange-ink fill-orange-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    gold: {
+      filled: "text-gold-ink fill-gold-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    olive: {
+      filled: "text-olive-ink fill-olive-muted",
+      empty: EMPTY_STAR_CLASS,
     },
     emerald: {
       filled: "text-emerald-ink fill-emerald-muted",
-      empty:
-        "text-foreground-faint fill-transparent hover:text-foreground-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    teal: {
+      filled: "text-teal-ink fill-teal-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    cyan: {
+      filled: "text-cyan-ink fill-cyan-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    indigo: {
+      filled: "text-indigo-ink fill-indigo-muted",
+      empty: EMPTY_STAR_CLASS,
     },
     violet: {
       filled: "text-violet-ink fill-violet-muted",
-      empty:
-        "text-foreground-faint fill-transparent hover:text-foreground-muted",
+      empty: EMPTY_STAR_CLASS,
+    },
+    fuchsia: {
+      filled: "text-fuchsia-ink fill-fuchsia-muted",
+      empty: EMPTY_STAR_CLASS,
     },
   },
 };

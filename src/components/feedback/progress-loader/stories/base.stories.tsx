@@ -63,6 +63,83 @@ const COLOR_ROWS: ReadonlyArray<{
     value: 72,
   },
   {
+    tone: "secondary",
+    label: "Secondary",
+    usage: "Supporting hierarchy and secondary tasks",
+    dotClass: "bg-secondary-ink",
+    value: 64,
+  },
+  {
+    tone: "rose",
+    label: "Rose",
+    usage: "Engagement and curated highlights",
+    dotClass: "bg-rose",
+    value: 74,
+  },
+  {
+    tone: "orange",
+    label: "Orange",
+    usage: "Throughput and build pipelines",
+    dotClass: "bg-orange",
+    value: 60,
+  },
+  {
+    tone: "amber",
+    label: "Amber",
+    usage: "Queue depth and warm-up progress",
+    dotClass: "bg-amber",
+    value: 68,
+  },
+  {
+    tone: "gold",
+    label: "Gold",
+    usage: "Milestone rewards and tier completion",
+    dotClass: "bg-gold",
+    value: 82,
+  },
+  {
+    tone: "olive",
+    label: "Olive",
+    usage: "Archive retention and storage quotas",
+    dotClass: "bg-olive",
+    value: 54,
+  },
+  {
+    tone: "emerald",
+    label: "Emerald",
+    usage: "Verification and sustainability targets",
+    dotClass: "bg-emerald",
+    value: 88,
+  },
+  {
+    tone: "teal",
+    label: "Teal",
+    usage: "Environment sync and stream tasks",
+    dotClass: "bg-teal",
+    value: 76,
+  },
+  {
+    tone: "cyan",
+    label: "Cyan",
+    usage: "Stream buffers and cache ratios",
+    dotClass: "bg-cyan",
+    value: 66,
+  },
+  {
+    tone: "indigo",
+    label: "Indigo",
+    usage: "Analytics compute and batch jobs",
+    dotClass: "bg-indigo",
+    value: 70,
+  },
+  {
+    tone: "fuchsia",
+    label: "Fuchsia",
+    usage: "Media transcoding and creative exports",
+    dotClass: "bg-fuchsia",
+    value: 58,
+  },
+  {
     tone: "neutral",
     label: "Neutral",
     usage: "Subtle monochrome progress bars",
@@ -71,18 +148,9 @@ const COLOR_ROWS: ReadonlyArray<{
   },
 ];
 
-const EXTRA_TINTS: ReadonlyArray<ProgressLoaderTint> = [
-  "secondary",
-  "emerald",
-  "amber",
-  "rose",
-  "teal",
-];
-
-const ALL_TINTS: ReadonlyArray<ProgressLoaderTint> = [
-  ...COLOR_ROWS.map((r) => r.tone),
-  ...EXTRA_TINTS,
-];
+const ALL_TINTS: ReadonlyArray<ProgressLoaderTint> = COLOR_ROWS.map(
+  (r) => r.tone,
+);
 
 const APPEARANCES: ReadonlyArray<ProgressBarAppearance> = [
   "solid",

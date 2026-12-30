@@ -1,23 +1,40 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { axe } from "vitest-axe";
+import { createRef } from "react";
 
-import { MultiStepLoader, ProgressBar } from "../index";
+import { ProgressBar } from "../index";
 
-const SAMPLE_STEPS = [
-  { id: "init", label: "Initialize workspace" },
-  { id: "build", label: "Compile assets" },
-  { id: "deploy", label: "Publish release" },
-];
-
-describe("ProgressLoader", () => {
-  it("renders a linear progress bar with accessible values", () => {
-    render(<ProgressBar value={65} showValue aria-label="Build progress" />);
+describe("ProgressBar (base)", () => {
+  it("renders a linear progress bar with accessible values and ref forwarding", () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <ProgressBar
+        ref={ref}
+        value={65}
+        showValue
+        aria-label="Build progress"
+      />,
+    );
 
     const bar = screen.getByRole("progressbar");
     expect(bar.getAttribute("aria-valuenow")).toBe("65");
     expect(bar).toHaveAttribute("data-appearance", "solid");
+    expect(ref.current).toHaveAttribute("data-slot", "progress-bar-wrapper");
     expect(screen.getByText("65%")).toBeTruthy();
+  });
+
+  it("supports custom renderValue slot without importing effects", () => {
+    render(
+      <ProgressBar
+        value={42}
+        showValue
+        aria-label="Custom readout"
+        renderValue={(v) => <output>{v} items</output>}
+      />,
+    );
+
+    expect(screen.getByText("42 items")).toBeTruthy();
   });
 
   it("renders contrast-safe SVG shimmer on active bars and hides it at 100%", () => {
@@ -116,18 +133,14 @@ describe("ProgressLoader", () => {
       container.querySelector('[data-slot="progress-blocks-track"]'),
     ).toHaveClass("gap-1");
 
-    const grads = Array.from(
-      container.querySelectorAll(
-        '[data-slot="progress-block-gradient"] linearGradient',
-      ),
+    const grad = container.querySelector(
+      '[data-slot="progress-block-gradient"]',
     );
-    expect(grads).toHaveLength(5);
-    expect(grads[0]?.getAttribute("x1")).toBe("0");
-    expect(grads[0]?.getAttribute("x2")).toBe("10");
-    expect(grads[4]?.getAttribute("x1")).toBe("-4");
-    expect(grads[4]?.getAttribute("x2")).toBe("6");
-    const ids = grads.map((el) => el.getAttribute("id"));
-    expect(new Set(ids).size).toBe(5);
+    expect(grad).toBeTruthy();
+    expect(grad?.getAttribute("x1")).toBe("0%");
+    expect(grad?.getAttribute("x2")).toBe("100%");
+    expect(container.querySelectorAll("clipPath rect")).toHaveLength(10);
+    expect(container.querySelector("mask")).toBeTruthy();
 
     const track = container.querySelector(
       '[data-slot="progress-blocks-track"]',
@@ -136,6 +149,9 @@ describe("ProgressLoader", () => {
     const firstBlock = track?.firstElementChild as HTMLElement | null;
     expect(firstBlock?.style.width).toBe("4px");
     expect(firstBlock).toHaveClass("shrink-0");
+    expect(
+      container.querySelector('[data-slot="progress-blocks-fill"]'),
+    ).toBeTruthy();
     expect(
       container.querySelector('[data-slot="progress-shimmer"]'),
     ).toBeTruthy();
@@ -158,30 +174,13 @@ describe("ProgressLoader", () => {
     ).toBeNull();
   });
 
-  it("renders MultiStepLoader list and focus modes", () => {
-    const { rerender } = render(
-      <MultiStepLoader steps={SAMPLE_STEPS} currentStepIndex={1} mode="list" />,
-    );
-    expect(screen.getByText("Compile assets...")).toBeTruthy();
-    expect(screen.getByText("Initialize workspace")).toBeTruthy();
-
-    rerender(
-      <MultiStepLoader
-        steps={SAMPLE_STEPS}
-        currentStepIndex={1}
-        mode="focus"
-      />,
-    );
-    expect(screen.getByText("1 completed step")).toBeTruthy();
-  });
-
   it("has no accessibility violations", async () => {
     const { container } = render(
-      <MultiStepLoader
-        steps={SAMPLE_STEPS}
-        currentStepIndex={1}
-        mode="list"
+      <ProgressBar
+        value={60}
+        showValue
         appearance="gradient"
+        aria-label="Build progress"
       />,
     );
     expect(await axe(container)).toHaveNoViolations();

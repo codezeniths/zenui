@@ -15,8 +15,10 @@ import {
   DrawerContent,
   DrawerDescription,
   type DrawerDirection,
+  DrawerExpanded,
   DrawerFooter,
   DrawerHeader,
+  DrawerPeek,
   DrawerTitle,
   DrawerTrigger,
   type DrawerVariant,
@@ -391,6 +393,93 @@ export const Patterns = meta.story({
           </div>
         </Section>
       </Matrix>
+    </Stage>
+  ),
+});
+
+export const Expandable = meta.story({
+  render: () => (
+    <Stage
+      category="Behavior"
+      subtitle="Built-in snap expansion"
+      title="Smooth expanding drawer"
+      description="Enable expandable on Drawer to smoothly snap between a compact DrawerPeek summary and full DrawerExpanded content with an optional tap-to-expand hint."
+      specs={["expandable", "DrawerPeek", "DrawerExpanded", "showExpandHint"]}
+      surface="ambient"
+      height="medium"
+    >
+      <Drawer expandable>
+        <DrawerTrigger asChild>
+          <Button variant="primary">Open expandable drawer</Button>
+        </DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Deployment details</DrawerTitle>
+            <DrawerDescription>
+              Swipe up or tap the hint to expand the full timeline.
+            </DrawerDescription>
+          </DrawerHeader>
+          <DrawerBody>
+            <DrawerPeek>
+              <div className="bg-dialog-inset border-line grid gap-2 rounded-xl border p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <Typography variant="label" color="heading">
+                    Production cluster
+                  </Typography>
+                  <Badge variant="tint" color="success" size="xs">
+                    Healthy
+                  </Badge>
+                </div>
+                <Typography variant="subtext" color="muted">
+                  Build v2.8.0 rolled out across 12 edge nodes in 38s.
+                </Typography>
+              </div>
+            </DrawerPeek>
+            <DrawerExpanded>
+              <div className="grid gap-3">
+                {[
+                  {
+                    step: "Asset compilation",
+                    meta: "Completed in 14s",
+                  },
+                  {
+                    step: "Edge propagation",
+                    meta: "12 of 12 regions active",
+                  },
+                  {
+                    step: "Health verification",
+                    meta: "Zero errors detected",
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.step}
+                    className="bg-dialog-inset border-line flex items-center justify-between rounded-lg border px-4 py-3"
+                  >
+                    <Typography variant="label" color="heading">
+                      {item.step}
+                    </Typography>
+                    <Typography variant="caption" color="muted">
+                      {item.meta}
+                    </Typography>
+                  </div>
+                ))}
+              </div>
+            </DrawerExpanded>
+          </DrawerBody>
+          <DrawerFooter>
+            <DrawerClose asChild>
+              <Button variant="ghost" size="sm">
+                Close
+              </Button>
+            </DrawerClose>
+            <DrawerClose asChild>
+              <Button variant="primary" size="sm">
+                Done
+              </Button>
+            </DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </Stage>
   ),
 });

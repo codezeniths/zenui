@@ -1,9 +1,9 @@
 "use client";
 
+import { motion, useSpring, useTransform } from "motion/react";
 import {
   useEffect,
   useId,
-  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -12,7 +12,7 @@ import {
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
-import { DEFAULT_TOTAL_BLOCKS, TINT_COLOR_MAP } from "./constants";
+import { DEFAULT_TOTAL_BLOCKS, TINT_COLOR_MAP } from "./_shared/tint-colors";
 import type { ProgressBarProps, ProgressBlockSpacing } from "./types";
 import { progressBarVariants } from "./progress-bar.variants";
 
@@ -28,6 +28,13 @@ const BLOCK_SPACING_PX: Record<ProgressBlockSpacing, number> = {
   tight: 4,
   default: 6,
   loose: 8,
+};
+
+// Matches CircularProgressLoader spring physics for uniform liquid motion.
+const PROGRESS_SPRING_CONFIG = {
+  damping: 18,
+  mass: 1,
+  stiffness: 45,
 };
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -59,6 +66,7 @@ function getReducedMotionServerSnapshot(): boolean {
 }
 
 export function ProgressBar({
+  ref,
   value = 0,
   variant = "linear",
   appearance = "solid",
@@ -70,6 +78,7 @@ export function ProgressBar({
   blockHeight,
   gap,
   showValue = false,
+  renderValue,
   indeterminate = false,
   className,
   style,
@@ -80,7 +89,10 @@ export function ProgressBar({
 }: ProgressBarProps) {
   const gradientId = useId();
   const shimmerGradientId = useId();
-  const trackRef = useRef<HTMLDivElement>(null);
+  const blocksClipId = useId();
+  const waveMaskId = useId();
+  const featherGradId = useId();
+  const measureRef = useRef<HTMLDivElement>(null);
   const [measuredBlocks, setMeasuredBlocks] = useState<number | null>(null);
   const shouldReduceMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -99,8 +111,25 @@ export function ProgressBar({
   const activeTint =
     TINT_COLOR_MAP[tint ?? "primary"] ?? TINT_COLOR_MAP.primary;
 
-  // Pick a contrast-safe shimmer color token against the active fill so the
-  // sheen stays clearly visible on pure white, pure black, pastel, and vibrant fills.
+  // Critically-damped spring matching CircularProgressLoader so discrete ticks
+  // blend into a continuous glide with zero "move · pause · move" stepping.
+  const targetValue = indeterminate ? 100 : clampedValue;
+  const progressSpring = useSpring(targetValue, PROGRESS_SPRING_CONFIG);
+
+  useEffect(() => {
+    if (shouldReduceMotion || indeterminate) {
+      progressSpring.jump(targetValue);
+    } else {
+      progressSpring.set(targetValue);
+    }
+  }, [indeterminate, progressSpring, shouldReduceMotion, targetValue]);
+
+  const linearClipPath = useTransform(progressSpring, (v) => {
+    const rightInset = Math.max(0, Math.min(100, 100 - v));
+    return `inset(0 ${rightInset.toFixed(3)}% 0 0 round 9999px)`;
+  });
+
+  // Contrast-safe shimmer token against active fill across all themes/modes.
   const shimmerToken =
     resolvedAppearance === "tinted" ? "var(--card)" : activeTint.onColorVar;
 
@@ -110,7 +139,7 @@ export function ProgressBar({
     if (!autoFitBlocks || typeof ResizeObserver === "undefined") {
       return;
     }
-    const el = trackRef.current;
+    const el = measureRef.current;
     if (!el) {
       return;
     }
@@ -136,15 +165,27 @@ export function ProgressBar({
   const effectiveTotalBlocks =
     totalBlocks ?? measuredBlocks ?? DEFAULT_TOTAL_BLOCKS;
 
-  const filledBlockCount = useMemo(
-    () => Math.floor((clampedValue / 100) * effectiveTotalBlocks),
-    [clampedValue, effectiveTotalBlocks],
+  // Geometry for unified liquid block mask (all blocks share one smooth wave front).
+  const blockPitch = resolvedBlockWidth + resolvedGapPx;
+  const totalTrackWidth = Math.max(
+    1,
+    effectiveTotalBlocks * resolvedBlockWidth +
+      Math.max(0, effectiveTotalBlocks - 1) * resolvedGapPx,
+  );
+  // Feather spans ~3-4 consecutive blocks so motion reads as one continuous entity
+  // rather than hopping discretely across empty gaps.
+  const featherPx = Math.min(
+    56,
+    Math.max(
+      resolvedBlockWidth * 4 + resolvedGapPx * 3,
+      totalTrackWidth * 0.14,
+    ),
   );
 
-  const filledRatioPct =
-    effectiveTotalBlocks > 0
-      ? (filledBlockCount / effectiveTotalBlocks) * 100
-      : 0;
+  const waveShiftX = useTransform(progressSpring, (v) => {
+    const pct = Math.max(0, Math.min(100, v)) / 100;
+    return pct * (totalTrackWidth + featherPx) - featherPx;
+  });
 
   const renderShimmerSvg = () => (
     <svg
@@ -173,6 +214,26 @@ export function ProgressBar({
     </svg>
   );
 
+  const renderValueNode = () => {
+    if (renderValue) {
+      return renderValue(clampedValue);
+    }
+    return (
+      <Typography<"span">
+        as="span"
+        data-slot="progress-value"
+        className={cn(
+          "shrink-0 font-mono text-xs font-medium tabular-nums",
+          resolvedAppearance === "tinted"
+            ? activeTint.text
+            : "text-foreground-muted",
+        )}
+      >
+        {clampedValue}%
+      </Typography>
+    );
+  };
+
   const resolvedBlockHeight =
     blockHeight ??
     (size === "xs"
@@ -190,15 +251,10 @@ export function ProgressBar({
       resolvedAppearance === "tinted"
         ? cn("border", activeTint.tintedTrack)
         : "bg-inset border border-line";
-    const activeFillClass =
-      resolvedAppearance === "gradient"
-        ? "bg-transparent"
-        : resolvedAppearance === "tinted"
-          ? activeTint.tintedFillClass
-          : activeTint.fillClass;
 
     return (
       <div
+        ref={ref}
         data-slot="progress-blocks"
         data-appearance={resolvedAppearance}
         data-block-spacing={resolvedSpacing}
@@ -216,99 +272,222 @@ export function ProgressBar({
         style={style}
         {...props}
       >
-        <div className="relative w-full overflow-hidden">
-          <div
-            ref={trackRef}
-            data-slot="progress-blocks-track"
-            className={cn(
-              "flex w-full items-center overflow-hidden",
-              gap === undefined && BLOCK_SPACING_CLASS[resolvedSpacing],
-            )}
-            style={gap !== undefined ? { gap: `${gap}px` } : undefined}
-          >
-            {Array.from({ length: effectiveTotalBlocks }).map((_, index) => {
-              const isFilled = index < filledBlockCount;
-              const showGradientSlice =
-                isFilled && resolvedAppearance === "gradient";
-              const blockGradId = `${gradientId}-block-${index}`;
-
-              return (
+        <div ref={measureRef} className="w-full overflow-hidden">
+          <div className="relative w-fit max-w-full overflow-hidden">
+            {/* Layer 1: Empty segmented track */}
+            <div
+              data-slot="progress-blocks-track"
+              className={cn(
+                "flex w-fit items-center",
+                gap === undefined && BLOCK_SPACING_CLASS[resolvedSpacing],
+              )}
+              style={gap !== undefined ? { gap: `${gap}px` } : undefined}
+            >
+              {Array.from({ length: effectiveTotalBlocks }).map((_, index) => (
                 <div
                   key={index}
                   style={{
-                    width: `${resolvedBlockWidth}px`,
                     height: `${resolvedBlockHeight}px`,
+                    width: `${resolvedBlockWidth}px`,
                   }}
                   className={cn(
-                    "rounded-2xs relative shrink-0 overflow-hidden transition-colors duration-200",
-                    isFilled ? activeFillClass : emptyBlockClass,
+                    "rounded-2xs relative shrink-0",
+                    emptyBlockClass,
                   )}
-                >
-                  {showGradientSlice ? (
-                    <svg
-                      aria-hidden="true"
-                      focusable="false"
-                      preserveAspectRatio="none"
-                      data-slot="progress-block-gradient"
-                      className="block size-full"
-                    >
-                      <defs>
-                        <linearGradient
-                          id={blockGradId}
-                          gradientUnits="objectBoundingBox"
-                          x1={`${-index}`}
-                          y1="0"
-                          x2={`${effectiveTotalBlocks - index}`}
-                          y2="0"
-                        >
-                          <stop
-                            offset="0%"
-                            stopColor={activeTint.gradientStart}
-                          />
-                          <stop
-                            offset="100%"
-                            stopColor={activeTint.gradientEnd}
-                          />
-                        </linearGradient>
-                      </defs>
-                      <rect
-                        width="100%"
-                        height="100%"
-                        fill={`url(#${blockGradId})`}
-                      />
-                    </svg>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-
-          {!isDone && !shouldReduceMotion && filledBlockCount > 0 ? (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 overflow-hidden"
-              style={{ width: `${filledRatioPct}%` }}
-            >
-              {renderShimmerSvg()}
+                />
+              ))}
             </div>
-          ) : null}
-        </div>
 
-        {showValue && (
-          <div className="flex justify-end">
-            <Typography<"span">
-              as="span"
+            {/* Layer 2: Single unified liquid fill SVG masked by a feathered wave front */}
+            <svg
+              aria-hidden="true"
+              focusable="false"
+              data-slot="progress-blocks-fill"
+              width={totalTrackWidth}
+              height={resolvedBlockHeight}
+              viewBox={`0 0 ${totalTrackWidth} ${resolvedBlockHeight}`}
               className={cn(
-                "font-mono text-xs font-medium tabular-nums",
-                resolvedAppearance === "tinted"
-                  ? activeTint.text
-                  : "text-foreground-muted",
+                "pointer-events-none absolute inset-0 block",
+                indeterminate && "zen-progress-pulse",
               )}
             >
-              {clampedValue}%
-            </Typography>
+              <defs>
+                {/* All segments united into one clipPath */}
+                <clipPath id={blocksClipId}>
+                  {Array.from({ length: effectiveTotalBlocks }).map(
+                    (_, index) => (
+                      <rect
+                        key={index}
+                        x={index * blockPitch}
+                        y={0}
+                        width={resolvedBlockWidth}
+                        height={resolvedBlockHeight}
+                        rx={2}
+                      />
+                    ),
+                  )}
+                </clipPath>
+
+                {/* Smooth S-curve feathered alpha leading edge */}
+                <linearGradient
+                  id={featherGradId}
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="0%"
+                >
+                  <stop
+                    offset="0%"
+                    stopColor="var(--foreground)"
+                    stopOpacity="1"
+                  />
+                  <stop
+                    offset="28%"
+                    stopColor="var(--foreground)"
+                    stopOpacity="0.82"
+                  />
+                  <stop
+                    offset="55%"
+                    stopColor="var(--foreground)"
+                    stopOpacity="0.48"
+                  />
+                  <stop
+                    offset="80%"
+                    stopColor="var(--foreground)"
+                    stopOpacity="0.16"
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor="var(--foreground)"
+                    stopOpacity="0"
+                  />
+                </linearGradient>
+
+                <mask
+                  id={waveMaskId}
+                  maskUnits="userSpaceOnUse"
+                  maskContentUnits="userSpaceOnUse"
+                  x={0}
+                  y={0}
+                  width={totalTrackWidth}
+                  height={resolvedBlockHeight}
+                  style={{ maskType: "alpha" }}
+                >
+                  <motion.g
+                    style={{
+                      x: indeterminate ? totalTrackWidth : waveShiftX,
+                    }}
+                  >
+                    <rect
+                      x={-(totalTrackWidth + featherPx)}
+                      y={0}
+                      width={totalTrackWidth + featherPx}
+                      height={resolvedBlockHeight}
+                      fill="var(--foreground)"
+                    />
+                    <rect
+                      x={0}
+                      y={0}
+                      width={featherPx}
+                      height={resolvedBlockHeight}
+                      fill={`url(#${featherGradId})`}
+                    />
+                  </motion.g>
+                </mask>
+
+                {resolvedAppearance === "gradient" ? (
+                  <linearGradient
+                    id={gradientId}
+                    data-slot="progress-block-gradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <stop offset="0%" stopColor={activeTint.gradientStart} />
+                    <stop offset="100%" stopColor={activeTint.gradientEnd} />
+                  </linearGradient>
+                ) : null}
+
+                {!isDone && !shouldReduceMotion ? (
+                  <linearGradient
+                    id={shimmerGradientId}
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor={shimmerToken}
+                      stopOpacity="0"
+                    />
+                    <stop
+                      offset="25%"
+                      stopColor={shimmerToken}
+                      stopOpacity="0.14"
+                    />
+                    <stop
+                      offset="50%"
+                      stopColor={shimmerToken}
+                      stopOpacity="0.42"
+                    />
+                    <stop
+                      offset="75%"
+                      stopColor={shimmerToken}
+                      stopOpacity="0.14"
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor={shimmerToken}
+                      stopOpacity="0"
+                    />
+                  </linearGradient>
+                ) : null}
+              </defs>
+
+              <g
+                clipPath={`url(#${blocksClipId})`}
+                mask={`url(#${waveMaskId})`}
+              >
+                <rect
+                  x={0}
+                  y={0}
+                  width={totalTrackWidth}
+                  height={resolvedBlockHeight}
+                  className={
+                    resolvedAppearance === "tinted"
+                      ? cn("fill-current", activeTint.text)
+                      : undefined
+                  }
+                  fill={
+                    resolvedAppearance === "gradient"
+                      ? `url(#${gradientId})`
+                      : resolvedAppearance === "tinted"
+                        ? undefined
+                        : activeTint.colorVar
+                  }
+                />
+
+                {!isDone && !shouldReduceMotion && clampedValue > 0 ? (
+                  <rect
+                    data-slot="progress-shimmer"
+                    x={0}
+                    y={0}
+                    width={totalTrackWidth * 0.5}
+                    height={resolvedBlockHeight}
+                    fill={`url(#${shimmerGradientId})`}
+                    className="zen-progress-shimmer zen-progress-shimmer-svg"
+                  />
+                ) : null}
+              </g>
+            </svg>
           </div>
-        )}
+        </div>
+
+        {showValue ? (
+          <div className="flex justify-end">{renderValueNode()}</div>
+        ) : null}
       </div>
     );
   }
@@ -322,6 +501,7 @@ export function ProgressBar({
 
   return (
     <div
+      ref={ref}
       data-slot="progress-bar-wrapper"
       data-appearance={resolvedAppearance}
       className={cn(
@@ -342,15 +522,19 @@ export function ProgressBar({
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
         className={cn(
-          progressBarVariants({ variant: "linear", size, tint }),
+          progressBarVariants({ size, tint, variant: "linear" }),
           resolvedAppearance === "tinted" && activeTint.tintedTrack,
         )}
       >
-        <div
+        <motion.div
           data-slot="progress-fill"
-          style={{ width: indeterminate ? "100%" : `${clampedValue}%` }}
+          style={{
+            clipPath: indeterminate
+              ? "inset(0 0% 0 0 round 9999px)"
+              : linearClipPath,
+          }}
           className={cn(
-            "relative h-full overflow-hidden rounded-full transition-all duration-300",
+            "relative h-full w-full overflow-hidden rounded-full will-change-transform",
             fillClass,
             indeterminate && "zen-progress-pulse",
           )}
@@ -379,23 +563,10 @@ export function ProgressBar({
           ) : null}
 
           {!isDone && !shouldReduceMotion && renderShimmerSvg()}
-        </div>
+        </motion.div>
       </div>
 
-      {showValue && (
-        <Typography<"span">
-          as="span"
-          data-slot="progress-value"
-          className={cn(
-            "shrink-0 font-mono text-xs font-medium tabular-nums",
-            resolvedAppearance === "tinted"
-              ? activeTint.text
-              : "text-foreground-muted",
-          )}
-        >
-          {clampedValue}%
-        </Typography>
-      )}
+      {showValue ? renderValueNode() : null}
     </div>
   );
 }

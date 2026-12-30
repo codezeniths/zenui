@@ -14,11 +14,17 @@ export type SkeletonTint =
   | "warning"
   | "destructive"
   | "info"
-  | "emerald"
-  | "amber"
   | "rose"
+  | "orange"
+  | "amber"
+  | "gold"
+  | "olive"
+  | "emerald"
   | "teal"
+  | "cyan"
+  | "indigo"
   | "violet"
+  | "fuchsia"
   | "tinted";
 
 export type SkeletonCardVariant = "default" | "section" | "inset";
