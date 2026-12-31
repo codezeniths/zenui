@@ -14,6 +14,7 @@ import { cva } from "class-variance-authority";
 
 import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
+import { sanitizeHref } from "../../../_shared/safe-href";
 
 export type DockOrientation = "horizontal" | "vertical";
 export type DockTooltipSide = "top" | "bottom" | "left" | "right";
@@ -278,7 +279,7 @@ function IconContainer({
       className={LINK_FOCUS_RING}
     >
       <a
-        href={href}
+        href={sanitizeHref(href)}
         aria-label={title}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}

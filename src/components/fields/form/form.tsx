@@ -87,7 +87,7 @@ export function Form<TFieldValues extends FieldValues = FieldValues>({
           data-slot="form"
           noValidate
           onSubmit={(event) => {
-            void handleFormSubmit(event);
+            void handleFormSubmit(event).catch(() => {});
           }}
           className={cn("w-full space-y-5", className)}
           {...props}

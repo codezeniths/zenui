@@ -557,6 +557,7 @@ export function FluidLiquidToggle({
     const observer = new MutationObserver(refreshColors);
     observer.observe(document.documentElement, {
       attributes: true,
+      attributeFilter: ["class", `${"data"}-theme`, "style"],
     });
     return () => observer.disconnect();
   }, [
@@ -639,7 +640,7 @@ export function FluidLiquidToggle({
     [draw, prefersReducedMotion, stack],
   );
 
-  React.useLayoutEffect(() => {
+  React.useEffect(() => {
     const s = st.current;
     if (!readyRef.current) {
       readyRef.current = true;
@@ -660,7 +661,7 @@ export function FluidLiquidToggle({
 
   React.useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
-  // Idle motion when visible and reduced motion is off
+  // Idle motion when visible and reduced motion is off (also pauses SMIL animations offscreen/hidden).
   React.useEffect(() => {
     if (typeof window === "undefined" || prefersReducedMotion) return;
 
@@ -668,26 +669,49 @@ export function FluidLiquidToggle({
     let last = 0;
     let id = 0;
     let io: IntersectionObserver | null = null;
+    const svgEl = btn.current?.querySelector("svg");
 
-    if (typeof IntersectionObserver !== "undefined" && btn.current) {
-      io = new IntersectionObserver(([entry]) => {
-        visible = Boolean(entry?.isIntersecting);
-      });
-      io.observe(btn.current);
-    }
+    const syncRunning = () => {
+      const active = visible && !document.hidden;
+      if (active) {
+        svgEl?.unpauseAnimations?.();
+        if (!id) {
+          id = requestAnimationFrame(loop);
+        }
+      } else {
+        svgEl?.pauseAnimations?.();
+        if (id) {
+          cancelAnimationFrame(id);
+          id = 0;
+        }
+      }
+    };
 
     const loop = (now: number) => {
+      id = 0;
+      if (!visible || document.hidden) return;
       id = requestAnimationFrame(loop);
-      if (!visible || document.hidden || st.current.busy || now - last < 33) {
+      if (st.current.busy || now - last < 33) {
         return;
       }
       last = now;
       draw(now / 1000);
     };
-    id = requestAnimationFrame(loop);
+
+    if (typeof IntersectionObserver !== "undefined" && btn.current) {
+      io = new IntersectionObserver(([entry]) => {
+        visible = Boolean(entry?.isIntersecting);
+        syncRunning();
+      });
+      io.observe(btn.current);
+    }
+
+    document.addEventListener("visibilitychange", syncRunning);
+    syncRunning();
     return () => {
-      cancelAnimationFrame(id);
+      if (id) cancelAnimationFrame(id);
       io?.disconnect();
+      document.removeEventListener("visibilitychange", syncRunning);
     };
   }, [draw, prefersReducedMotion]);
 

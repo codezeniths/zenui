@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { Children, type ReactNode, useEffect, useRef, useState } from "react";
+import { Children, type ReactNode, useEffect, useMemo, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 
 import { Typography, type TypographyOwnProps } from "../typography";
@@ -134,7 +134,6 @@ export function VideoText({
     }
   }, [shouldAutoPlay, src]);
 
-  const [svgMask, setSvgMask] = useState("");
   const content =
     typeof children === "string"
       ? children
@@ -144,17 +143,9 @@ export function VideoText({
           )
           .join("");
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const updateSvgMask = () => {
-      const responsiveFontSize = resolveMaskFontSize(fontSize);
-      const newSvgMask = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${SVG_VIEWBOX_WIDTH} ${SVG_VIEWBOX_HEIGHT}' width='${SVG_VIEWBOX_WIDTH}' height='${SVG_VIEWBOX_HEIGHT}'><text x='${SVG_VIEWBOX_WIDTH / 2}' y='${SVG_VIEWBOX_HEIGHT / 2}' font-size='${escapeXml(responsiveFontSize)}' font-weight='${escapeXml(String(fontWeight))}' text-anchor='${escapeXml(textAnchor)}' dominant-baseline='${escapeXml(dominantBaseline)}' font-family='${escapeXml(resolvedFontFamily)}' fill='black'>${escapeXml(content)}</text></svg>`;
-      setSvgMask(newSvgMask);
-    };
-
-    updateSvgMask();
-    window.addEventListener("resize", updateSvgMask);
-    return () => window.removeEventListener("resize", updateSvgMask);
+  const svgMask = useMemo(() => {
+    const responsiveFontSize = resolveMaskFontSize(fontSize);
+    return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${SVG_VIEWBOX_WIDTH} ${SVG_VIEWBOX_HEIGHT}' width='${SVG_VIEWBOX_WIDTH}' height='${SVG_VIEWBOX_HEIGHT}'><text x='${SVG_VIEWBOX_WIDTH / 2}' y='${SVG_VIEWBOX_HEIGHT / 2}' font-size='${escapeXml(responsiveFontSize)}' font-weight='${escapeXml(String(fontWeight))}' text-anchor='${escapeXml(textAnchor)}' dominant-baseline='${escapeXml(dominantBaseline)}' font-family='${escapeXml(resolvedFontFamily)}' fill='black'>${escapeXml(content)}</text></svg>`;
   }, [
     content,
     fontSize,

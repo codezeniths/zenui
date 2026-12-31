@@ -367,7 +367,8 @@ function DivGrid({
             key={idx}
             data-cell={`${rowIdx}-${colIdx}`}
             className={cn(
-              "zen-bg-ripple-cell relative border opacity-45 transition-opacity duration-150 will-change-transform hover:opacity-90",
+              "zen-bg-ripple-cell relative border opacity-45 transition-opacity duration-150 hover:opacity-90",
+              clickedCell && "will-change-transform",
               clickedCell && rippleClass,
               !interactive && "pointer-events-none",
             )}

@@ -690,14 +690,20 @@ export function DotFieldCanvas({
     intersection?.observe(target);
     document.addEventListener("visibilitychange", updateVisible);
 
-    const colorTimer = window.setInterval(() => {
-      if (!visible) return;
-      const next = resolveColor();
-      if (next !== canvasSize.fillColor) {
-        canvasSize.fillColor = next;
-        if (reduceMotion) drawField(ctx, field, canvasSize, false);
-      }
-    }, 500);
+    const mo =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            const next = resolveColor();
+            if (next !== canvasSize.fillColor) {
+              canvasSize.fillColor = next;
+              if (reduceMotion) drawField(ctx, field, canvasSize, false);
+            }
+          })
+        : null;
+    mo?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", `${"data"}-theme`],
+    });
 
     return () => {
       cancelAnimationFrame(raf);
@@ -705,8 +711,8 @@ export function DotFieldCanvas({
       dprQuery?.removeEventListener("change", onDpr);
       reduceQuery?.removeEventListener("change", onReduceChange);
       intersection?.disconnect();
+      mo?.disconnect();
       document.removeEventListener("visibilitychange", updateVisible);
-      window.clearInterval(colorTimer);
       unbindPointer();
     };
   }, [colorVarName, interactionRef, interactive, minSpacing, seed, spacing]);

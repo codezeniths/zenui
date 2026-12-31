@@ -39,6 +39,49 @@ export function CalendarDayButton({
   );
 }
 
+function CalendarRoot({
+  className: rootClassName,
+  rootRef,
+  ...rootProps
+}: {
+  className?: string | undefined;
+  rootRef?: React.Ref<HTMLDivElement> | undefined;
+} & React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      data-slot="calendar"
+      ref={rootRef}
+      className={cn(rootClassName)}
+      {...rootProps}
+    />
+  );
+}
+
+function CalendarChevron({
+  className: chevronClassName,
+  orientation,
+  size,
+  ...chevronProps
+}: {
+  className?: string | undefined;
+  size?: number | undefined;
+  disabled?: boolean | undefined;
+  orientation?: "left" | "right" | "up" | "down" | undefined;
+}) {
+  const iconProps = {
+    ...(size !== undefined ? { size } : {}),
+    className: cn("size-4 text-current", chevronClassName),
+    ...chevronProps,
+  };
+  if (orientation === "left") {
+    return <ChevronLeft {...iconProps} />;
+  }
+  if (orientation === "right") {
+    return <ChevronRight {...iconProps} />;
+  }
+  return <ChevronDown {...iconProps} />;
+}
+
 export function Calendar({
   className,
   classNames,
@@ -55,42 +98,8 @@ export function Calendar({
       className={cn(className)}
       classNames={mergedClassNames}
       components={{
-        Root: ({ className: rootClassName, rootRef, ...rootProps }) => (
-          <div
-            data-slot="calendar"
-            ref={rootRef}
-            className={cn(rootClassName)}
-            {...rootProps}
-          />
-        ),
-        Chevron: ({
-          className: chevronClassName,
-          orientation,
-          ...chevronProps
-        }) => {
-          if (orientation === "left") {
-            return (
-              <ChevronLeft
-                className={cn("size-4 text-current", chevronClassName)}
-                {...chevronProps}
-              />
-            );
-          }
-          if (orientation === "right") {
-            return (
-              <ChevronRight
-                className={cn("size-4 text-current", chevronClassName)}
-                {...chevronProps}
-              />
-            );
-          }
-          return (
-            <ChevronDown
-              className={cn("size-4 text-current", chevronClassName)}
-              {...chevronProps}
-            />
-          );
-        },
+        Root: CalendarRoot,
+        Chevron: CalendarChevron,
         DayButton: CalendarDayButton,
         ...components,
       }}

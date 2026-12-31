@@ -300,8 +300,6 @@ export function TextHoverEffect({
       if (effectiveDuration <= 0) {
         cxMotion.set(x);
         cyMotion.set(y);
-        radialGradientRef.current?.setAttribute("cx", String(x));
-        radialGradientRef.current?.setAttribute("cy", String(y));
         return;
       }
 

@@ -437,13 +437,18 @@ function createBodies(
   height: number,
   fill: number,
 ) {
+  // Batch all layout reads before any style writes to avoid O(N) forced reflows.
+  const sizes = elements.map((el) => ({
+    el,
+    w: el.offsetWidth,
+    h: el.offsetHeight,
+  }));
   const bodies: Body[] = [];
+  const hidden: HTMLElement[] = [];
   let area = 0;
-  for (const [index, el] of elements.entries()) {
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
+  for (const [index, { el, w, h }] of sizes.entries()) {
     if (area + w * h > width * height * fill) {
-      el.style.visibility = "hidden";
+      hidden.push(el);
       continue;
     }
     area += w * h;
@@ -464,8 +469,9 @@ function createBodies(
       height: h,
       el,
     });
-    el.style.visibility = "visible";
   }
+  for (const el of hidden) el.style.visibility = "hidden";
+  for (const body of bodies) body.el.style.visibility = "visible";
   return bodies;
 }
 

@@ -21,12 +21,21 @@ export function fadePlugin(options: FadePluginOptions = {}): FadePluginType {
     const slides = emblaApi.slideNodes();
     const progresses = calculateSlideProgresses(emblaApi);
 
-    progresses.forEach(({ slideIndex, pixelDistance }) => {
+    const entries = progresses.map(({ slideIndex, pixelDistance }) => {
       const slideNode = slides[slideIndex];
-      if (!slideNode) return;
-
+      if (!slideNode) return null;
       const target = getSlideTarget(slideNode);
-      const size = target.offsetWidth || slideNode.offsetWidth || 1;
+      return {
+        slideNode,
+        target,
+        pixelDistance,
+        size: target.offsetWidth || slideNode.offsetWidth || 1,
+      };
+    });
+
+    entries.forEach((entry) => {
+      if (!entry) return;
+      const { slideNode, target, pixelDistance, size } = entry;
       const slideProgress = pixelDistance / size;
 
       const translateX = -pixelDistance;

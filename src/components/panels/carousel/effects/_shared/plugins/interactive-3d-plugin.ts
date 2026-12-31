@@ -67,15 +67,20 @@ export function interactive3dPlugin(
 
     const adaptiveDepth = Math.min(depth, Math.max(120, viewportWidth * 0.35));
 
-    progresses.forEach(({ slideIndex, slideProgress }) => {
+    const entries = progresses.map(({ slideIndex, slideProgress }) => {
       const slideNode = slides[slideIndex];
-      if (!slideNode) return;
-
+      if (!slideNode) return null;
       const target = getSlideTarget(slideNode);
       const slideWidth =
         slideNode.offsetWidth ||
         target.offsetWidth ||
         Math.min(viewportWidth * 0.6, 600);
+      return { slideNode, target, slideProgress, slideWidth };
+    });
+
+    entries.forEach((entry) => {
+      if (!entry) return;
+      const { slideNode, target, slideProgress, slideWidth } = entry;
 
       let absProgress = Math.abs(slideProgress);
       let sign = Math.sign(slideProgress);

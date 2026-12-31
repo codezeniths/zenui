@@ -14,6 +14,7 @@ import { ChevronDown } from "lucide-react";
 
 import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
+import { sanitizeHref } from "../../../_shared/safe-href";
 import { Typography } from "#components/primitives/typography";
 
 export interface SplitNavItem {
@@ -202,7 +203,13 @@ const followHash = (
   }
   event.preventDefault();
   if (typeof document === "undefined") return;
-  const target = document.getElementById(decodeURIComponent(href.slice(1)));
+  let id: string;
+  try {
+    id = decodeURIComponent(href.slice(1));
+  } catch {
+    return;
+  }
+  const target = document.getElementById(id);
   if (!target) {
     return;
   }
@@ -290,7 +297,7 @@ function Segment({
             : "text-popover-foreground-muted hover:text-popover-foreground",
         )}
         draggable={false}
-        href={href}
+        href={sanitizeHref(href)}
         tabIndex={hidden ? -1 : 0}
         onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
           onSelect();
@@ -523,6 +530,17 @@ export function SplitNav({
     return undefined;
   }, [count]);
 
+  const animControlsRef = React.useRef<Array<{ stop: () => void }>>([]);
+
+  React.useEffect(() => {
+    return () => {
+      for (const ctrl of animControlsRef.current) {
+        ctrl.stop();
+      }
+      animControlsRef.current = [];
+    };
+  }, []);
+
   const applyTargets = React.useCallback(
     (
       instant: boolean,
@@ -531,12 +549,17 @@ export function SplitNav({
         hoverOverride?: number | null;
       },
     ) => {
+      for (const ctrl of animControlsRef.current) {
+        ctrl.stop();
+      }
+      animControlsRef.current = [];
+
       const jump = instant || reduceMotion;
       const to = (val: MotionValue<number>, target: number) => {
         if (jump) {
           val.jump(target);
         } else {
-          animate(val, target, SPRING);
+          animControlsRef.current.push(animate(val, target, SPRING));
         }
       };
 
@@ -626,7 +649,11 @@ export function SplitNav({
         return;
       }
       drag.scrubbing = true;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      try {
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+      } catch {
+        // Ignore unsupported capture errors.
+      }
       setScrubbing(true);
       setHoverIndex(null);
     }
@@ -670,7 +697,23 @@ export function SplitNav({
       suppressTimerRef.current = null;
     }, 0);
     selectIndex(index);
-    linkRefs.current[index]?.click();
+    const link = linkRefs.current[index];
+    const href = link?.getAttribute("href");
+    if (href && href.startsWith("#")) {
+      let id = "";
+      try {
+        id = decodeURIComponent(href.slice(1));
+      } catch {
+        id = "";
+      }
+      const target = id ? document.getElementById(id) : null;
+      if (target) {
+        target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      }
+      if (typeof window !== "undefined" && window.location.hash !== href) {
+        window.history.pushState(null, "", href);
+      }
+    }
   };
 
   const onClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {

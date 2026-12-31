@@ -251,8 +251,8 @@ describe("TypingAnimation widget", () => {
 });
 
 describe("VideoText widget", () => {
-  it("renders masked video container, forwards ref, escapes XML entities, and cleans up resize listener", async () => {
-    const removeListenerSpy = vi.spyOn(window, "removeEventListener");
+  it("renders masked video container, forwards ref, escapes XML entities, and avoids unnecessary resize listener", async () => {
+    const addListenerSpy = vi.spyOn(window, "addEventListener");
     const ref = createRef<HTMLDivElement>();
 
     const { container, unmount } = render(
@@ -275,12 +275,12 @@ describe("VideoText widget", () => {
     expect(maskedLayer.style.maskImage).toContain("R%26amp%3BD");
 
     expect(await axe(container)).toHaveNoViolations();
-
-    unmount();
-    expect(removeListenerSpy).toHaveBeenCalledWith(
+    expect(addListenerSpy).not.toHaveBeenCalledWith(
       "resize",
       expect.any(Function),
     );
+
+    unmount();
   });
 
   it("disables video autoPlay under prefers-reduced-motion", () => {

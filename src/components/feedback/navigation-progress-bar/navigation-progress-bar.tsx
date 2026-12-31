@@ -17,6 +17,68 @@ import {
 const DEFAULT_CHANNEL = "global";
 const channelListeners = new Map<string, Set<NavigationListener>>();
 
+const historyPatchListeners = new Set<() => void>();
+let origPushState: History["pushState"] | null = null;
+let origReplaceState: History["replaceState"] | null = null;
+let wrappedPushState: History["pushState"] | null = null;
+let wrappedReplaceState: History["replaceState"] | null = null;
+
+function notifyHistoryListeners() {
+  queueMicrotask(() => {
+    for (const listener of historyPatchListeners) {
+      listener();
+    }
+  });
+}
+
+function subscribeHistoryChanges(listener: () => void): () => void {
+  if (typeof window === "undefined" || !window.history) {
+    return () => {};
+  }
+  if (historyPatchListeners.size === 0) {
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- Restored unbound and invoked via .apply(this, args).
+    origPushState = window.history.pushState;
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- Restored unbound and invoked via .apply(this, args).
+    origReplaceState = window.history.replaceState;
+    wrappedPushState = function pushStatePatched(
+      this: History,
+      ...args: Parameters<History["pushState"]>
+    ) {
+      notifyHistoryListeners();
+      return origPushState!.apply(this, args);
+    };
+    wrappedReplaceState = function replaceStatePatched(
+      this: History,
+      ...args: Parameters<History["replaceState"]>
+    ) {
+      notifyHistoryListeners();
+      return origReplaceState!.apply(this, args);
+    };
+    window.history.pushState = wrappedPushState;
+    window.history.replaceState = wrappedReplaceState;
+  }
+  historyPatchListeners.add(listener);
+
+  return () => {
+    historyPatchListeners.delete(listener);
+    if (historyPatchListeners.size === 0) {
+      if (window.history.pushState === wrappedPushState && origPushState) {
+        window.history.pushState = origPushState;
+      }
+      if (
+        window.history.replaceState === wrappedReplaceState &&
+        origReplaceState
+      ) {
+        window.history.replaceState = origReplaceState;
+      }
+      origPushState = null;
+      origReplaceState = null;
+      wrappedPushState = null;
+      wrappedReplaceState = null;
+    }
+  };
+}
+
 function emit(
   channel: string,
   status: "start" | "complete" | "reset",
@@ -297,27 +359,7 @@ export function NavigationProgressBar({
   }, [completeProgress]);
 
   React.useEffect(() => {
-    if (typeof window === "undefined" || !window.history) return;
-
-    const originalPushState = window.history.pushState.bind(window.history);
-    const originalReplaceState = window.history.replaceState.bind(
-      window.history,
-    );
-
-    window.history.pushState = function (...args) {
-      completeProgress();
-      return originalPushState(...args);
-    };
-
-    window.history.replaceState = function (...args) {
-      completeProgress();
-      return originalReplaceState(...args);
-    };
-
-    return () => {
-      window.history.pushState = originalPushState;
-      window.history.replaceState = originalReplaceState;
-    };
+    return subscribeHistoryChanges(completeProgress);
   }, [completeProgress]);
 
   React.useEffect(() => {
@@ -326,7 +368,8 @@ export function NavigationProgressBar({
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return;
 
-      const anchor = (event.target as HTMLElement)?.closest("a");
+      const anchor =
+        event.target instanceof Element ? event.target.closest("a") : null;
       if (!anchor) return;
 
       const href = anchor.getAttribute("href");

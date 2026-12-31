@@ -27,42 +27,9 @@ import {
   drawerOverlayVariants,
 } from "./drawer.variants";
 
-// SSR guard: Vaul reads document.body.style in useScaleBackground during SSR.
-interface MockElementStub {
-  setAttribute: () => void;
-  appendChild: () => void;
-  styleSheet: { cssText: string };
-}
-
-interface MockDocumentStub {
-  body: { style: Record<string, string> };
-  head: { appendChild: () => void };
-  getElementsByTagName: () => Array<{ appendChild: () => void }>;
-  createElement: () => MockElementStub;
-  createTextNode: () => Record<string, never>;
-}
-
-const runtimeGlobal = globalThis as unknown as {
-  document?: MockDocumentStub;
-};
-
-if (
-  typeof runtimeGlobal !== "undefined" &&
-  typeof runtimeGlobal.document === "undefined"
-) {
-  const mockHead = { appendChild: () => {} };
-  runtimeGlobal.document = {
-    body: { style: {} },
-    head: mockHead,
-    getElementsByTagName: () => [mockHead],
-    createElement: () => ({
-      setAttribute: () => {},
-      appendChild: () => {},
-      styleSheet: { cssText: "" },
-    }),
-    createTextNode: () => ({}),
-  };
-}
+const subscribeNoop = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 const DEFAULT_EXPAND_SNAP_POINTS: Array<number | string> = ["340px", 1];
 
@@ -87,6 +54,11 @@ export function Drawer({
   children,
   ...props
 }: DrawerProps) {
+  const isClient = React.useSyncExternalStore(
+    subscribeNoop,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
   const resolvedSnapPoints = expandable
     ? (snapPoints ?? DEFAULT_EXPAND_SNAP_POINTS)
     : snapPoints;
@@ -151,6 +123,10 @@ export function Drawer({
             : {}),
         }
   ) as React.ComponentProps<typeof DrawerPrimitive.Root>;
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <DrawerExpandContext.Provider value={contextValue}>

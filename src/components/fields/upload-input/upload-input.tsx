@@ -79,11 +79,35 @@ export function UploadInput({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
 
+  const matchesAccept = (file: File): boolean => {
+    if (!accept || !accept.trim()) return true;
+    const tokens = accept
+      .split(",")
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean);
+    if (tokens.length === 0) return true;
+    const fileType = file.type.toLowerCase();
+    const fileName = file.name.toLowerCase();
+    return tokens.some((token) => {
+      if (token.startsWith(".")) {
+        return fileName.endsWith(token);
+      }
+      if (token.endsWith("/*")) {
+        const prefix = token.slice(0, -1);
+        return fileType.startsWith(prefix);
+      }
+      return fileType === token;
+    });
+  };
+
   const emitFiles = (rawFiles: File[]) => {
-    const filtered =
-      maxSizeMB !== undefined
-        ? rawFiles.filter((file) => file.size <= maxSizeMB * 1024 * 1024)
-        : rawFiles;
+    const filtered = rawFiles.filter((file) => {
+      if (!matchesAccept(file)) return false;
+      if (maxSizeMB !== undefined && file.size > maxSizeMB * 1024 * 1024) {
+        return false;
+      }
+      return true;
+    });
     if (filtered.length > 0) {
       onFilesChange?.(filtered);
     }
@@ -99,6 +123,7 @@ export function UploadInput({
     if (e.target.files && e.target.files.length > 0) {
       emitFiles(Array.from(e.target.files));
     }
+    e.target.value = "";
   };
 
   const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
@@ -544,7 +569,9 @@ export function UploadFileCard({
         >
           <div
             className="bg-primary h-full rounded-full transition-all duration-300 ease-out"
-            style={{ width: `${file.progress}%` }}
+            style={{
+              width: `${Math.min(100, Math.max(0, file.progress ?? 0))}%`,
+            }}
           />
         </div>
       )}

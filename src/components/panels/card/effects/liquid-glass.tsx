@@ -402,8 +402,16 @@ export function LiquidGlassCard({
     let width = 1;
     let height = 1;
     let raf = 0;
+    let contextLost = false;
+    let isVisible = true;
     let lastNow = performance.now();
     const startNow = lastNow;
+
+    const shouldRun = () =>
+      !contextLost &&
+      isVisible &&
+      !document.hidden &&
+      !opticalRef.current.prefersReducedMotion;
 
     const resize = () => {
       const rect = host.getBoundingClientRect();
@@ -412,10 +420,14 @@ export function LiquidGlassCard({
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      if (!contextLost) {
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
     };
 
     const draw = (now: number) => {
+      raf = 0;
+      if (contextLost) return;
       const opt = opticalRef.current;
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
@@ -467,8 +479,21 @@ export function LiquidGlassCard({
       gl.uniform1f(uniforms.dark, isDark ? 1 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      if (!opt.prefersReducedMotion) {
+      if (shouldRun()) {
         raf = requestAnimationFrame(draw);
+      }
+    };
+
+    const resumeOrDraw = () => {
+      if (contextLost) return;
+      if (shouldRun()) {
+        if (!raf) {
+          lastNow = performance.now();
+          raf = requestAnimationFrame(draw);
+        }
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
     };
 
@@ -482,10 +507,27 @@ export function LiquidGlassCard({
           raf = 0;
         }
         draw(performance.now());
-      } else if (!raf) {
-        raf = requestAnimationFrame(draw);
+      } else {
+        resumeOrDraw();
       }
     };
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      setWebglActive(false);
+    };
+
+    const onVisibilityChange = () => {
+      resumeOrDraw();
+    };
+
+    canvas.addEventListener("webglcontextlost", onContextLost);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     syncVisualsRef.current = syncTheme;
     resize();
@@ -495,6 +537,15 @@ export function LiquidGlassCard({
     const ro =
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     ro?.observe(host);
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(([entry]) => {
+            isVisible = Boolean(entry?.isIntersecting);
+            resumeOrDraw();
+          })
+        : null;
+    io?.observe(host);
 
     const mo =
       typeof MutationObserver !== "undefined"
@@ -509,10 +560,19 @@ export function LiquidGlassCard({
       syncVisualsRef.current = null;
       if (raf) cancelAnimationFrame(raf);
       ro?.disconnect();
+      io?.disconnect();
       mo?.disconnect();
+      canvas.removeEventListener("webglcontextlost", onContextLost);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       host.style.transform = "";
-      if (buffer) gl.deleteBuffer(buffer);
-      gl.deleteProgram(program);
+      if (!contextLost && !gl.isContextLost()) {
+        gl.disableVertexAttribArray(aPos);
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        gl.useProgram(null);
+        if (buffer) gl.deleteBuffer(buffer);
+        gl.deleteProgram(program);
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
     };
   }, [asChild]);
 

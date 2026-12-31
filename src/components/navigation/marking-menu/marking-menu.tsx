@@ -1,6 +1,12 @@
 "use client";
 
-import { animate, AnimatePresence, motion, useMotionValue } from "motion/react";
+import {
+  animate,
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
 import {
   CalendarDays,
   Folder,
@@ -143,6 +149,7 @@ export function MarkingMenu({
     key: number;
   } | null>(null);
 
+  const reduceMotion = useReducedMotion() ?? false;
   const openRef = useRef(open);
   const selectedRef = useRef(selected);
   useEffect(() => {
@@ -157,13 +164,17 @@ export function MarkingMenu({
     const from = wedge.get();
     const to = selected * step;
     const delta = ((((to - from) % 360) + 540) % 360) - 180;
+    if (reduceMotion) {
+      wedge.jump(from + delta);
+      return;
+    }
     const controls = animate(wedge, from + delta, {
       type: "spring",
       stiffness: 520,
       damping: 36,
     });
     return () => controls.stop();
-  }, [selected, step, wedge]);
+  }, [selected, step, wedge, reduceMotion]);
 
   const local = useCallback((event: { clientX: number; clientY: number }) => {
     const rect = surfaceRef.current?.getBoundingClientRect();
@@ -271,12 +282,18 @@ export function MarkingMenu({
     drawTrailRef.current = drawTrail;
   }, [drawTrail]);
 
-  const addTrail = useCallback((x: number, y: number) => {
-    trailPoints.current.push({ x, y, t: performance.now() });
-    if (!trailFrame.current) {
-      trailFrame.current = requestAnimationFrame(() => drawTrailRef.current());
-    }
-  }, []);
+  const addTrail = useCallback(
+    (x: number, y: number) => {
+      if (reduceMotion) return;
+      trailPoints.current.push({ x, y, t: performance.now() });
+      if (!trailFrame.current) {
+        trailFrame.current = requestAnimationFrame(() =>
+          drawTrailRef.current(),
+        );
+      }
+    },
+    [reduceMotion],
+  );
 
   useEffect(
     () => () => {
@@ -297,7 +314,11 @@ export function MarkingMenu({
       return;
     }
     event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Ignore unsupported capture errors.
+    }
     const gesture: Gesture = {
       id: event.pointerId,
       x: p.x,
@@ -315,13 +336,16 @@ export function MarkingMenu({
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const p = local(event);
     const gesture = gestureRef.current;
     if (!gesture) {
-      if (openRef.current?.mode === "sticky") aim(p.x, p.y);
+      if (openRef.current?.mode === "sticky") {
+        const p = local(event);
+        aim(p.x, p.y);
+      }
       return;
     }
     if (event.pointerId !== gesture.id) return;
+    const p = local(event);
     addTrail(p.x, p.y);
     if (
       gesture.stage === "pending" &&

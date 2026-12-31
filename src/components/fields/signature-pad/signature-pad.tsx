@@ -150,13 +150,19 @@ function toSvg(
     .join("");
   const vw = Math.max(1, Math.round(width));
   const vh = Math.max(1, Math.round(height));
+  const safeInk = ink
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("'", "&#39;");
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
     vw +
     " " +
     vh +
     '" fill="' +
-    ink +
+    safeInk +
     '">' +
     paths +
     "</svg>"

@@ -40,7 +40,7 @@ export async function defaultFetchPhoton(
 
   const data = (await response.json()) as PhotonResponse;
 
-  return (data.features || [])
+  return (Array.isArray(data?.features) ? data.features : [])
     .map((feat): LocationOption | null => {
       const p = feat.properties || {};
       const primary = p.name || p.city || p.locality || "";
@@ -188,7 +188,12 @@ export function useLocation({
           setActiveIndex(-1);
         }
       } catch (err: unknown) {
-        if (err instanceof Error && err.name === "AbortError") {
+        if (
+          err &&
+          typeof err === "object" &&
+          "name" in err &&
+          err.name === "AbortError"
+        ) {
           return;
         }
         if (!controller.signal.aborted) {
@@ -217,7 +222,11 @@ export function useLocation({
     }
 
     if (nextVal.trim().length < minQueryLength) {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
       setSuggestions([]);
+      setIsLoading(false);
       setIsOpen(false);
       setActiveIndex(-1);
       return;
@@ -230,6 +239,13 @@ export function useLocation({
   };
 
   const handleSelectOption = (option: LocationOption) => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    setIsLoading(false);
     setDraftInput(null);
     if (value === undefined) {
       setUncontrolledInput(option.label);

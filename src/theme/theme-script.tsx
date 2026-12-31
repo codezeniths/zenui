@@ -32,9 +32,14 @@ export function ThemeScript({
     themeStorageKey,
     storageKey,
     enableSystem,
-  ]).replaceAll("<", "\\u003c");
+  ])
+    .replaceAll("<", "\\u003c")
+    .replaceAll("\u2028", "\\u2028")
+    .replaceAll("\u2029", "\\u2029");
   const code = `(([ids,theme,mode,tk,mk,system])=>{
     const root=document.documentElement;
+    if(!ids.includes(theme)) theme=ids[0];
+    if(!["light","dark","system"].includes(mode)) mode="system";
     try {
       const t=localStorage.getItem(tk), m=localStorage.getItem(mk);
       if(ids.includes(t)) theme=t;

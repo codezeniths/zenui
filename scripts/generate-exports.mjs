@@ -37,18 +37,19 @@ for (const file of componentFiles) {
 
   for (const extra of extraFiles) {
     const extraMatch =
-      /^src\/components\/[^/]+\/[^/]+\/((?:effects|widgets)\/[^/]+)\.tsx$/.exec(
+      /^src\/components\/[^/]+\/[^/]+\/(?:effects|widgets)\/([^/]+)\.tsx$/.exec(
         extra,
       );
     if (!extraMatch) continue;
-    const part = extraMatch[1];
-    const shortKey = `./${slug}/${part}`;
-    const qualifiedKey = `./${domain}/${slug}/${part}`;
-    if (shortKey in entries) {
-      throw new Error("Duplicate public entry: " + shortKey);
+    const name = extraMatch[1];
+    if (!name || !/^[a-z][a-z0-9-]*$/.test(name)) {
+      throw new Error("Invalid effect or widget name: " + extra);
     }
-    entries[shortKey] = "./" + extra;
-    entries[qualifiedKey] = "./" + extra;
+    const flatKey = `./${slug}/${name}`;
+    if (flatKey in entries) {
+      throw new Error("Duplicate public entry: " + flatKey);
+    }
+    entries[flatKey] = "./" + extra;
   }
 }
 

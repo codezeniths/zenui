@@ -1,3 +1,5 @@
+"use client";
+
 import { motion, type MotionStyle, useReducedMotion } from "motion/react";
 
 import { Button, type ButtonProps } from "../button";

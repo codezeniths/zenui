@@ -35,8 +35,13 @@ export function ToggleGroup({
   children,
   ...props
 }: ToggleGroupProps) {
+  const contextValue = React.useMemo<ToggleGroupContextValue>(
+    () => ({ variant, size, shape, disabled }),
+    [variant, size, shape, disabled],
+  );
+
   return (
-    <ToggleGroupContext.Provider value={{ variant, size, shape, disabled }}>
+    <ToggleGroupContext.Provider value={contextValue}>
       <ToggleGroupPrimitive.Root
         ref={ref}
         data-slot="toggle-group"

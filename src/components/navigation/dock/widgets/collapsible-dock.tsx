@@ -11,6 +11,7 @@ import {
 
 import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
+import { sanitizeHref } from "../../../_shared/safe-href";
 
 import type { DockOrientation, DockSpeed } from "./floating-dock";
 
@@ -224,7 +225,7 @@ export function CollapsibleDock({
                     className={FOCUS_RING}
                   >
                     <a
-                      href={item.href}
+                      href={sanitizeHref(item.href)}
                       aria-label={item.title}
                       onMouseEnter={() => setHoveredTitle(item.title)}
                       onMouseLeave={() => setHoveredTitle(null)}

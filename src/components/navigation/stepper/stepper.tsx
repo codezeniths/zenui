@@ -1,7 +1,15 @@
 "use client";
 
 import { Check, ChevronRight } from "lucide-react";
-import { createContext, Fragment, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  Fragment,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
@@ -56,74 +64,100 @@ export function StepperProvider({
     }
     return steps[0]?.id ?? "";
   });
+  const mountedRef = useRef(true);
+  const navTokenRef = useRef(0);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      navTokenRef.current += 1;
+    };
+  }, []);
 
   const currentIndex = Math.max(
     0,
     steps.findIndex((s) => s.id === currentId),
   );
-  const methods = useMemo<StepperMethods>(() => {
-    const activeStep = steps[currentIndex] ?? { id: "", title: "" };
-    const isFirst = currentIndex === 0;
-    const isLast = currentIndex === steps.length - 1;
-    const progress =
+  const { currentStep: activeStep, progress } = useMemo(() => {
+    const current = steps[currentIndex] ?? { id: "", title: "" };
+    const pct =
       steps.length > 1 ? (currentIndex / (steps.length - 1)) * 100 : 100;
+    return { currentStep: current, progress: pct };
+  }, [steps, currentIndex]);
 
-    const statusOf = (id: string): StepperStepStatus => {
+  const isFirst = currentIndex === 0;
+  const isLast = currentIndex === steps.length - 1;
+
+  const methods: StepperMethods = {
+    steps,
+    currentStep: activeStep,
+    currentIndex,
+    isFirst,
+    isLast,
+    progress,
+    statusOf: (id: string): StepperStepStatus => {
       const idx = steps.findIndex((s) => s.id === id);
       if (idx < currentIndex) return "completed";
       if (idx === currentIndex) return "active";
       return "upcoming";
-    };
-
-    return {
-      steps,
-      currentStep: activeStep,
-      currentIndex,
-      isFirst,
-      isLast,
-      progress,
-      statusOf,
-      reset: () => {
-        if (steps[0]) {
-          setCurrentId(steps[0].id);
-          onStepChange?.(steps[0]);
+    },
+    reset: () => {
+      if (steps[0]) {
+        navTokenRef.current += 1;
+        setCurrentId(steps[0].id);
+        onStepChange?.(steps[0]);
+      }
+    },
+    goTo: async (targetId: string) => {
+      const target = steps.find((s) => s.id === targetId);
+      if (!target) return false;
+      const token = ++navTokenRef.current;
+      if (onStepClick) {
+        const allowed = await onStepClick(target);
+        if (
+          allowed === false ||
+          !mountedRef.current ||
+          token !== navTokenRef.current
+        ) {
+          return false;
         }
-      },
-      goTo: async (targetId: string) => {
-        const target = steps.find((s) => s.id === targetId);
-        if (!target) return false;
-        if (onStepClick) {
-          const allowed = await onStepClick(target);
-          if (allowed === false) return false;
-        }
-        setCurrentId(targetId);
-        onStepChange?.(target);
-        return true;
-      },
-      next: async () => {
-        if (currentIndex < steps.length - 1) {
-          const nextStep = steps[currentIndex + 1];
-          if (nextStep) {
-            if (onStepClick) {
-              const allowed = await onStepClick(nextStep);
-              if (allowed === false) return;
+      }
+      setCurrentId(targetId);
+      onStepChange?.(target);
+      return true;
+    },
+    next: async () => {
+      if (currentIndex < steps.length - 1) {
+        const nextStep = steps[currentIndex + 1];
+        if (nextStep) {
+          const token = ++navTokenRef.current;
+          if (onStepClick) {
+            const allowed = await onStepClick(nextStep);
+            if (
+              allowed === false ||
+              !mountedRef.current ||
+              token !== navTokenRef.current
+            ) {
+              return;
             }
-            setCurrentId(nextStep.id);
-            onStepChange?.(nextStep);
           }
+          setCurrentId(nextStep.id);
+          onStepChange?.(nextStep);
         }
-      },
-      prev: () => {
-        if (currentIndex > 0) {
-          const prevStep = steps[currentIndex - 1];
-          if (prevStep) {
-            setCurrentId(prevStep.id);
-            onStepChange?.(prevStep);
-          }
+      }
+    },
+    prev: () => {
+      if (currentIndex > 0) {
+        const prevStep = steps[currentIndex - 1];
+        if (prevStep) {
+          navTokenRef.current += 1;
+          setCurrentId(prevStep.id);
+          onStepChange?.(prevStep);
         }
-      },
-    };
-  }, [currentIndex, onStepClick, onStepChange, steps]);
+      }
+    },
+  };
 
   return (
     <StepperContext.Provider
@@ -143,6 +177,7 @@ export function StepperProvider({
         data-orientation={orientation}
         className={cn("flex w-full flex-col gap-6", className)}
       >
+        {/* eslint-disable-next-line react-hooks/refs -- Async click handlers read mountedRef/navTokenRef after await, never during render. */}
         {typeof children === "function" ? children({ methods }) : children}
       </div>
     </StepperContext.Provider>

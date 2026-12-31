@@ -310,19 +310,48 @@ export function useActiveTabGeometry(
         }
       });
 
-      setGeometry({
-        activeRect,
-        allRects,
-        containerWidth,
-        containerHeight,
+      setGeometry((prev) => {
+        if (
+          prev.containerWidth === containerWidth &&
+          prev.containerHeight === containerHeight &&
+          prev.activeRect?.value === activeRect?.value &&
+          prev.activeRect?.left === activeRect?.left &&
+          prev.activeRect?.top === activeRect?.top &&
+          prev.activeRect?.width === activeRect?.width &&
+          prev.activeRect?.height === activeRect?.height &&
+          prev.allRects.length === allRects.length &&
+          prev.allRects.every((r, i) => {
+            const next = allRects[i];
+            return (
+              next !== undefined &&
+              r.value === next.value &&
+              r.left === next.left &&
+              r.top === next.top &&
+              r.width === next.width &&
+              r.height === next.height
+            );
+          })
+        ) {
+          return prev;
+        }
+        return {
+          activeRect,
+          allRects,
+          containerWidth,
+          containerHeight,
+        };
       });
     };
 
-    const rafId = requestAnimationFrame(measure);
+    let rafId = requestAnimationFrame(measure);
+    const scheduleMeasure = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(measure);
+    };
 
     const ro =
       typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(measure)
+        ? new ResizeObserver(scheduleMeasure)
         : null;
     if (ro) {
       ro.observe(list);
@@ -335,7 +364,14 @@ export function useActiveTabGeometry(
 
     const mo =
       typeof MutationObserver !== "undefined"
-        ? new MutationObserver(measure)
+        ? new MutationObserver((records) => {
+            const relevant = records.some(
+              (rec) =>
+                rec.target instanceof Element &&
+                rec.target.matches('[data-slot="tabs-trigger"]'),
+            );
+            if (relevant) scheduleMeasure();
+          })
         : null;
     if (mo) {
       mo.observe(list, {

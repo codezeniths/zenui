@@ -507,12 +507,21 @@ export function PulseArcSpinner({
   const [stepIndex, setStepIndex] = useState(0);
 
   useEffect(() => {
-    if (mode !== "overlay" || !showSteps || !activeSteps.length) return;
+    if (
+      reduceMotion ||
+      mode !== "overlay" ||
+      !showSteps ||
+      activeSteps.length < 2
+    ) {
+      return;
+    }
+    const safeInterval = Math.max(100, stepInterval);
     const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
       setStepIndex((prev) => (prev + 1) % activeSteps.length);
-    }, stepInterval);
+    }, safeInterval);
     return () => clearInterval(interval);
-  }, [activeSteps.length, mode, showSteps, stepInterval]);
+  }, [reduceMotion, activeSteps.length, mode, showSteps, stepInterval]);
 
   if (mode === "inline") {
     const coreSize = Math.max(4, Math.round(size * 0.34));

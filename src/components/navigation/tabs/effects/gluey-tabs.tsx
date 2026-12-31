@@ -184,23 +184,38 @@ export function GlueyTabs({
     rightMv,
   ]);
 
-  const updateSvgPath = () => {
-    const left = leftMv.get();
-    const right = rightMv.get();
-    pathRef.current?.setAttribute(
-      "d",
-      buildGlueyCapsulePath(
-        left,
-        right,
-        pillHeight,
-        targetWidth,
-        preset.maxPinch,
-      ),
-    );
+  const pathRafRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (pathRafRef.current) {
+        cancelAnimationFrame(pathRafRef.current);
+        pathRafRef.current = 0;
+      }
+    };
+  }, []);
+
+  const scheduleSvgPath = () => {
+    if (pathRafRef.current) return;
+    pathRafRef.current = requestAnimationFrame(() => {
+      pathRafRef.current = 0;
+      const left = leftMv.get();
+      const right = rightMv.get();
+      pathRef.current?.setAttribute(
+        "d",
+        buildGlueyCapsulePath(
+          left,
+          right,
+          pillHeight,
+          targetWidth,
+          preset.maxPinch,
+        ),
+      );
+    });
   };
 
-  useMotionValueEvent(leftMv, "change", updateSvgPath);
-  useMotionValueEvent(rightMv, "change", updateSvgPath);
+  useMotionValueEvent(leftMv, "change", scheduleSvgPath);
+  useMotionValueEvent(rightMv, "change", scheduleSvgPath);
 
   const initialPath = buildGlueyCapsulePath(
     targetLeft,

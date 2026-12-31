@@ -30,12 +30,14 @@ export function TextMorph({
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (!words.length) return;
+    if (reduceMotion || words.length < 2) return;
+    const safeInterval = Math.max(100, interval);
     const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
       setIndex((prev) => (prev + 1) % words.length);
-    }, interval);
+    }, safeInterval);
     return () => clearInterval(timer);
-  }, [words.length, interval]);
+  }, [reduceMotion, words.length, interval]);
 
   const chars = useMemo(() => {
     return Array.from(words[index % Math.max(words.length, 1)] ?? "");

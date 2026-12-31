@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ProgressLoaderStatus, ProgressStep } from "../types";
 
@@ -22,6 +22,7 @@ export function useStepProgress({
   onError,
 }: UseStepProgressOptions) {
   const [currentStepIndex, setCurrentStepIndex] = useState(initialStepIndex);
+  const currentStepIndexRef = useRef(initialStepIndex);
   const [status, setStatus] = useState<ProgressLoaderStatus>("loading");
   const [stepProgress, setStepProgressState] = useState<number | undefined>(
     undefined,
@@ -29,6 +30,10 @@ export function useStepProgress({
   const [errorMessage, setErrorMessage] = useState<string | undefined>(
     undefined,
   );
+
+  useEffect(() => {
+    currentStepIndexRef.current = currentStepIndex;
+  }, [currentStepIndex]);
 
   const totalSteps = steps.length;
 
@@ -56,25 +61,29 @@ export function useStepProgress({
   );
 
   const nextStep = useCallback(() => {
-    setCurrentStepIndex((prev) => {
-      const next = prev + 1;
-      if (next >= totalSteps) {
-        setSuccess();
-        return prev;
-      }
-      setStepProgressState(undefined);
-      return next;
-    });
+    const next = currentStepIndexRef.current + 1;
+    if (next >= totalSteps) {
+      setSuccess();
+      return;
+    }
+    currentStepIndexRef.current = next;
+    setCurrentStepIndex(next);
+    setStepProgressState(undefined);
   }, [totalSteps, setSuccess]);
 
   const prevStep = useCallback(() => {
-    setCurrentStepIndex((prev) => Math.max(0, prev - 1));
+    setCurrentStepIndex((prev) => {
+      const next = Math.max(0, prev - 1);
+      currentStepIndexRef.current = next;
+      return next;
+    });
     setStepProgressState(undefined);
   }, []);
 
   const setStep = useCallback(
     (index: number) => {
       const clamped = Math.min(Math.max(0, index), Math.max(0, totalSteps - 1));
+      currentStepIndexRef.current = clamped;
       setCurrentStepIndex(clamped);
       setStepProgressState(undefined);
     },
@@ -96,6 +105,7 @@ export function useStepProgress({
   );
 
   const reset = useCallback(() => {
+    currentStepIndexRef.current = initialStepIndex;
     setCurrentStepIndex(initialStepIndex);
     setStatus("loading");
     setStepProgressState(undefined);
@@ -108,15 +118,14 @@ export function useStepProgress({
     }
 
     const timer = setInterval(() => {
-      setCurrentStepIndex((prev) => {
-        const next = prev + 1;
-        if (next >= totalSteps) {
-          clearInterval(timer);
-          setSuccess();
-          return prev;
-        }
-        return next;
-      });
+      const next = currentStepIndexRef.current + 1;
+      if (next >= totalSteps) {
+        clearInterval(timer);
+        setSuccess();
+        return;
+      }
+      currentStepIndexRef.current = next;
+      setCurrentStepIndex(next);
     }, stepDurationMs);
 
     return () => clearInterval(timer);

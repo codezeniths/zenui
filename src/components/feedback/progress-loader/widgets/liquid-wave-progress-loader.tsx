@@ -193,6 +193,7 @@ export function LiquidWaveProgressLoader({
 
   const levelPercentMV = useMotionValue(clampedValue);
 
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const backGroupRef = useRef<SVGGElement>(null);
   const backPathRef = useRef<SVGPathElement>(null);
   const frontGroupRef = useRef<SVGGElement>(null);
@@ -387,12 +388,15 @@ export function LiquidWaveProgressLoader({
     };
     query?.addEventListener("change", onChange);
 
+    let isVisible = true;
+
     const onVisibility = () => {
-      if (typeof document !== "undefined" && document.hidden && s.raf) {
+      const hidden = typeof document !== "undefined" && document.hidden;
+      if ((hidden || !isVisible) && s.raf) {
         cancelAnimationFrame(s.raf);
         s.raf = 0;
         s.last = 0;
-      } else if (typeof document !== "undefined" && !document.hidden) {
+      } else if (!hidden && isVisible) {
         wake();
       }
     };
@@ -400,10 +404,20 @@ export function LiquidWaveProgressLoader({
       document.addEventListener("visibilitychange", onVisibility);
     }
 
+    const io =
+      typeof IntersectionObserver !== "undefined" && hostRef.current
+        ? new IntersectionObserver(([entry]) => {
+            isVisible = Boolean(entry?.isIntersecting);
+            onVisibility();
+          })
+        : null;
+    if (io && hostRef.current) io.observe(hostRef.current);
+
     wake();
 
     return () => {
       query?.removeEventListener("change", onChange);
+      io?.disconnect();
       if (typeof document !== "undefined") {
         document.removeEventListener("visibilitychange", onVisibility);
       }
@@ -433,7 +447,11 @@ export function LiquidWaveProgressLoader({
 
   return (
     <div
-      ref={ref}
+      ref={(node) => {
+        hostRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      }}
       data-slot="liquid-wave-progress-loader"
       data-variant={variant}
       data-shape={shape}

@@ -37,11 +37,24 @@ export function cardsPlugin(options: CardsPluginOptions = {}): CardsPluginType {
     const slides = emblaApi.slideNodes();
     const progresses = calculateSlideProgresses(emblaApi);
 
-    progresses.forEach(({ slideIndex, slideProgress, pixelDistance }) => {
-      const slideNode = slides[slideIndex];
-      if (!slideNode) return;
+    // Batch layout reads before style writes to avoid per-slide forced reflows.
+    const entries = progresses.map(
+      ({ slideIndex, slideProgress, pixelDistance }) => {
+        const slideNode = slides[slideIndex];
+        if (!slideNode) return null;
+        const target = getSlideTarget(slideNode);
+        const slideWidth =
+          slideProgress < -0.05 || slideProgress > maxVisible
+            ? 0
+            : target.offsetWidth || 300;
+        return { slideNode, target, slideProgress, pixelDistance, slideWidth };
+      },
+    );
 
-      const target = getSlideTarget(slideNode);
+    entries.forEach((entry) => {
+      if (!entry) return;
+      const { slideNode, target, slideProgress, pixelDistance, slideWidth } =
+        entry;
       const absProgress = Math.abs(slideProgress);
       const isPast = slideProgress < -0.05;
 
@@ -68,7 +81,6 @@ export function cardsPlugin(options: CardsPluginOptions = {}): CardsPluginType {
       }
 
       target.style.visibility = "visible";
-      const slideWidth = target.offsetWidth || 300;
       const translateX = -pixelDistance + slideProgress * (slideWidth * 0.08);
       const translateY = -slideProgress * stackOffset;
       const scale = Math.max(0.65, 1 - absProgress * scaleStep);

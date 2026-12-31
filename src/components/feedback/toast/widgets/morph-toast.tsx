@@ -762,6 +762,24 @@ export const MorphToast = memo(function MorphToast({
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  const nextViewRef = useRef(nextView);
+  useEffect(() => {
+    nextViewRef.current = nextView;
+  });
+
+  useEffect(() => {
+    return () => {
+      if (swapCollapseRef.current) {
+        clearTimeout(swapCollapseRef.current);
+        swapCollapseRef.current = null;
+      }
+      if (swapTimerRef.current) {
+        clearTimeout(swapTimerRef.current);
+        swapTimerRef.current = null;
+      }
+    };
+  }, []);
+
   // Refresh collapse-before-swap orchestration when refreshKey changes.
   useEffect(() => {
     if (refreshKey === undefined) {
@@ -782,8 +800,10 @@ export const MorphToast = memo(function MorphToast({
       swapTimerRef.current = null;
     }
 
+    const payload = nextViewRef.current;
+
     if (openRef.current) {
-      pendingRef.current = { key: refreshKey, payload: nextView };
+      pendingRef.current = { key: refreshKey, payload };
       swapCollapseRef.current = setTimeout(() => {
         swapCollapseRef.current = null;
         setIsExpanded(false);
@@ -799,24 +819,12 @@ export const MorphToast = memo(function MorphToast({
     } else {
       pendingRef.current = null;
       const nextKey = refreshKey;
-      const nextPayload = nextView;
       swapTimerRef.current = setTimeout(() => {
         swapTimerRef.current = null;
-        setSwappedState({ key: nextKey, view: nextPayload });
+        setSwappedState({ key: nextKey, view: payload });
       }, 0);
     }
-
-    return () => {
-      if (swapCollapseRef.current) {
-        clearTimeout(swapCollapseRef.current);
-        swapCollapseRef.current = null;
-      }
-      if (swapTimerRef.current) {
-        clearTimeout(swapTimerRef.current);
-        swapTimerRef.current = null;
-      }
-    };
-  }, [refreshKey, nextView]);
+  }, [refreshKey]);
 
   // Autopilot expand / collapse timers.
   useEffect(() => {

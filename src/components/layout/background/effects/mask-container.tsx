@@ -97,23 +97,49 @@ export function MaskContainer({
     const el = containerRef.current;
     if (!el) return;
 
+    let rect = el.getBoundingClientRect();
+    let hovering = false;
+
+    const refreshRect = () => {
+      rect = el.getBoundingClientRect();
+    };
+
+    const handlePointerEnter = () => {
+      refreshRect();
+      hovering = true;
+      setIsHovered(true);
+    };
+
     const handlePointerMove = (event: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
+      if (!hovering) {
+        refreshRect();
+        hovering = true;
+        setIsHovered(true);
+      }
       setPointerPos({
         x: event.clientX - rect.left,
         y: event.clientY - rect.top,
       });
-      setIsHovered(true);
     };
 
     const handlePointerLeave = () => {
+      hovering = false;
       setIsHovered(false);
     };
 
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(refreshRect)
+        : null;
+    ro?.observe(el);
+
+    el.addEventListener("pointerenter", handlePointerEnter);
     el.addEventListener("pointermove", handlePointerMove);
     el.addEventListener("pointerleave", handlePointerLeave);
 
     return () => {
+      ro?.disconnect();
+      el.removeEventListener("pointerenter", handlePointerEnter);
       el.removeEventListener("pointermove", handlePointerMove);
       el.removeEventListener("pointerleave", handlePointerLeave);
     };

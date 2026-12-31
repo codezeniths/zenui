@@ -66,11 +66,9 @@ export function Card(props: CardProps) { return <Typography {...props} />; }`,
   write(
     "consumer.mts",
     `import { Card, type CardProps } from "@codezeniths/zenui/card";
-import { Glow } from "@codezeniths/zenui/card/effects/glow";
-import { Glow as Qualified } from "@codezeniths/zenui/panels/card/effects/glow";
-import { CardCount } from "@codezeniths/zenui/panels/card/widgets/count";
+import { Glow } from "@codezeniths/zenui/card/glow";
+import { CardCount } from "@codezeniths/zenui/card/count";
 import { Typography } from "@codezeniths/zenui/typography";
-Qualified();
 CardCount();
 const props: CardProps = { text: "ok" };
 Card(props);
@@ -78,6 +76,10 @@ Typography(props);
 Glow();
 // @ts-expect-error text is required
 Card({});
+// @ts-expect-error tier-qualified paths are no longer exported
+import "@codezeniths/zenui/card/effects/glow";
+// @ts-expect-error domain-qualified paths are no longer exported
+import "@codezeniths/zenui/panels/card/effects/glow";
 // @ts-expect-error implementation files are private
 import "@codezeniths/zenui/components/panels/card/card";`,
   );
@@ -96,6 +98,13 @@ import "@codezeniths/zenui/components/panels/card/card";`,
     "--noUncheckedSideEffectImports",
     "consumer.mts",
   );
+
+  write(
+    "src/components/panels/card/widgets/glow.tsx",
+    "export function DuplicateGlow() { return <i />; }",
+  );
+  assert.throws(generateExports, /Duplicate public entry: \.\/card\/glow/);
+  rmSync(join(cwd, "src/components/panels/card/widgets/glow.tsx"));
 
   write(
     "src/components/primitives/card/index.ts",

@@ -301,16 +301,45 @@ function DotMatrix({
     [center],
   );
 
+  const [isVisible, setIsVisible] = useState(true);
+  const [isTabVisible, setIsTabVisible] = useState(true);
+  const canvasWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = canvasWrapRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => {
+      setIsVisible(Boolean(entry?.isIntersecting));
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVis = () => setIsTabVisible(!document.hidden);
+    onVis();
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  const shouldAnimate = !reducedMotion && isVisible && isTabVisible;
+
   return (
-    <Canvas className="absolute inset-0 size-full">
-      <ShaderPlane
-        source={source}
-        uniforms={uniforms}
-        replayKey={replayKey}
-        maxFps={60}
-        reducedMotion={reducedMotion}
-      />
-    </Canvas>
+    <div ref={canvasWrapRef} className="absolute inset-0 size-full">
+      <Canvas
+        frameloop={shouldAnimate ? "always" : "demand"}
+        className="size-full"
+      >
+        <ShaderPlane
+          source={source}
+          uniforms={uniforms}
+          replayKey={replayKey}
+          maxFps={60}
+          reducedMotion={reducedMotion}
+        />
+      </Canvas>
+    </div>
   );
 }
 
@@ -374,16 +403,13 @@ function ShaderPlane({
   maxFps = 60,
   reducedMotion,
 }: ShaderPlaneProps) {
-  const { size, gl } = useThree();
+  const { size, gl, invalidate } = useThree();
   const meshRef = useRef<THREE.Mesh>(null);
   const startTimeRef = useRef<number | null>(null);
   const lastFrameTimeRef = useRef(0);
   const uniformsRef = useRef(uniforms);
+  const uniformsDirtyRef = useRef(true);
   const dpr = typeof gl?.getPixelRatio === "function" ? gl.getPixelRatio() : 1;
-
-  useEffect(() => {
-    uniformsRef.current = uniforms;
-  }, [uniforms]);
 
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
@@ -412,13 +438,33 @@ function ShaderPlane({
       transparent: true,
       blending: THREE.NormalBlending,
     });
-    // Recreate only when shader source or canvas geometry changes.
+    // Only recompile when shader source changes; resize & uniform values update in place.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, size.width, size.height, dpr, reducedMotion]);
+  }, [source]);
+
+  const resolutionRef = useRef({
+    width: size.width * dpr,
+    height: size.height * dpr,
+  });
+  const resolutionDirtyRef = useRef(true);
+
+  useEffect(() => {
+    resolutionRef.current.width = size.width * dpr;
+    resolutionRef.current.height = size.height * dpr;
+    resolutionDirtyRef.current = true;
+    if (typeof invalidate === "function") invalidate();
+  }, [size.width, size.height, dpr, invalidate]);
+
+  useEffect(() => {
+    uniformsRef.current = uniforms;
+    uniformsDirtyRef.current = true;
+    if (typeof invalidate === "function") invalidate();
+  }, [uniforms, reducedMotion, invalidate]);
 
   useEffect(() => {
     startTimeRef.current = null;
-  }, [replayKey]);
+    if (typeof invalidate === "function") invalidate();
+  }, [replayKey, invalidate]);
 
   useEffect(() => {
     return () => {
@@ -429,29 +475,49 @@ function ShaderPlane({
   useFrame(({ clock }) => {
     if (!meshRef.current) return;
     const shaderMaterial = meshRef.current.material as THREE.ShaderMaterial;
-    const latest = uniformsRef.current;
-    const uColors = shaderMaterial.uniforms.u_colors;
-    if (uColors && latest.u_colors) {
-      uColors.value = (latest.u_colors.value as number[][]).map((v) =>
-        new THREE.Vector3().fromArray(v),
-      );
+
+    if (resolutionDirtyRef.current) {
+      resolutionDirtyRef.current = false;
+      const res = shaderMaterial.uniforms.u_resolution?.value as
+        THREE.Vector2 | undefined;
+      res?.set(resolutionRef.current.width, resolutionRef.current.height);
     }
-    const uDot = shaderMaterial.uniforms.u_dot_size;
-    if (uDot && latest.u_dot_size) {
-      uDot.value = latest.u_dot_size.value;
+
+    if (uniformsDirtyRef.current) {
+      uniformsDirtyRef.current = false;
+      const latest = uniformsRef.current;
+      const uColors = shaderMaterial.uniforms.u_colors;
+      if (uColors && latest.u_colors) {
+        const incoming = latest.u_colors.value as number[][];
+        const existing = uColors.value as THREE.Vector3[];
+        if (existing.length === incoming.length) {
+          for (let i = 0; i < incoming.length; i++) {
+            const tuple = incoming[i];
+            const vec = existing[i];
+            if (tuple && vec) vec.fromArray(tuple);
+          }
+        } else {
+          uColors.value = incoming.map((v) => new THREE.Vector3().fromArray(v));
+        }
+      }
+      const uDot = shaderMaterial.uniforms.u_dot_size;
+      if (uDot && latest.u_dot_size) uDot.value = latest.u_dot_size.value;
+      const uTotal = shaderMaterial.uniforms.u_total_size;
+      if (uTotal && latest.u_total_size) {
+        uTotal.value = latest.u_total_size.value;
+      }
+      const uSpeed = shaderMaterial.uniforms.u_animation_speed;
+      if (uSpeed && latest.u_animation_speed) {
+        uSpeed.value = latest.u_animation_speed.value;
+      }
+      const uOp = shaderMaterial.uniforms.u_opacities;
+      if (uOp && latest.u_opacities) uOp.value = latest.u_opacities.value;
+      const uTime = shaderMaterial.uniforms.u_time;
+      if (reducedMotion && uTime) {
+        uTime.value = REDUCED_MOTION_TIME;
+      }
     }
-    const uTotal = shaderMaterial.uniforms.u_total_size;
-    if (uTotal && latest.u_total_size) {
-      uTotal.value = latest.u_total_size.value;
-    }
-    const uSpeed = shaderMaterial.uniforms.u_animation_speed;
-    if (uSpeed && latest.u_animation_speed) {
-      uSpeed.value = latest.u_animation_speed.value;
-    }
-    const uOp = shaderMaterial.uniforms.u_opacities;
-    if (uOp && latest.u_opacities) {
-      uOp.value = latest.u_opacities.value;
-    }
+
     if (reducedMotion) return;
     const elapsed = clock.getElapsedTime();
     if (startTimeRef.current === null) {

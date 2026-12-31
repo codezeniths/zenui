@@ -105,6 +105,40 @@ export function PhoneInput({
     );
   }, [countries, activeCountry]);
 
+  const countryItems = useMemo(
+    () =>
+      countries.map((c) => (
+        <SelectItem key={c.code} value={c.code} className="text-xs">
+          <div className="flex w-full min-w-0 items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2">
+              <Typography<"span">
+                as="span"
+                variant="unstyled"
+                className="shrink-0 text-sm leading-none"
+              >
+                {getCountryFlag(c.code)}
+              </Typography>
+              <Typography<"span">
+                as="span"
+                variant="unstyled"
+                className="truncate leading-none"
+              >
+                {c.name}
+              </Typography>
+            </div>
+            <Typography<"span">
+              as="span"
+              variant="unstyled"
+              className="text-popover-foreground-muted shrink-0 font-mono text-xs leading-none tabular-nums"
+            >
+              {c.dialCode}
+            </Typography>
+          </div>
+        </SelectItem>
+      )),
+    [countries],
+  );
+
   return (
     <div
       data-slot="phone-input"
@@ -147,35 +181,7 @@ export function PhoneInput({
           </SelectValue>
         </SelectTrigger>
         <SelectContent position="popper" className="zen-phone-input-content">
-          {countries.map((c) => (
-            <SelectItem key={c.code} value={c.code} className="text-xs">
-              <div className="flex w-full min-w-0 items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-2">
-                  <Typography<"span">
-                    as="span"
-                    variant="unstyled"
-                    className="shrink-0 text-sm leading-none"
-                  >
-                    {getCountryFlag(c.code)}
-                  </Typography>
-                  <Typography<"span">
-                    as="span"
-                    variant="unstyled"
-                    className="truncate leading-none"
-                  >
-                    {c.name}
-                  </Typography>
-                </div>
-                <Typography<"span">
-                  as="span"
-                  variant="unstyled"
-                  className="text-popover-foreground-muted shrink-0 font-mono text-xs leading-none tabular-nums"
-                >
-                  {c.dialCode}
-                </Typography>
-              </div>
-            </SelectItem>
-          ))}
+          {countryItems}
         </SelectContent>
       </Select>
 

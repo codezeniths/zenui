@@ -53,7 +53,7 @@ export function Toaster({
             <AlertCircle className="text-destructive-ink size-5 shrink-0" />
           ),
           loading: (
-            <Loader2 className="text-primary-ink size-5 shrink-0 animate-spin" />
+            <Loader2 className="text-primary-ink size-5 shrink-0 animate-spin motion-reduce:animate-none" />
           ),
         }}
         style={

@@ -954,7 +954,7 @@ export function ToolDock({
     () => defaultValue ?? leaves[0]?.id ?? "",
   );
   const current = value ?? innerValue;
-  const [choices, setChoices] = useState<Record<string, string>>({});
+  const [choices, setChoices] = useState<Map<string, string>>(() => new Map());
   const [jump, setJump] = useState(false);
   const [innerEdge, setInnerEdge] = useState<DockEdge>(defaultEdge);
   const edge = controlledEdge ?? innerEdge;
@@ -1016,7 +1016,12 @@ export function ToolDock({
       setInnerValue(id);
       const parent = parentOf.get(id);
       if (parent) {
-        setChoices((c) => ({ ...c, [parent]: id }));
+        setChoices((c) => {
+          if (c.get(parent) === id) return c;
+          const next = new Map(c);
+          next.set(parent, id);
+          return next;
+        });
       }
       if (id !== current) {
         onValueChange?.(id);
@@ -1371,7 +1376,7 @@ export function ToolDock({
           />
           {tools.map((tool, index) => (
             <ToolSlot
-              choice={choices[tool.id]}
+              choice={choices.get(tool.id)}
               current={current}
               edge={edge}
               flyout={{

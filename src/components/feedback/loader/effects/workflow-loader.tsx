@@ -1301,9 +1301,11 @@ export function WorkflowLoader({
     ) {
       return;
     }
+    const safeInterval = Math.max(100, stepInterval);
     const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
       setStepIndex((prev) => (prev + 1) % resolvedSteps.length);
-    }, stepInterval);
+    }, safeInterval);
     return () => clearInterval(interval);
   }, [reduceMotion, mode, showSteps, resolvedSteps.length, stepInterval]);
 

@@ -83,6 +83,7 @@ export function FluidThemeToggle({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const simRef = useRef<FluidSimulation | null>(null);
   const pipelineRef = useRef<FluidPipeline | null>(null);
+  const wakeRef = useRef<(() => void) | null>(null);
   const targetProgressRef = useRef(isDark ? 1 : 0);
   const snapActiveUntilRef = useRef(0);
 
@@ -133,6 +134,7 @@ export function FluidThemeToggle({
         : null;
     themeObserver?.observe(document.documentElement, {
       attributes: true,
+      attributeFilter: ["class", `${"data"}-theme`, "style"],
     });
 
     // Cache layout geometry outside the animation frame loop
@@ -171,19 +173,57 @@ export function FluidThemeToggle({
 
     let rafId = 0;
     let contextLost = false;
+    let isVisible = true;
     let prevTime = performance.now();
     let themeProgress = targetProgressRef.current;
     let isHovered = false;
     let fluidAlpha = 0;
+    let quadUploaded = false;
     const ptr = { x: -999, y: -999, active: false };
+
+    const scheduleFrame = () => {
+      if (contextLost || !isVisible || document.hidden || rafId) return;
+      prevTime = performance.now();
+      rafId = requestAnimationFrame(loop);
+    };
+    wakeRef.current = scheduleFrame;
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
       contextLost = true;
-      cancelAnimationFrame(rafId);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
     };
 
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        scheduleFrame();
+      }
+    };
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(([entry]) => {
+            isVisible = Boolean(entry?.isIntersecting);
+            if (isVisible) {
+              scheduleFrame();
+            } else if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = 0;
+            }
+          })
+        : null;
+    io?.observe(btn);
+
     const onWindowPointerMove = (e: PointerEvent) => {
+      if (!isVisible || document.hidden) return;
       const cRect = canvas.getBoundingClientRect();
       const px = e.clientX - cRect.left;
       const py = e.clientY - cRect.top;
@@ -203,10 +243,12 @@ export function FluidThemeToggle({
         ptr.x = px;
         ptr.y = py;
         ptr.active = true;
+        scheduleFrame();
       } else if (isHovered) {
         isHovered = false;
         ptr.active = false;
         sim.snap(false);
+        scheduleFrame();
       }
     };
 
@@ -215,10 +257,12 @@ export function FluidThemeToggle({
         isHovered = false;
         ptr.active = false;
         sim.snap(false);
+        scheduleFrame();
       }
     };
 
     canvas.addEventListener("webglcontextlost", onContextLost);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("pointermove", onWindowPointerMove, {
       passive: true,
     });
@@ -226,7 +270,8 @@ export function FluidThemeToggle({
     window.addEventListener("blur", onWindowPointerLeave);
 
     const loop = (now: number) => {
-      if (contextLost) return;
+      rafId = 0;
+      if (contextLost || !isVisible || document.hidden) return;
       const dt = Math.min(0.033, (now - prevTime) / 1000);
       prevTime = now;
 
@@ -244,7 +289,10 @@ export function FluidThemeToggle({
       if (fluidAlpha < 0.005) {
         if (canvas.style.opacity !== "0") canvas.style.opacity = "0";
         if (!isHovered && !isSnapping) {
-          rafId = requestAnimationFrame(loop);
+          // Stop scheduling idle frames until pointer proximity, toggle, or theme change restarts us.
+          if (Math.abs(targetProgressRef.current - themeProgress) > 0.005) {
+            scheduleFrame();
+          }
           return;
         }
       } else {
@@ -352,20 +400,26 @@ export function FluidThemeToggle({
       gl.uniform2f(uniforms.uMoundR, 0, 0);
       gl.uniform1f(uniforms.uLean, 0);
 
-      quadData.set([-1, -1, 1, -1, -1, 1, 1, 1]);
-      gl.bufferData(gl.ARRAY_BUFFER, quadData, gl.DYNAMIC_DRAW);
+      if (!quadUploaded) {
+        quadData.set([-1, -1, 1, -1, -1, 1, 1, 1]);
+        gl.bufferData(gl.ARRAY_BUFFER, quadData, gl.STATIC_DRAW);
+        quadUploaded = true;
+      }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      rafId = requestAnimationFrame(loop);
+      scheduleFrame();
     };
 
-    rafId = requestAnimationFrame(loop);
+    scheduleFrame();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      wakeRef.current = null;
+      if (rafId) cancelAnimationFrame(rafId);
       themeObserver?.disconnect();
       ro?.disconnect();
+      io?.disconnect();
       canvas.removeEventListener("webglcontextlost", onContextLost);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("pointermove", onWindowPointerMove);
       window.removeEventListener("pointerleave", onWindowPointerLeave);
       window.removeEventListener("blur", onWindowPointerLeave);
@@ -382,6 +436,7 @@ export function FluidThemeToggle({
     if (!prefersReducedMotion) {
       simRef.current?.snap(true);
       snapActiveUntilRef.current = performance.now() + 1200;
+      wakeRef.current?.();
     }
 
     const nextDark = !isDark;

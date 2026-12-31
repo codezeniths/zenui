@@ -244,27 +244,59 @@ function SpotlightCanvas({
     });
     resizeObserver.observe(canvas);
 
-    const colorTimer = window.setInterval(() => {
-      const next = resolvePalette();
-      if (next.join("|") !== palette.join("|")) {
-        palette = next;
-        if (reducedMotion) draw(10);
-      }
-    }, 500);
+    let isVisible = true;
 
-    if (!reducedMotion) {
-      const tick = (now: number) => {
-        if (!startTime) startTime = now;
-        draw((now - startTime) / 1000);
-        raf = requestAnimationFrame(tick);
-      };
+    const mo =
+      typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            const next = resolvePalette();
+            if (next.join("|") !== palette.join("|")) {
+              palette = next;
+              if (reducedMotion) draw(10);
+            }
+          })
+        : null;
+    mo?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", `${"data"}-theme`],
+    });
+
+    const tick = (now: number) => {
+      raf = 0;
+      if (!isVisible || document.hidden) return;
+      if (!startTime) startTime = now;
+      draw((now - startTime) / 1000);
       raf = requestAnimationFrame(tick);
-    }
+    };
+
+    const syncRunning = () => {
+      if (reducedMotion) return;
+      if (isVisible && !document.hidden) {
+        if (!raf) raf = requestAnimationFrame(tick);
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(([entry]) => {
+            isVisible = Boolean(entry?.isIntersecting);
+            syncRunning();
+          })
+        : null;
+    io?.observe(canvas);
+
+    document.addEventListener("visibilitychange", syncRunning);
+    syncRunning();
 
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
       resizeObserver.disconnect();
-      window.clearInterval(colorTimer);
+      io?.disconnect();
+      mo?.disconnect();
+      document.removeEventListener("visibilitychange", syncRunning);
     };
   }, [
     tone,

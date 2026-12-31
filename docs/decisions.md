@@ -94,3 +94,9 @@ Keep the eight existing domains (`primitives`, `panels`, `fields`, `controls`, `
 - Added `speed` presets (`fast | balanced | slow`, default `balanced`) to both `FloatingDock` and `CollapsibleDock`; `fast` preserves the original `{ mass: 0.1, stiffness: 150, damping: 12 }` spring curve verbatim.
 - Rebuilt `floating-dock.stories.tsx` and added `collapsible-dock.stories.tsx` as single-stage `BackgroundEffectStage` workbenches with orientation, alignment/expand-side, tooltip-side, and speed controls.
 - Regenerated titles and package exports (`bun run generate:titles`, `bun run generate:exports`).
+
+## Flat per-file package exports (2026-12-31)
+
+- Switched effect and widget public entry points from dual domain-/tier-qualified paths (`./<domain>/<slug>/{effects,widgets}/<name>` and `./<slug>/{effects,widgets}/<name>`) to single flat per-file subpaths (`./<slug>/<name>`, e.g., `@codezeniths/zenui/button/shimmer-button`, `@codezeniths/zenui/button/hold-button`).
+- Base barrels (`@codezeniths/zenui/<slug>`) remain strictly pure (zero effect/widget re-exports) to preserve React Server Component boundaries, zero heavy-dependency leakage (`motion`, `three`, `@react-three/fiber`), and optimal dev/HMR/test startup.
+- Updated `scripts/generate-exports.mjs` to reject duplicate filenames across `effects/` and `widgets/` within the same component, plus `scripts/test-exports.mjs`, `agents/components.md`, `docs/consuming.md`, and `docs/components.md`.

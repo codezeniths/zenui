@@ -10,7 +10,7 @@ This entry loads Tailwind, tw-animate-css, shared tokens, base styles and compon
 
 ## Component imports
 
-Import each family from its own package subpath. For example, a future Card would use `import { Card, type CardProps } from "@codezeniths/zenui/card"`. Optional effects use `@codezeniths/zenui/card/effects/glow`. See the [component guide](../agents/components.md).
+Import each family from its own package subpath. For example, Card uses `import { Card, type CardProps } from "@codezeniths/zenui/card"`. Optional effects and widgets use flat per-file subpaths without the domain or tier segment, such as `@codezeniths/zenui/card/border-beam` and `@codezeniths/zenui/card/card-flip`. See the [component guide](../agents/components.md) and [component reference](./components.md).
 
 ## Adding component styles
 

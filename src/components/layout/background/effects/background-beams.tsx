@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useId } from "react";
+import { memo, useEffect, useId, useRef } from "react";
 import type { ComponentProps } from "react";
 
 import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
@@ -198,7 +198,38 @@ export const BackgroundBeams = memo(function BackgroundBeams({
   ...props
 }: BackgroundBeamsProps) {
   const uid = useId().replace(/:/g, "");
+  const svgRef = useRef<SVGSVGElement>(null);
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || prefersReducedMotion) return;
+
+    let visible = true;
+    const sync = () => {
+      if (visible && !document.hidden) {
+        svg.unpauseAnimations?.();
+      } else {
+        svg.pauseAnimations?.();
+      }
+    };
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(([entry]) => {
+            visible = Boolean(entry?.isIntersecting);
+            sync();
+          })
+        : null;
+    io?.observe(svg);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+
+    return () => {
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [prefersReducedMotion]);
 
   const palette = BEAM_PALETTES[variant] ?? BEAM_PALETTES.default;
   const resolvedFrom = colorFrom ?? palette.from;
@@ -223,6 +254,7 @@ export const BackgroundBeams = memo(function BackgroundBeams({
       {...props}
     >
       <svg
+        ref={svgRef}
         className="z-base pointer-events-none absolute size-full"
         width="100%"
         height="100%"

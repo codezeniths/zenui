@@ -661,16 +661,30 @@ export function RetroGrid({
     };
 
     const resizeCanvas = () => {
-      currentWidth = Math.floor(container.clientWidth);
-      currentHeight = Math.floor(container.clientHeight);
-      if (currentWidth === 0 || currentHeight === 0 || !gl) return;
+      const nextWidth = Math.floor(container.clientWidth);
+      const nextHeight = Math.floor(container.clientHeight);
+      if (nextWidth === 0 || nextHeight === 0 || !gl) return;
 
-      currentDevicePixelRatio = Math.min(
+      const nextDpr = Math.min(
         window.devicePixelRatio || 1,
         MAX_DEVICE_PIXEL_RATIO,
       );
-      canvas.width = Math.floor(currentWidth * currentDevicePixelRatio);
-      canvas.height = Math.floor(currentHeight * currentDevicePixelRatio);
+      const targetCanvasW = Math.floor(nextWidth * nextDpr);
+      const targetCanvasH = Math.floor(nextHeight * nextDpr);
+      if (
+        nextWidth === currentWidth &&
+        nextHeight === currentHeight &&
+        canvas.width === targetCanvasW &&
+        canvas.height === targetCanvasH
+      ) {
+        return;
+      }
+
+      currentWidth = nextWidth;
+      currentHeight = nextHeight;
+      currentDevicePixelRatio = nextDpr;
+      canvas.width = targetCanvasW;
+      canvas.height = targetCanvasH;
       canvas.style.width = `${currentWidth}px`;
       canvas.style.height = `${currentHeight}px`;
       gl.viewport(0, 0, canvas.width, canvas.height);

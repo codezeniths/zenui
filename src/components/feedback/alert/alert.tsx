@@ -103,13 +103,19 @@ export function Alert({
   const [isHovered, setIsHovered] = React.useState(false);
   const remainingTimeRef = React.useRef<number | undefined>(duration);
   const startTimeRef = React.useRef<number | null>(null);
+  const onDismissRef = React.useRef(onDismiss);
+  const hasAutoDismiss = Boolean(duration && onDismiss);
+
+  React.useEffect(() => {
+    onDismissRef.current = onDismiss;
+  });
 
   React.useEffect(() => {
     remainingTimeRef.current = duration;
   }, [duration]);
 
   React.useEffect(() => {
-    if (!duration || !onDismiss) return;
+    if (!hasAutoDismiss || !duration) return;
 
     if (isHovered && pauseOnHover) {
       if (startTimeRef.current !== null) {
@@ -125,11 +131,22 @@ export function Alert({
 
     startTimeRef.current = Date.now();
     const timeout = setTimeout(() => {
-      onDismiss();
+      startTimeRef.current = null;
+      onDismissRef.current?.();
     }, remainingTimeRef.current ?? duration);
 
-    return () => clearTimeout(timeout);
-  }, [duration, onDismiss, isHovered, pauseOnHover]);
+    return () => {
+      clearTimeout(timeout);
+      if (startTimeRef.current !== null) {
+        const elapsed = Date.now() - startTimeRef.current;
+        remainingTimeRef.current = Math.max(
+          0,
+          (remainingTimeRef.current ?? duration) - elapsed,
+        );
+        startTimeRef.current = null;
+      }
+    };
+  }, [duration, hasAutoDismiss, isHovered, pauseOnHover]);
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
     setIsHovered(true);

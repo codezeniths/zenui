@@ -34,12 +34,21 @@ export function cubePlugin(options: CubePluginOptions = {}): CubePluginType {
     const progresses = calculateSlideProgresses(emblaApi);
     let cubeSize = 300;
 
-    progresses.forEach(({ slideIndex, pixelDistance }) => {
+    const entries = progresses.map(({ slideIndex, pixelDistance }) => {
       const slideNode = slides[slideIndex];
-      if (!slideNode) return;
-
+      if (!slideNode) return null;
       const target = getSlideTarget(slideNode);
-      const size = target.offsetWidth || 300;
+      return {
+        slideNode,
+        target,
+        pixelDistance,
+        size: target.offsetWidth || 300,
+      };
+    });
+
+    entries.forEach((entry) => {
+      if (!entry) return;
+      const { slideNode, target, pixelDistance, size } = entry;
       cubeSize = size;
 
       const slideProgress = pixelDistance / size;

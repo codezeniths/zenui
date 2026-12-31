@@ -363,6 +363,8 @@ function createFluid(gl: WebGL2RenderingContext): Fluid | null {
     const tex = gl.createTexture();
     const fbo = gl.createFramebuffer();
     if (!tex || !fbo) {
+      if (tex) gl.deleteTexture(tex);
+      if (fbo) gl.deleteFramebuffer(fbo);
       throw new Error("Failed to allocate WebGL render target");
     }
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -389,6 +391,11 @@ function createFluid(gl: WebGL2RenderingContext): Fluid | null {
       tex,
       0,
     );
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      gl.deleteTexture(tex);
+      gl.deleteFramebuffer(fbo);
+      throw new Error("WebGL framebuffer incomplete");
+    }
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -611,6 +618,7 @@ function createFluid(gl: WebGL2RenderingContext): Fluid | null {
       blit(null, canvasW, canvasH);
     },
     destroy() {
+      if (gl.isContextLost()) return;
       free();
       gl.deleteTexture(mask);
       gl.deleteBuffer(quad);

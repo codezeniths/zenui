@@ -45,7 +45,9 @@ export function Textarea({
   const [charCount, setCharCount] = useState(initialCount);
 
   const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
-    setCharCount(e.target.value.length);
+    if (value === undefined && (showCount || maxLength !== undefined)) {
+      setCharCount(e.target.value.length);
+    }
     onChange?.(e);
   };
 

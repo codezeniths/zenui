@@ -189,6 +189,7 @@ export function useSearchAutocomplete({
     inputRef.current?.focus();
   };
 
+  const historySeqRef = useRef(0);
   const saveToHistory = useCallback((submittedQuery: string) => {
     const trimmed = submittedQuery.trim();
     if (!trimmed) return;
@@ -197,10 +198,11 @@ export function useSearchAutocomplete({
       const filtered = prev.filter(
         (item) => item.query.toLowerCase() !== trimmed.toLowerCase(),
       );
-      return [{ id: `h-${Date.now()}`, query: trimmed }, ...filtered].slice(
-        0,
-        10,
-      );
+      historySeqRef.current += 1;
+      return [
+        { id: `h-${Date.now()}-${historySeqRef.current}`, query: trimmed },
+        ...filtered,
+      ].slice(0, 10);
     });
   }, []);
 

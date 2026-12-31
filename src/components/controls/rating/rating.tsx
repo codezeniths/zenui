@@ -150,7 +150,6 @@ export function RatingItems({ className }: { className?: string }) {
     setValue,
     setHoverValue,
     onHover,
-    onChange,
   } = ctx;
 
   const handlePointerMove = (
@@ -158,15 +157,15 @@ export function RatingItems({ className }: { className?: string }) {
     itemIndex: number,
   ) => {
     if (readOnly || disabled) return;
+    let hoveredVal = itemIndex;
     if (precision === 0.5) {
       const rect = e.currentTarget.getBoundingClientRect();
       const isHalf = e.clientX - rect.left < rect.width / 2;
-      const hoveredVal = isHalf ? itemIndex - 0.5 : itemIndex;
+      hoveredVal = isHalf ? itemIndex - 0.5 : itemIndex;
+    }
+    if (hoveredVal !== displayValue) {
       setHoverValue(hoveredVal);
       onHover?.(hoveredVal);
-    } else {
-      setHoverValue(itemIndex);
-      onHover?.(itemIndex);
     }
   };
 
@@ -180,7 +179,6 @@ export function RatingItems({ className }: { className?: string }) {
     }
     const newVal = value === clickedVal ? 0 : clickedVal;
     setValue(newVal);
-    onChange?.(newVal);
   };
 
   return (

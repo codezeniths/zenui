@@ -3,6 +3,29 @@ import { Slot } from "@radix-ui/react-slot";
 import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
 
+const SAFE_URL_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
+
+function sanitizeHref(href: string | undefined): string | undefined {
+  if (!href) return href;
+  const trimmed = href.trim();
+  if (!trimmed) return undefined;
+  if (
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("./") ||
+    trimmed.startsWith("../") ||
+    trimmed.startsWith("#") ||
+    trimmed.startsWith("?")
+  ) {
+    return href;
+  }
+  try {
+    const parsed = new URL(trimmed, "https://example.invalid");
+    return SAFE_URL_PROTOCOLS.has(parsed.protocol) ? href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 import type {
   NavActionsProps,
   NavBrandProps,
@@ -117,7 +140,7 @@ export function NavItem({
         data-slot="nav-item"
         data-active={active}
         aria-current={active ? "page" : undefined}
-        href={href}
+        href={sanitizeHref(href)}
         className={classes}
         {...props}
       >
