@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { Children, type ReactNode, useEffect, useState } from "react";
+import { Children, type ReactNode, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 
 import { Typography, type TypographyOwnProps } from "../typography";
@@ -121,6 +121,18 @@ export function VideoText({
   void _unusedAs;
   const prefersReducedMotion = useReducedMotion();
   const resolvedFontFamily = resolveMaskFontFamily(fontFamily, family);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const shouldAutoPlay = prefersReducedMotion ? false : autoPlay;
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (shouldAutoPlay) {
+      void el.play()?.catch(() => undefined);
+    } else {
+      el.pause();
+    }
+  }, [shouldAutoPlay, src]);
 
   const [svgMask, setSvgMask] = useState("");
   const content =
@@ -185,8 +197,10 @@ export function VideoText({
           aria-hidden="true"
         >
           <video
+            key={src}
+            ref={videoRef}
             className="size-full object-cover"
-            autoPlay={prefersReducedMotion ? false : autoPlay}
+            autoPlay={shouldAutoPlay}
             muted={muted}
             loop={loop}
             preload={preload}

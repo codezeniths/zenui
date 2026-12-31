@@ -1,8 +1,10 @@
 import {
   BACKGROUND_STAGE_PARAMETERS,
   BackgroundEffectDivider,
+  BackgroundEffectField,
   BackgroundEffectStage,
   BackgroundEffectTabs,
+  BackgroundEffectToggle,
 } from "#storybook/kit";
 import {
   Compass,
@@ -13,7 +15,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
@@ -104,10 +106,30 @@ function CollapsibleDockWorkbench() {
   const [expandSide, setExpandSide] =
     useState<CollapsibleDockExpandSide>("top");
   const [speed, setSpeed] = useState<DockSpeed>("balanced");
+  const [open, setOpen] = useState(false);
+  const replayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (replayTimerRef.current !== null) clearTimeout(replayTimerRef.current);
+    },
+    [],
+  );
 
   const handleOrientationChange = (next: DockOrientation) => {
     setOrientation(next);
     setExpandSide(next === "horizontal" ? "right" : "top");
+  };
+
+  const handleSpeedChange = (next: DockSpeed) => {
+    setSpeed(next);
+    if (!open) return;
+    if (replayTimerRef.current !== null) clearTimeout(replayTimerRef.current);
+    setOpen(false);
+    replayTimerRef.current = setTimeout(() => {
+      replayTimerRef.current = null;
+      setOpen(true);
+    }, 260);
   };
 
   return (
@@ -134,8 +156,14 @@ function CollapsibleDockWorkbench() {
             label="Speed"
             value={speed}
             options={SPEED_OPTIONS}
-            onValueChange={setSpeed}
+            onValueChange={handleSpeedChange}
           />
+          <BackgroundEffectDivider />
+          <BackgroundEffectField label="State">
+            <BackgroundEffectToggle pressed={open} onPressedChange={setOpen}>
+              Expanded
+            </BackgroundEffectToggle>
+          </BackgroundEffectField>
         </>
       }
     >
@@ -150,6 +178,8 @@ function CollapsibleDockWorkbench() {
           orientation={orientation}
           expandSide={expandSide}
           speed={speed}
+          open={open}
+          onOpenChange={setOpen}
         />
       </div>
     </BackgroundEffectStage>

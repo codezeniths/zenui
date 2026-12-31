@@ -1,31 +1,131 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { RotateCcw } from "lucide-react";
+import { useState } from "react";
 
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Section, Stage } from "#storybook/kit";
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
+import { Badge } from "#components/primitives/badge";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
+import { Typography } from "#components/primitives/typography";
 
 import { SlideToConfirm } from "../../widgets/slide-to-confirm";
+
+type ResetMode = "1500" | "2600" | "never";
+type OutcomeChoice = "instant" | "async" | "reject";
+
+const RESET_OPTIONS = [
+  { value: "1500", label: "1.5s" },
+  { value: "2600", label: "2.6s" },
+  { value: "never", label: "Stay done" },
+] as const satisfies ReadonlyArray<{ value: ResetMode; label: string }>;
+
+const OUTCOME_OPTIONS = [
+  { value: "instant", label: "Instant" },
+  { value: "async", label: "Async (1s)" },
+  { value: "reject", label: "Reject" },
+] as const satisfies ReadonlyArray<{ value: OutcomeChoice; label: string }>;
+
+function SlideToConfirmWorkbench() {
+  const [resetMode, setResetMode] = useState<ResetMode>("2600");
+  const [outcome, setOutcome] = useState<OutcomeChoice>("instant");
+  const [disabled, setDisabled] = useState(false);
+  const [lastEvent, setLastEvent] = useState("Ready");
+  const [round, setRound] = useState(0);
+
+  const resetAfter = resetMode === "never" ? null : Number(resetMode);
+
+  const handleConfirm = async () => {
+    if (outcome === "async") {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    } else if (outcome === "reject") {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      setLastEvent("Rejected — returned");
+      throw new Error("Simulated failure");
+    }
+    setLastEvent("Cache flushed");
+  };
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-10 sm:p-16"
+      controls={
+        <>
+          <BackgroundEffectTabs<ResetMode>
+            label="Reset delay"
+            value={resetMode}
+            options={RESET_OPTIONS}
+            onValueChange={setResetMode}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs<OutcomeChoice>
+            label="Outcome"
+            value={outcome}
+            options={OUTCOME_OPTIONS}
+            onValueChange={setOutcome}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectField label="Options">
+            <BackgroundEffectToggle
+              pressed={disabled}
+              onPressedChange={setDisabled}
+            >
+              Disabled
+            </BackgroundEffectToggle>
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              onClick={() => {
+                setLastEvent("Ready");
+                setRound((prev) => prev + 1);
+              }}
+            >
+              <RotateCcw aria-hidden="true" className="size-3.5" />
+              Reset
+            </Button>
+          </BackgroundEffectField>
+        </>
+      }
+    >
+      <div className="flex w-full max-w-sm flex-col items-center gap-4">
+        <SlideToConfirm
+          key={round}
+          label="Slide to flush cache"
+          confirmingLabel="Flushing..."
+          doneLabel="Cache flushed"
+          resetAfter={resetAfter}
+          disabled={disabled}
+          onConfirm={handleConfirm}
+        />
+        <div className="flex items-center gap-2">
+          <Badge variant="tint" color="info" size="xs">
+            {lastEvent}
+          </Badge>
+          <Typography as="span" variant="fineprint" color="muted">
+            Drag past 90%, flick, or press Enter
+          </Typography>
+        </div>
+      </div>
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "slide-to-confirm"),
   component: SlideToConfirm,
   tags: ["!autodocs"],
-  args: {
-    label: "Slide to confirm action",
-    confirmingLabel: "Confirming",
-    doneLabel: "Confirmed",
-    resetAfter: 2600,
-    disabled: false,
-  },
-  argTypes: {
-    label: { control: "text" },
-    confirmingLabel: { control: "text" },
-    doneLabel: { control: "text" },
-    resetAfter: {
-      control: { type: "number", min: 500, max: 10000, step: 100 },
-    },
-    disabled: { control: "boolean" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -33,109 +133,19 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Slide To Confirm",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Widgets"
-        subtitle="SlideToConfirm"
-        title="Interactive Playground"
-        description="Swipe the handle across the track—or focus it and press Enter—to trigger an async confirmation flow with automatic rollback on failure."
-        specs={["overdrag spring", "flick velocity", "keyboard Enter"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <SlideToConfirm {...args} />
-      </Stage>
-
-      <Stage
-        category="Workflow"
-        subtitle="Drag or press Enter"
-        title="Interactive Slide Confirmation"
-        description="Test keyboard confirmation with Enter or drag the handle past the commit threshold. Compare persistent completion with automatic rewind."
-        specs={["idle", "confirming", "done", "resetAfter"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="py-6">
-            <Matrix columns={2}>
-              <Section
-                title="Interactive (stays done)"
-                description="Focus the thumb and press Enter or drag across."
-              >
-                <div data-flow="slide-enter">
-                  <SlideToConfirm
-                    label="Slide to deploy"
-                    confirmingLabel="Deploying"
-                    doneLabel="Deployed"
-                    resetAfter={null}
-                    onConfirm={() =>
-                      new Promise<void>((resolve) => setTimeout(resolve, 120))
-                    }
-                  />
-                </div>
-              </Section>
-              <Section
-                title="Auto-reset track"
-                description="Rewinds back to idle after completion."
-              >
-                <SlideToConfirm
-                  label="Slide to confirm action"
-                  resetAfter={2200}
-                />
-              </Section>
-            </Matrix>
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="States"
-        subtitle="Disabled & failure rollback"
-        title="Disabled Track & Rejected Promise Rollback"
-        description="Disabled tracks block pointer drags and keyboard activation. A rejected onConfirm promise springs the handle back to idle."
-        specs={["disabled", "error rollback"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="py-6">
-            <Matrix columns={2}>
-              <Section
-                title="Disabled"
-                description="Blocks pointer drags and keyboard activation."
-              >
-                <SlideToConfirm label="Disabled track" disabled />
-              </Section>
-              <Section
-                title="Simulated failure"
-                description="A rejected promise snaps the handle back to idle."
-              >
-                <SlideToConfirm
-                  label="Slide to retry transfer"
-                  onConfirm={() => Promise.reject(new Error("Network error"))}
-                />
-              </Section>
-            </Matrix>
-          </CardContent>
-        </Card>
-      </Stage>
-    </div>
-  ),
+  render: () => <SlideToConfirmWorkbench />,
   play: async ({ canvasElement }) => {
-    const scope = canvasElement.querySelector<HTMLElement>(
-      '[data-flow="slide-enter"]',
-    );
-    await expect(scope).not.toBeNull();
-    const region = within(scope as HTMLElement);
-    const thumb = region.getByRole("button", { name: /Slide to deploy/i });
-    thumb.focus();
+    const canvas = within(canvasElement);
+    const handle = canvas.getByRole("button", {
+      name: /Slide to flush cache/i,
+    });
+    handle.focus();
     await userEvent.keyboard("{Enter}");
-    await expect(
-      scope?.querySelector('[data-slot="slide-to-confirm"]'),
-    ).toHaveAttribute("data-phase", "confirming");
+    await waitFor(async () => {
+      const root = canvasElement.querySelector(
+        '[data-slot="slide-to-confirm"]',
+      );
+      await expect(root).toHaveAttribute("data-phase", "confirming");
+    });
   },
 });

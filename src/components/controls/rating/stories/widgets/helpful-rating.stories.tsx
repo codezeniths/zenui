@@ -1,9 +1,17 @@
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
 import { Badge } from "#components/primitives/badge";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
@@ -13,26 +21,134 @@ import {
   type HelpfulRatingFeedback,
 } from "../../widgets/helpful-rating";
 
-function FeedbackCaptureDemo() {
+type CopyPresetKey = "docs" | "deploy" | "support";
+
+const COPY_OPTIONS = [
+  { value: "docs", label: "Docs page" },
+  { value: "deploy", label: "Deploy review" },
+  { value: "support", label: "Support ticket" },
+] as const satisfies ReadonlyArray<{ value: CopyPresetKey; label: string }>;
+
+const COPY_PRESETS: Record<
+  CopyPresetKey,
+  {
+    question: string;
+    subtext: string;
+    successTitle: string;
+    successSubtext: string;
+    lowReasons: string[];
+    highReasons: string[];
+  }
+> = {
+  docs: {
+    question: "Was this page helpful?",
+    subtext: "Pick a face to share details",
+    successTitle: "Thanks, that helps",
+    successSubtext: "We read every note.",
+    lowReasons: [
+      "Hard to follow",
+      "Missing an example",
+      "Out of date",
+      "Code didn't work",
+    ],
+    highReasons: ["Clear steps", "Good examples", "Found it fast"],
+  },
+  deploy: {
+    question: "How was the rollout?",
+    subtext: "Rate the latest canary release",
+    successTitle: "Pulse recorded",
+    successSubtext: "Shared with the release team.",
+    lowReasons: [
+      "Latency spike",
+      "Rollback needed",
+      "Alert noise",
+      "Slow boot",
+    ],
+    highReasons: ["Zero downtime", "Faster cold start", "Clean metrics"],
+  },
+  support: {
+    question: "Did this solve your issue?",
+    subtext: "Rate your troubleshooting guide",
+    successTitle: "Thanks for rating",
+    successSubtext: "Your note helps improve support.",
+    lowReasons: ["Still blocked", "Unclear steps", "Wrong topic"],
+    highReasons: ["Fixed immediately", "Helpful guide", "Clear answer"],
+  },
+};
+
+function HelpfulRatingWorkbench() {
+  const [presetKey, setPresetKey] = useState<CopyPresetKey>("docs");
+  const [showCustomSubtext, setShowCustomSubtext] = useState(false);
+  const [round, setRound] = useState(0);
   const [lastFeedback, setLastFeedback] =
     useState<HelpfulRatingFeedback | null>(null);
 
-  return (
-    <div
-      data-flow="helpful-rating-capture"
-      className="mx-auto flex w-full max-w-4xl flex-col items-center gap-6 md:flex-row md:items-start md:justify-center"
-    >
-      <HelpfulRating
-        onSubmit={(feedback) => setLastFeedback(feedback)}
-        onReset={() => setLastFeedback(null)}
-      />
+  const preset = COPY_PRESETS[presetKey];
 
-      <Card variant="default" className="w-full max-w-sm">
-        <CardContent className="flex flex-col gap-3 py-5">
+  const handleReset = () => {
+    setRound((prev) => prev + 1);
+    setLastFeedback(null);
+  };
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-6 sm:p-12"
+      controls={
+        <>
+          <BackgroundEffectTabs<CopyPresetKey>
+            label="Scenario"
+            value={presetKey}
+            options={COPY_OPTIONS}
+            onValueChange={(next) => {
+              setPresetKey(next);
+              setRound((prev) => prev + 1);
+              setLastFeedback(null);
+            }}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectField label="Copy">
+            <BackgroundEffectToggle
+              pressed={showCustomSubtext}
+              onPressedChange={setShowCustomSubtext}
+            >
+              Custom subtext
+            </BackgroundEffectToggle>
+          </BackgroundEffectField>
+          <BackgroundEffectDivider />
+          <BackgroundEffectField label="Session">
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              onClick={handleReset}
+            >
+              <RotateCcw aria-hidden="true" className="size-3.5" />
+              Reset
+            </Button>
+          </BackgroundEffectField>
+        </>
+      }
+    >
+      <div className="flex w-full max-w-md flex-col items-center gap-5">
+        <HelpfulRating
+          key={round}
+          question={preset.question}
+          subtext={showCustomSubtext ? preset.subtext : undefined}
+          successTitle={preset.successTitle}
+          successSubtext={preset.successSubtext}
+          lowReasons={preset.lowReasons}
+          highReasons={preset.highReasons}
+          onSubmit={setLastFeedback}
+          onReset={() => setLastFeedback(null)}
+        />
+
+        <div className="border-line bg-section flex w-full flex-col gap-2 rounded-xl border px-4 py-3">
           <div className="flex items-center justify-between gap-2">
             <Typography
-              variant="label"
-              className="text-foreground-emphasis font-medium"
+              as="span"
+              variant="fineprint"
+              className="text-foreground-subtle font-medium tracking-wider uppercase"
             >
               Submitted payload
             </Typography>
@@ -46,16 +162,19 @@ function FeedbackCaptureDemo() {
             </Badge>
           </div>
           <Typography
+            as="span"
             variant="caption"
-            className="text-foreground-muted font-mono leading-relaxed"
+            family="mono"
+            color="muted"
+            className="whitespace-pre-wrap"
           >
             {lastFeedback
               ? JSON.stringify(lastFeedback, null, 2)
-              : "Select a face, pick reasons, optionally add a note, and submit."}
+              : "Pick a face, toggle reason chips, add a note, and submit."}
           </Typography>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </div>
+    </BackgroundEffectStage>
   );
 }
 
@@ -63,26 +182,9 @@ const meta = preview.meta({
   ...title("controls", "rating", "Widgets", "helpful-rating"),
   component: HelpfulRating,
   tags: ["!autodocs"],
-  args: {
-    question: "Was this page helpful?",
-    successTitle: "Thanks, that helps",
-    successSubtext: "We read every note.",
-    lowReasons: [
-      "Hard to follow",
-      "Missing an example",
-      "Out of date",
-      "Code didn't work",
-    ],
-    highReasons: ["Clear steps", "Good examples", "Found it fast"],
-  },
-  argTypes: {
-    question: { control: "text" },
-    subtext: { control: "text" },
-    successTitle: { control: "text" },
-    successSubtext: { control: "text" },
-    lowReasons: { control: "object" },
-    highReasons: { control: "object" },
-    className: { control: "text" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -90,148 +192,9 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Helpful Rating",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Widget"
-        subtitle="Interactive feedback flow"
-        title="HelpfulRating playground"
-        description="An expressive 5-level sentiment rating card with animated SVG facial feedback, contextual reason chips, an optional note textarea, and resettable confirmation."
-        specs={["5 levels", "reason chips", "optional note", "reduced motion"]}
-        surface="ambient"
-        height="medium"
-      >
-        <HelpfulRating {...args} />
-      </Stage>
-
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <Stage
-          category="Stage 1"
-          subtitle="Selection → reasons → submission"
-          title="Default prompt & interactive capture"
-          description="Pick any sentiment level from Awful to Love it, toggle tailored reason chips, enter an optional note, submit to preview the structured payload, and reset to answer again."
-          specs={[
-            "radiogroup",
-            "chip toggles",
-            "payload preview",
-            "reset flow",
-          ]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <FeedbackCaptureDemo />
-        </Stage>
-
-        <Stage
-          category="Stage 2"
-          subtitle="Low & high sentiment branches"
-          title="Contextual feedback expansion & confirmation"
-          description="Ratings below Okay reveal troubleshooting reasons ('What went wrong?'), while Okay and above reveal positive highlights ('What helped most?'). Switching polarity clears stale chips automatically."
-          specs={["lowReasons", "highReasons", "note textarea", "confirmation"]}
-          surface="flat"
-          align="stretch"
-          height="fit"
-        >
-          <Matrix columns={2}>
-            <Card variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Typography
-                  variant="label"
-                  className="text-foreground-emphasis font-semibold"
-                >
-                  Troubleshooting Prompt
-                </Typography>
-                <HelpfulRating
-                  question="Did this guide unblock you?"
-                  subtext="Pick a face to share details"
-                  lowReasons={[
-                    "Hard to follow",
-                    "Missing an example",
-                    "Out of date",
-                    "Code didn't work",
-                  ]}
-                  highReasons={[
-                    "Clear steps",
-                    "Good examples",
-                    "Found it fast",
-                  ]}
-                />
-              </CardContent>
-            </Card>
-
-            <Card variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Typography
-                  variant="label"
-                  className="text-foreground-emphasis font-semibold"
-                >
-                  Compact Card Context
-                </Typography>
-                <HelpfulRating
-                  question="Rate the API reference"
-                  successTitle="Feedback received"
-                  successSubtext="Thanks for helping us improve."
-                  lowReasons={[
-                    "Missing types",
-                    "Unclear params",
-                    "Broken link",
-                  ]}
-                  highReasons={[
-                    "Accurate types",
-                    "Clear examples",
-                    "Easy scan",
-                  ]}
-                />
-              </CardContent>
-            </Card>
-          </Matrix>
-        </Stage>
-
-        <Stage
-          category="Stage 3"
-          subtitle="Domain-specific copy"
-          title="Custom question & reason sets"
-          description="Tailor the question, helper subtext, reason chip sets, and confirmation message for release pulse checks, support tickets, or onboarding surveys."
-          specs={["question", "subtext", "successTitle", "successSubtext"]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <div className="mx-auto grid w-full max-w-4xl grid-cols-1 justify-items-center gap-6 md:grid-cols-2">
-            <HelpfulRating
-              question="How was this release?"
-              subtext="Share a quick pulse check"
-              lowReasons={["Regression", "Slow build", "Breaking change"]}
-              highReasons={["Faster startup", "Clean API", "Great docs"]}
-              successTitle="Pulse recorded"
-              successSubtext="Shared with the release team."
-            />
-            <HelpfulRating
-              question="Did this solve your issue?"
-              subtext="Rate your support experience"
-              lowReasons={["Still blocked", "Unclear steps", "Wrong topic"]}
-              highReasons={[
-                "Fixed immediately",
-                "Helpful guide",
-                "Clear answer",
-              ]}
-              successTitle="Thanks for rating"
-              successSubtext="Your note helps improve support."
-            />
-          </div>
-        </Stage>
-      </div>
-    </div>
-  ),
+  render: () => <HelpfulRatingWorkbench />,
   play: async ({ canvasElement }) => {
-    const flowRoot = canvasElement.querySelector<HTMLElement>(
-      '[data-flow="helpful-rating-capture"]',
-    );
-    await expect(flowRoot).toBeTruthy();
-    if (!flowRoot) return;
-
-    const canvas = within(flowRoot);
+    const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("radio", { name: "Awful" }));
 
     await waitFor(async () => {

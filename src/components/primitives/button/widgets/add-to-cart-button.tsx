@@ -147,7 +147,10 @@ export function AddToCartButton({
 }: AddToCartButtonProps) {
   const [internalQuantity, setInternalQuantity] = useState(defaultQuantity);
   const reduceMotion = useReducedMotion() ?? false;
-  const qty = controlledQuantity ?? internalQuantity;
+  const qty = Math.min(
+    max,
+    Math.max(0, controlledQuantity ?? internalQuantity),
+  );
   const cfg = STEPPER_SIZES[size] ?? STEPPER_SIZES.md;
 
   const updateQuantity = (next: number) => {
@@ -169,7 +172,13 @@ export function AddToCartButton({
             key="add"
             variant="primary"
             size={size}
-            radius={borderRadius === "rounded-full" ? "full" : "sm"}
+            radius={
+              borderRadius === "rounded-full"
+                ? "full"
+                : borderRadius === "rounded-xs"
+                  ? "xs"
+                  : "sm"
+            }
             leftIcon={
               <ShoppingCart aria-hidden="true" className="size-4 shrink-0" />
             }

@@ -267,6 +267,7 @@ export const LiquidWaveSpinner = memo(function LiquidWaveSpinner({
           className="text-foreground-muted flex items-center font-sans font-medium"
         >
           <TextMorph
+            key={interval}
             words={words}
             interval={interval}
             className={config.fontSize}

@@ -237,7 +237,15 @@ export function StatusButton({
   };
 
   const spinnerSize =
-    size === "xs" ? 14 : size === "sm" ? 16 : size === "lg" ? 20 : 18;
+    size === "xs"
+      ? 14
+      : size === "sm"
+        ? 16
+        : size === "lg"
+          ? 20
+          : size === "xl"
+            ? 22
+            : 18;
 
   const activeLeftIcon =
     internalStatus !== "idle" ? (

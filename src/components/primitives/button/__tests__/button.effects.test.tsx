@@ -289,7 +289,7 @@ describe("Button effect-specific behavior", () => {
     expect(button.style.getPropertyValue("--zen-button-speed")).toBe("1.5s");
     expect(
       button.style.getPropertyValue("--zen-button-shimmer-direction"),
-    ).toBe("alternate-reverse");
+    ).toBe("alternate");
     expect(button.style.getPropertyValue("--zen-button-spin-direction")).toBe(
       "reverse",
     );

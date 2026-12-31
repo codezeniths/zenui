@@ -1,5 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
+import type { ColorRole } from "#lib/cn";
+
 export const fluidLiquidToggleVariants = cva(
   [
     "group/fluid relative inline-block shrink-0 cursor-pointer select-none rounded-full border-0 p-0 outline-none",
@@ -38,8 +40,7 @@ export type FluidLiquidToggleSize = NonNullable<
   FluidLiquidToggleVariantProps["size"]
 >;
 
-export type FluidLiquidToggleAccent =
-  "primary" | "secondary" | "emerald" | "amber" | "rose" | "violet";
+export type FluidLiquidToggleAccent = ColorRole;
 
 export const FLUID_LIQUID_TOGGLE_SIZE_PX: Record<
   FluidLiquidToggleSize,

@@ -499,6 +499,13 @@ export function MarkerText({
   const maskId = useId().replace(/:/g, "");
 
   const visible = show ?? seen;
+  const [prevVisible, setPrevVisible] = useState(visible);
+  if (prevVisible !== visible) {
+    setPrevVisible(visible);
+    if (!visible) {
+      setArmed(false);
+    }
+  }
   const isArmed = visible && armed;
 
   const measure = useCallback(() => {
@@ -542,6 +549,8 @@ export function MarkerText({
   }, [gap]);
   useEffect(() => {
     measureRef.current = measure;
+    const raf = requestAnimationFrame(() => measure());
+    return () => cancelAnimationFrame(raf);
   }, [measure]);
 
   const registry = useMemo<Registry>(

@@ -337,6 +337,24 @@ export function HoldButton({
     });
   };
 
+  useEffect(() => {
+    if (!disabled) return;
+    animControlsRef.current?.stop();
+    animControlsRef.current = null;
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    if (reduceMotion) {
+      progress.set(0);
+      return;
+    }
+    drainControlsRef.current = animate(progress, 0, {
+      duration: 0.25,
+      ease: "easeOut",
+    });
+  }, [disabled, progress, reduceMotion]);
+
   return (
     <Button
       type="button"

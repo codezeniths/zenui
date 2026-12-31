@@ -1,412 +1,181 @@
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
 import { Button } from "#components/primitives/button";
+import type { ColorRole } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "../../typography";
 
 import {
   TextAnimate,
   type TextAnimateType,
   type TextAnimateVariant,
 } from "../../effects/text-animate";
+import type { TypographyFamily } from "../../typography.variants";
 
-const ANIMATIONS: readonly TextAnimateVariant[] = [
-  "fadeIn",
-  "blurIn",
-  "blurInUp",
-  "blurInDown",
-  "slideUp",
-  "slideDown",
-  "slideLeft",
-  "slideRight",
-  "scaleUp",
-  "scaleDown",
-];
+type TextColorChoice = "heading" | ColorRole;
+type VariantChoice = "display" | "h1" | "h3" | "lead" | "paragraph";
 
-const ANIMATION_META: Record<
-  TextAnimateVariant,
-  { description: string; sample: string }
-> = {
-  fadeIn: {
-    description: "Pure opacity reveal with crisp timing.",
-    sample: "Calm opacity entrance",
-  },
-  blurIn: {
-    description: "Focused rack-in from soft optical blur.",
-    sample: "Coming into clear focus",
-  },
-  blurInUp: {
-    description: "Optical blur paired with gentle upward lift.",
-    sample: "Rising softly into view",
-  },
-  blurInDown: {
-    description: "Optical blur settling from above the baseline.",
-    sample: "Descending into balance",
-  },
-  slideUp: {
-    description: "Clean vertical rise along the baseline axis.",
-    sample: "Stepping up in rhythm",
-  },
-  slideDown: {
-    description: "Directional drop from the upper edge.",
-    sample: "Arriving from above",
-  },
-  slideLeft: {
-    description: "Horizontal drift moving from right to left.",
-    sample: "Gliding forward gently",
-  },
-  slideRight: {
-    description: "Horizontal drift moving from left to right.",
-    sample: "Entering along the line",
-  },
-  scaleUp: {
-    description: "Subtle spring expansion to resting size.",
-    sample: "Expanding with poise",
-  },
-  scaleDown: {
-    description: "Composed settle down from slightly enlarged.",
-    sample: "Landing with restraint",
-  },
-};
+const ANIMATION_OPTIONS = [
+  { value: "fadeIn", label: "Fade In" },
+  { value: "blurIn", label: "Blur In" },
+  { value: "blurInUp", label: "Blur In Up" },
+  { value: "blurInDown", label: "Blur In Down" },
+  { value: "slideUp", label: "Slide Up" },
+  { value: "slideDown", label: "Slide Down" },
+  { value: "slideLeft", label: "Slide Left" },
+  { value: "slideRight", label: "Slide Right" },
+  { value: "scaleUp", label: "Scale Up" },
+  { value: "scaleDown", label: "Scale Down" },
+] as const satisfies ReadonlyArray<{
+  value: TextAnimateVariant;
+  label: string;
+}>;
 
-const BY_MODES: readonly TextAnimateType[] = [
-  "word",
-  "character",
-  "line",
-  "text",
-];
+const BY_OPTIONS = [
+  { value: "text", label: "Text" },
+  { value: "word", label: "Word" },
+  { value: "character", label: "Character" },
+  { value: "line", label: "Line" },
+] as const satisfies ReadonlyArray<{ value: TextAnimateType; label: string }>;
 
-const BY_META: Record<
-  TextAnimateType,
-  { description: string; sample: string }
-> = {
-  word: {
-    description: "Staggers each space-delimited word cleanly.",
-    sample: "Clarity delivered word by word",
-  },
-  character: {
-    description: "Fine-grained stagger across individual glyphs.",
-    sample: "Precision typography",
-  },
-  line: {
-    description: "Choreographs multi-line passages block by block.",
-    sample: "First calm statement\nSecond measured line",
-  },
-  text: {
-    description: "Animates the entire phrase as a single unit.",
-    sample: "Unified single entrance",
-  },
-};
-
-const PACING_PRESETS = [
-  { label: "Immediate", delay: 0, duration: 0.3, note: "0s delay · 0.3s" },
-  { label: "Measured", delay: 0.2, duration: 0.5, note: "0.2s delay · 0.5s" },
-  { label: "Deliberate", delay: 0.4, duration: 0.7, note: "0.4s delay · 0.7s" },
+const DURATION_OPTIONS = [
+  { value: "0.15", label: "Fast (0.15s)" },
+  { value: "0.3", label: "Balanced (0.3s)" },
+  { value: "0.8", label: "Slow (0.8s)" },
 ] as const;
 
-const VARIANTS = [
-  "display",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
-  "lead",
-  "paragraph",
-  "subtext",
-  "label",
-  "caption",
-] as const;
+const VARIANT_OPTIONS = [
+  { value: "display", label: "Display" },
+  { value: "h1", label: "H1" },
+  { value: "h3", label: "H3" },
+  { value: "lead", label: "Lead" },
+  { value: "paragraph", label: "Body" },
+] as const satisfies ReadonlyArray<{ value: VariantChoice; label: string }>;
 
-function ReplayableAnimateHero() {
-  const [round, setRound] = useState(0);
-  return (
-    <div className="flex flex-col items-center gap-4 text-center">
-      <TextAnimate
-        key={round}
-        variant="display"
-        weight="bold"
-        by="word"
-        animation="blurInUp"
-        startOnView={false}
-      >
-        Structured interfaces built for clarity
-      </TextAnimate>
-      <Button
-        variant="outline"
-        size="xs"
-        leftIcon={<RotateCcw aria-hidden="true" className="size-3" />}
-        onClick={() => setRound((r) => r + 1)}
-      >
-        Replay entrance
-      </Button>
-    </div>
+const FAMILY_OPTIONS = [
+  { value: "sans", label: "Sans" },
+  { value: "serif", label: "Serif" },
+  { value: "mono", label: "Mono" },
+] as const satisfies ReadonlyArray<{ value: TypographyFamily; label: string }>;
+
+function TextAnimateWorkbench() {
+  const [animation, setAnimation] = useState<TextAnimateVariant>("blurInUp");
+  const [by, setBy] = useState<TextAnimateType>("word");
+  const [durationChoice, setDurationChoice] = useState<"0.15" | "0.3" | "0.8">(
+    "0.3",
   );
-}
-
-function ReplayableAnimationCard({
-  animation,
-  externalRound,
-}: {
-  animation: TextAnimateVariant;
-  externalRound: number;
-}) {
-  const [round, setRound] = useState(0);
-  const info = ANIMATION_META[animation];
-
-  return (
-    <Card className="h-full">
-      <CardHeader>
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <CardTitle className="font-mono text-sm">{animation}</CardTitle>
-            <CardDescription>{info.description}</CardDescription>
-          </div>
-          <Button
-            variant="outline"
-            size="xs"
-            leftIcon={<RotateCcw aria-hidden="true" className="size-3" />}
-            onClick={() => setRound((r) => r + 1)}
-          >
-            Replay
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="border-line bg-inset flex min-h-20 items-center rounded-lg border px-4 py-4">
-          <TextAnimate
-            key={`${externalRound}-${round}`}
-            variant="h5"
-            weight="semibold"
-            animation={animation}
-            by="word"
-            duration={0.45}
-            startOnView={false}
-          >
-            {info.sample}
-          </TextAnimate>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function ReplayableSplitCard({
-  by,
-  externalRound,
-}: {
-  by: TextAnimateType;
-  externalRound: number;
-}) {
-  const [round, setRound] = useState(0);
-  const info = BY_META[by];
-
-  return (
-    <Card className="h-full">
-      <CardHeader>
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-col gap-1.5">
-            <Badge variant="surface" size="xs" className="w-fit font-mono">
-              by=&quot;{by}&quot;
-            </Badge>
-            <CardDescription>{info.description}</CardDescription>
-          </div>
-          <Button
-            variant="outline"
-            size="xs"
-            leftIcon={<RotateCcw aria-hidden="true" className="size-3" />}
-            onClick={() => setRound((r) => r + 1)}
-          >
-            Replay
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="border-line bg-inset flex min-h-20 items-center rounded-lg border px-4 py-4">
-          <TextAnimate
-            key={`${externalRound}-${round}`}
-            variant="h5"
-            weight="semibold"
-            by={by}
-            animation="slideUp"
-            duration={0.5}
-            startOnView={false}
-          >
-            {info.sample}
-          </TextAnimate>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-function ReplayablePacingCard() {
+  const [color, setColor] = useState<TextColorChoice>("heading");
+  const [variant, setVariant] = useState<VariantChoice>("h1");
+  const [family, setFamily] = useState<TypographyFamily>("sans");
   const [round, setRound] = useState(0);
 
-  return (
-    <Card className="mx-auto w-full max-w-4xl">
-      <CardHeader>
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <CardTitle>Delay &amp; Pacing</CardTitle>
-            <CardDescription>
-              Coordinate sequential reading order with delay and duration
-              without altering text size.
-            </CardDescription>
-          </div>
-          <Button
-            variant="outline"
-            size="xs"
-            leftIcon={<RotateCcw aria-hidden="true" className="size-3" />}
-            onClick={() => setRound((r) => r + 1)}
-          >
-            Replay pacing
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {PACING_PRESETS.map((item) => (
-          <div
-            key={item.label}
-            className="border-line bg-inset flex flex-wrap items-center justify-between gap-4 rounded-lg border px-4 py-3"
-          >
-            <div className="flex items-center gap-2">
-              <Badge variant="surface" size="xs">
-                {item.label}
-              </Badge>
-              <Typography variant="fineprint" family="mono" color="subtle">
-                {item.note}
-              </Typography>
-            </div>
-            <TextAnimate
-              key={`${item.label}-${round}`}
-              variant="h6"
-              weight="semibold"
-              animation="blurInUp"
-              by="word"
-              delay={item.delay}
-              duration={item.duration}
-              startOnView={false}
-            >
-              Measured entrance cadence
-            </TextAnimate>
-          </div>
-        ))}
-      </CardContent>
-    </Card>
-  );
-}
-
-function TextAnimateShowcase() {
-  const [presetsRound, setPresetsRound] = useState(0);
-  const [splitRound, setSplitRound] = useState(0);
+  const sampleText =
+    by === "line"
+      ? "Deploy with confidence\nScale across regions\nRecover in milliseconds"
+      : "Predictable rollouts built for high-availability teams";
 
   return (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Base"
-        subtitle="Default reveal"
-        title="Staggered Word Entrance"
-        description="Accessible staggered text entrance preserving full screen-reader text via aria-label and sr-only content."
-        specs={["blurInUp", "word split", "reduced-motion safe"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <ReplayableAnimateHero />
-      </Stage>
-
-      <Stage
-        category="Presets"
-        subtitle="10 independent animation blocks"
-        title="All 10 Entrance Choreography Presets"
-        description="Every animation renders as its own dedicated block so you can inspect and replay each entrance independently or trigger all ten together."
-        specs={["10 replay blocks", "fade / blur", "slide / scale"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
-          <div className="flex justify-end">
-            <Button
-              variant="outline"
-              size="xs"
-              leftIcon={<RotateCcw aria-hidden="true" className="size-3" />}
-              onClick={() => setPresetsRound((r) => r + 1)}
-            >
-              Replay all
-            </Button>
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-8 sm:p-16"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectSelect<TextAnimateVariant>
+              label="Animation"
+              value={animation}
+              options={ANIMATION_OPTIONS}
+              onValueChange={(next) => {
+                setAnimation(next);
+                setRound((prev) => prev + 1);
+              }}
+              triggerClassName="w-40"
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<TextAnimateType>
+              label="Segment by"
+              value={by}
+              options={BY_OPTIONS}
+              onValueChange={(next) => {
+                setBy(next);
+                setRound((prev) => prev + 1);
+              }}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Stagger"
+              value={durationChoice}
+              options={DURATION_OPTIONS}
+              onValueChange={(next) => {
+                setDurationChoice(next);
+                setRound((prev) => prev + 1);
+              }}
+            />
           </div>
-          <Matrix columns={2}>
-            {ANIMATIONS.map((animation) => (
-              <ReplayableAnimationCard
-                key={animation}
-                animation={animation}
-                externalRound={presetsRound}
-              />
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
 
-      <Stage
-        category="Granularity"
-        subtitle="4 independent split blocks"
-        title="Word, Character, Line & Text Modes"
-        description="Each splitting mode is isolated in its own replayable card block to make stagger cadence easy to compare."
-        specs={["word", "character", "line", "text"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
-          <div className="flex justify-end">
-            <Button
-              variant="outline"
-              size="xs"
-              leftIcon={<RotateCcw aria-hidden="true" className="size-3" />}
-              onClick={() => setSplitRound((r) => r + 1)}
-            >
-              Replay all
-            </Button>
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<TextColorChoice>
+              label="Color role"
+              value={color}
+              neutrals={["heading"]}
+              onValueChange={setColor}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<VariantChoice>
+              label="Scale"
+              value={variant}
+              options={VARIANT_OPTIONS}
+              onValueChange={setVariant}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<TypographyFamily>
+              label="Font"
+              value={family}
+              options={FAMILY_OPTIONS}
+              onValueChange={setFamily}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectField label="Playback">
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                onClick={() => setRound((prev) => prev + 1)}
+              >
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                Replay
+              </Button>
+            </BackgroundEffectField>
           </div>
-          <Matrix columns={2}>
-            {BY_MODES.map((by) => (
-              <ReplayableSplitCard
-                key={by}
-                by={by}
-                externalRound={splitRound}
-              />
-            ))}
-          </Matrix>
         </div>
-      </Stage>
-
-      <Stage
-        category="Pacing"
-        subtitle="Delay & duration"
-        title="Delay & Pacing"
-        description="Layer entrances sequentially using delay and duration offsets while keeping reduced-motion static rendering instant."
-        specs={["delay", "duration", "reduced-motion"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <ReplayablePacingCard />
-      </Stage>
-    </div>
+      }
+    >
+      <div className="max-w-3xl text-center">
+        <TextAnimate
+          key={`${animation}-${by}-${round}`}
+          animation={animation}
+          by={by}
+          duration={Number(durationChoice)}
+          color={color}
+          variant={variant}
+          family={family}
+          weight="semibold"
+        >
+          {sampleText}
+        </TextAnimate>
+      </div>
+    </BackgroundEffectStage>
   );
 }
 
@@ -414,25 +183,9 @@ const meta = preview.meta({
   ...title("primitives", "typography", "Effects", "text-animate"),
   component: TextAnimate,
   tags: ["!autodocs"],
-  args: {
-    children: "Structured interfaces built for clarity",
-    animation: "blurInUp",
-    by: "word",
-    duration: 0.3,
-    delay: 0,
-    once: false,
-    startOnView: false,
-    variant: "h3",
-  },
-  argTypes: {
-    children: { control: "text" },
-    animation: { control: "select", options: ANIMATIONS },
-    by: { control: "inline-radio", options: BY_MODES },
-    duration: { control: { type: "number", min: 0.1, max: 2, step: 0.1 } },
-    delay: { control: { type: "number", min: 0, max: 2, step: 0.1 } },
-    once: { control: "boolean" },
-    startOnView: { control: "boolean" },
-    variant: { control: "select", options: VARIANTS },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -440,22 +193,14 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Text Animate",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="TextAnimate"
-        title="Interactive Playground"
-        description="Tune entrance preset, segment splitting mode, stagger duration, and initial delay."
-        specs={["10 presets", "4 split modes", "sr-only backup"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <TextAnimate {...args} weight="semibold" />
-      </Stage>
-
-      <TextAnimateShowcase />
-    </div>
-  ),
+  render: () => <TextAnimateWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("tab", { name: "Character" }));
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole("tab", { name: "Character" }),
+      ).toHaveAttribute("aria-selected", "true");
+    });
+  },
 });

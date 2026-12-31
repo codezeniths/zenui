@@ -62,6 +62,8 @@ export interface ToolDockProps {
   value?: string | undefined;
   defaultValue?: string | undefined;
   onValueChange?: ((toolId: string) => void) | undefined;
+  /** The controlled edge of the canvas the dock lives on. */
+  edge?: DockEdge | undefined;
   /** The edge of the canvas the dock starts on. */
   defaultEdge?: DockEdge | undefined;
   onEdgeChange?: ((edge: DockEdge) => void) | undefined;
@@ -597,6 +599,7 @@ function ToolSlot({
     <motion.div
       className="relative size-9 shrink-0"
       data-slot={tool.id}
+      data-dock-slot={tool.id}
       layout
       layoutDependency={vertical}
       transition={reflow}
@@ -935,6 +938,7 @@ export function ToolDock({
   value,
   defaultValue,
   onValueChange,
+  edge: controlledEdge,
   defaultEdge = "bottom",
   onEdgeChange,
   shortcuts = "scoped",
@@ -952,7 +956,8 @@ export function ToolDock({
   const current = value ?? innerValue;
   const [choices, setChoices] = useState<Record<string, string>>({});
   const [jump, setJump] = useState(false);
-  const [edge, setEdge] = useState<DockEdge>(defaultEdge);
+  const [innerEdge, setInnerEdge] = useState<DockEdge>(defaultEdge);
+  const edge = controlledEdge ?? innerEdge;
   const [measured, setMeasured] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [flyout, setFlyout] = useState<{ id: string; byKey: boolean } | null>(
@@ -1083,8 +1088,10 @@ export function ToolDock({
     }
     const onDown = (e: globalThis.PointerEvent) => {
       const slot =
-        e.target instanceof Element ? e.target.closest("[data-slot]") : null;
-      if (slot?.getAttribute("data-slot") !== flyout.id) {
+        e.target instanceof Element
+          ? e.target.closest("[data-dock-slot]")
+          : null;
+      if (slot?.getAttribute("data-dock-slot") !== flyout.id) {
         setFlyout(null);
       }
     };
@@ -1187,7 +1194,9 @@ export function ToolDock({
       ? { w: dock.offsetWidth, h: dock.offsetHeight }
       : null;
     setJump(false);
-    setEdge(next);
+    if (controlledEdge === undefined) {
+      setInnerEdge(next);
+    }
     onEdgeChange?.(next);
   };
 

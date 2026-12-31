@@ -179,9 +179,9 @@ export function ShimmerButton({
         {
           "--zen-button-speed": shimmerDuration,
           "--zen-button-shimmer-color": resolvedShimmerColor,
-          "--zen-button-shimmer-direction": isReverse
-            ? "alternate-reverse"
-            : "alternate",
+          // Keep slide on `alternate` so the spinner origin stays aligned with each end cap;
+          // reversing `spin-direction` alone flips the orbit from clockwise to counter-clockwise.
+          "--zen-button-shimmer-direction": "alternate",
           "--zen-button-spin-direction": isReverse ? "reverse" : "normal",
           "--zen-button-shimmer-highlight-color": resolvedHighlightColor,
           borderRadius:

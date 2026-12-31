@@ -44,7 +44,6 @@ src/components/<domain>/<component>/
   effects/<name>.tsx
   widgets/<name>.tsx         when applicable
   stories/base.stories.tsx
-  stories/widgets.stories.tsx    only with widgets
   stories/showcase.stories.tsx
   __tests__/
 ```
@@ -123,7 +122,7 @@ Never type a title by hand. Keep stories under their own family. The indexer der
 
 ### 9.2 Files
 
-One default export per file. Top-level `stories/base.stories.tsx` and `stories/showcase.stories.tsx` hold the Base and Showcase stories; top-level `stories/widgets.stories.tsx` holds the widget `Gallery` overview page; each individual effect and widget gets its own `stories/effects/<kebab>.stories.tsx` or `stories/widgets/<kebab>.stories.tsx` file with `tags: ["!autodocs"]` and **one hoisted story export** (`Overview` with `name` matching the final `title()` segment) that renders the Controls-driven Playground stage at the top followed directly by all Showcase stages below it — keeping each effect or widget as a single flat clickable entry under `Effects` or `Widgets` in the Storybook sidebar.
+One default export per file. Top-level `stories/base.stories.tsx` and `stories/showcase.stories.tsx` hold the Base and Showcase stories; each individual effect and widget gets its own `stories/effects/<kebab>.stories.tsx` or `stories/widgets/<kebab>.stories.tsx` file with `tags: ["!autodocs"]` and **one hoisted story export** (`Overview` with `name` matching the final `title()` segment) that renders the Controls-driven Playground stage at the top followed directly by all Showcase stages below it — keeping each effect or widget as a single flat clickable entry under `Effects` or `Widgets` in the Storybook sidebar.
 
 ### 9.3 Base
 

@@ -1,15 +1,19 @@
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { RotateCcw } from "lucide-react";
+import { useState } from "react";
+
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
 
 import {
   MotionLoader,
@@ -17,76 +21,144 @@ import {
 } from "../../effects/motion-loader";
 import type { SpinnerEffectColor } from "../../effects/_shared/spinner-colors";
 
-const COLORS: readonly SpinnerEffectColor[] = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "info",
-  "destructive",
-  "rose",
-  "orange",
-  "amber",
-  "gold",
-  "olive",
-  "emerald",
-  "teal",
-  "cyan",
-  "indigo",
-  "violet",
-  "fuchsia",
-];
+const VARIANT_OPTIONS = [
+  { value: "spinner", label: "Spinner" },
+  { value: "dots", label: "Dots" },
+  { value: "bars", label: "Bars" },
+  { value: "dot-matrix", label: "Dot Matrix" },
+  { value: "dither", label: "Dither" },
+  { value: "ascii", label: "ASCII" },
+  { value: "ascii-line", label: "ASCII Line" },
+  { value: "ascii-braille", label: "ASCII Braille" },
+  { value: "ascii-blocks", label: "ASCII Blocks" },
+  { value: "ascii-bounce", label: "ASCII Bounce" },
+  { value: "morph", label: "Morph" },
+  { value: "comet", label: "Comet" },
+  { value: "scramble", label: "Scramble" },
+  { value: "metaballs", label: "Metaballs" },
+  { value: "newton", label: "Newton" },
+  { value: "helix", label: "Helix" },
+  { value: "percent", label: "Percent" },
+] as const satisfies ReadonlyArray<{
+  value: MotionLoaderVariant;
+  label: string;
+}>;
 
-const VARIANTS: readonly MotionLoaderVariant[] = [
-  "spinner",
-  "dots",
-  "bars",
-  "dot-matrix",
-  "dither",
-  "ascii",
-  "ascii-line",
-  "ascii-braille",
-  "ascii-blocks",
-  "ascii-bounce",
-  "morph",
-  "comet",
-  "scramble",
-  "metaballs",
-  "newton",
-  "helix",
-  "percent",
-];
-
-const SPEED_OPTIONS = [
-  { label: "Slow", speed: 2.2, note: "2.2s cycle" },
-  { label: "Default", speed: 1, note: "1.0s cycle" },
-  { label: "Fast", speed: 0.5, note: "0.5s cycle" },
+const SIZE_OPTIONS = [
+  { value: "24", label: "24px" },
+  { value: "36", label: "36px" },
+  { value: "56", label: "56px" },
+  { value: "72", label: "72px" },
 ] as const;
 
-const DEFAULT_COLOR: SpinnerEffectColor = COLORS[0] ?? "primary";
+const SPEED_OPTIONS = [
+  { value: "0.5", label: "Fast (0.5s)" },
+  { value: "1", label: "Balanced (1s)" },
+  { value: "2", label: "Slow (2s)" },
+] as const;
+
+const SCRAMBLE_PRESETS = [
+  { value: "LOADING", label: "LOADING" },
+  { value: "SYNCING", label: "SYNCING" },
+  { value: "DEPLOY", label: "DEPLOY" },
+] as const;
+
+const NEUTRALS = ["current", "neutral", "muted"] as const;
+
+function MotionLoaderWorkbench() {
+  const [variant, setVariant] = useState<MotionLoaderVariant>("helix");
+  const [color, setColor] = useState<SpinnerEffectColor>("primary");
+  const [sizeChoice, setSizeChoice] = useState<"24" | "36" | "56" | "72">("36");
+  const [speedChoice, setSpeedChoice] = useState<"0.5" | "1" | "2">("1");
+  const [scrambleText, setScrambleText] = useState<
+    "LOADING" | "SYNCING" | "DEPLOY"
+  >("LOADING");
+  const [round, setRound] = useState(0);
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-10 sm:p-16"
+      controls={
+        <>
+          <BackgroundEffectSelect<MotionLoaderVariant>
+            label="Mode"
+            value={variant}
+            options={VARIANT_OPTIONS}
+            onValueChange={setVariant}
+            triggerClassName="w-40"
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectRoleSelect<SpinnerEffectColor>
+            label="Color role"
+            value={color}
+            neutrals={NEUTRALS}
+            onValueChange={setColor}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Size"
+            value={sizeChoice}
+            options={SIZE_OPTIONS}
+            onValueChange={setSizeChoice}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Speed"
+            value={speedChoice}
+            options={SPEED_OPTIONS}
+            onValueChange={setSpeedChoice}
+          />
+          {variant === "scramble" && (
+            <>
+              <BackgroundEffectDivider />
+              <BackgroundEffectTabs
+                label="Word"
+                value={scrambleText}
+                options={SCRAMBLE_PRESETS}
+                onValueChange={setScrambleText}
+              />
+            </>
+          )}
+          {(variant === "scramble" || variant === "percent") && (
+            <>
+              <BackgroundEffectDivider />
+              <BackgroundEffectField label="Playback">
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  onClick={() => setRound((prev) => prev + 1)}
+                >
+                  <RotateCcw aria-hidden="true" className="size-3.5" />
+                  Replay
+                </Button>
+              </BackgroundEffectField>
+            </>
+          )}
+        </>
+      }
+    >
+      <MotionLoader
+        key={`${variant}-${speedChoice}-${scrambleText}-${sizeChoice}-${round}`}
+        variant={variant}
+        color={color}
+        size={Number(sizeChoice)}
+        speed={Number(speedChoice)}
+        scrambleText={scrambleText}
+        label={`Loading (${variant})`}
+      />
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "motion-loader"),
   component: MotionLoader,
   tags: ["!autodocs"],
-  args: {
-    variant: "helix",
-    size: 36,
-    speed: 1,
-    color: DEFAULT_COLOR,
-    scrambleText: "LOADING",
-    label: "Loading",
-  },
-  argTypes: {
-    variant: { control: "select", options: [...VARIANTS] },
-    size: { control: { type: "range", min: 16, max: 80, step: 4 } },
-    speed: { control: { type: "range", min: 0.3, max: 3, step: 0.1 } },
-    color: {
-      control: "select",
-      options: [...COLORS, "neutral", "muted", "current"],
-    },
-    scrambleText: { control: "text" },
-    label: { control: "text" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -94,108 +166,16 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Motion Loader",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="MotionLoader"
-        title="Interactive Playground"
-        description="Explore all 17 procedural motion loaders with controls for variant, optical size, cycle speed, color role, and scramble target text."
-        specs={["17 procedural modes", "prefers-reduced-motion", "17 colors"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <MotionLoader {...args} />
-      </Stage>
-
-      <Stage
-        category="Catalog"
-        subtitle="17 procedural variants"
-        title="Full MotionLoader Catalog"
-        description="Includes geometric morphing, Bayer dithering, ASCII frames, text decryption, liquid metaballs, Newton cradle, double helix, and numeric progress."
-        specs={["17 variants", "reduced-motion static"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={4}>
-          {VARIANTS.map((variant) => (
-            <Card key={variant} className="h-full">
-              <CardContent className="flex flex-col items-center gap-3 py-5 text-center">
-                <div className="flex h-12 items-center justify-center">
-                  <MotionLoader variant={variant} size={32} color="primary" />
-                </div>
-                <Badge variant="surface" size="xs" className="font-mono">
-                  {variant}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Colors"
-        subtitle="Full 17-role palette"
-        title="All 17 Semantic & Categorical Roles"
-        description="Every procedural mode inherits currentColor resolved from the selected semantic or categorical role."
-        specs={["2 hierarchy", "4 status", "11 categorical"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-5xl">
-          <CardHeader>
-            <CardTitle>Color Role Matrix</CardTitle>
-            <CardDescription>
-              Demonstrated with the comet variant across all 17 roles.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center justify-center gap-6 py-6">
-            {COLORS.map((role) => (
-              <div key={role} className="flex w-20 flex-col items-center gap-2">
-                <MotionLoader variant="comet" size={32} color={role} />
-                <Typography
-                  as="span"
-                  className="text-foreground-subtle font-mono text-xs"
-                >
-                  {role}
-                </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Motion"
-        subtitle="Cadence comparison"
-        title="Speed Cadence Comparison"
-        description="Scale animation loop speed and timer cadence uniformly with speed in seconds."
-        specs={["slow 2.2s", "default 1.0s", "fast 0.5s"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {SPEED_OPTIONS.map(({ label, speed, note }) => (
-            <Card key={label} className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <MotionLoader
-                  variant="metaballs"
-                  size={44}
-                  speed={speed}
-                  color="emerald"
-                />
-                <Badge variant="tint" color="emerald" size="xs">
-                  {label} · {note}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-    </div>
-  ),
+  render: () => <MotionLoaderWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "56px" }));
+    await waitFor(async () => {
+      await expect(canvas.getByRole("tab", { name: "56px" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+  },
 });

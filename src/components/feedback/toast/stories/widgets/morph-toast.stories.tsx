@@ -14,7 +14,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "#components/controls/select";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
@@ -169,6 +176,73 @@ const TYPE_COPY: Record<
   },
 };
 
+interface LiveMorphConfig {
+  variant: MorphToastVariant;
+  tone: MorphToastColor;
+  position: ToastPosition;
+  duration: number;
+  roundness: number;
+  autopilot: boolean;
+  closeButton: boolean;
+  showAction: boolean;
+  showDescription: boolean;
+  exiting: boolean;
+}
+
+interface LiveMorphStore {
+  getSnapshot: () => LiveMorphConfig;
+  subscribe: (listener: () => void) => () => void;
+}
+
+function LiveMorphToast({
+  id,
+  title,
+  description,
+  state,
+  lockedColor,
+  refreshKey,
+  actionLabel,
+  store,
+  onDismiss,
+}: {
+  id: string | number;
+  title: string;
+  description?: string | undefined;
+  state?: MorphToastState | undefined;
+  lockedColor?: MorphToastColor | undefined;
+  refreshKey?: string | undefined;
+  actionLabel?: string | undefined;
+  store: LiveMorphStore;
+  onDismiss: () => void;
+}) {
+  const cfg = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const morphDuration = Number.isFinite(cfg.duration) ? cfg.duration : null;
+
+  return (
+    <MorphToast
+      id={id}
+      title={title}
+      description={cfg.showDescription ? description : undefined}
+      variant={cfg.variant}
+      color={lockedColor ?? cfg.tone}
+      state={state}
+      position={cfg.position}
+      duration={morphDuration}
+      roundness={cfg.roundness}
+      autopilot={cfg.autopilot}
+      closeButton={cfg.closeButton}
+      exiting={cfg.exiting}
+      refreshKey={refreshKey}
+      action={
+        cfg.showAction && actionLabel
+          ? { label: actionLabel, onClick: () => {} }
+          : undefined
+      }
+      onDismiss={onDismiss}
+    />
+  );
+}
+
 function MorphToastWorkbench() {
   const [toastType, setToastType] = useState<MorphTypeChoice>("default");
   const [variant, setVariant] = useState<MorphToastVariant>("direction-accent");
@@ -196,6 +270,56 @@ function MorphToastWorkbench() {
   const duration =
     timerChoice === "infinite" ? Infinity : Number.parseInt(timerChoice, 10);
 
+  const liveConfig: LiveMorphConfig = useMemo(
+    () => ({
+      variant,
+      tone,
+      position,
+      duration,
+      roundness,
+      autopilot,
+      closeButton,
+      showAction,
+      showDescription,
+      exiting,
+    }),
+    [
+      autopilot,
+      closeButton,
+      duration,
+      exiting,
+      position,
+      roundness,
+      showAction,
+      showDescription,
+      tone,
+      variant,
+    ],
+  );
+
+  const liveConfigRef = useRef<LiveMorphConfig>(liveConfig);
+  const listenersRef = useRef<Set<() => void>>(new Set());
+
+  const store = useMemo<LiveMorphStore>(
+    () => ({
+      getSnapshot: () => liveConfigRef.current,
+      subscribe: (listener) => {
+        listenersRef.current.add(listener);
+        return () => {
+          listenersRef.current.delete(listener);
+        };
+      },
+    }),
+    [],
+  );
+
+  useEffect(() => {
+    liveConfigRef.current = liveConfig;
+    for (const listener of listenersRef.current) {
+      listener();
+    }
+  }, [liveConfig]);
+
   const lockedSemanticColor = SEMANTIC_LOCKED_COLORS[toastType];
   const isColorLocked = lockedSemanticColor !== undefined;
   const isPromise =
@@ -209,60 +333,38 @@ function MorphToastWorkbench() {
       title: string;
       description?: string | undefined;
       state?: MorphToastState | undefined;
-      color: MorphToastColor;
+      lockedColor?: MorphToastColor | undefined;
       duration?: number | undefined;
       refreshKey?: string | undefined;
       actionLabel?: string | undefined;
     }) => {
-      const resolvedDuration = opts.duration ?? duration;
-      const morphDuration = Number.isFinite(resolvedDuration)
-        ? resolvedDuration
-        : null;
+      const cfg = liveConfigRef.current;
+      const resolvedDuration = opts.duration ?? cfg.duration;
 
       return toast.custom(
         (toastId) => (
-          <MorphToast
+          <LiveMorphToast
             id={toastId}
             title={opts.title}
-            description={showDescription ? opts.description : undefined}
-            variant={variant}
-            color={opts.color}
+            description={opts.description}
             state={opts.state}
-            position={position}
-            duration={morphDuration}
-            roundness={roundness}
-            autopilot={autopilot}
-            closeButton={closeButton}
-            exiting={exiting}
+            lockedColor={opts.lockedColor}
             refreshKey={opts.refreshKey}
-            action={
-              showAction && opts.actionLabel
-                ? { label: opts.actionLabel, onClick: () => {} }
-                : undefined
-            }
+            actionLabel={opts.actionLabel}
+            store={store}
             onDismiss={() => toast.dismiss(toastId)}
           />
         ),
         {
           ...(opts.id !== undefined ? { id: opts.id } : {}),
           toasterId: WORKBENCH_TOASTER_ID,
-          position,
+          position: cfg.position,
           duration: resolvedDuration,
           className: "zen-morph-toast-item",
         },
       );
     },
-    [
-      autopilot,
-      closeButton,
-      duration,
-      exiting,
-      position,
-      roundness,
-      showAction,
-      showDescription,
-      variant,
-    ],
+    [store],
   );
 
   const triggerToast = () => {
@@ -272,7 +374,6 @@ function MorphToastWorkbench() {
         id,
         title: TYPE_COPY.loading.title,
         state: "loading",
-        color: tone,
         duration: PROMISE_RESOLVE_MS + 1000,
         refreshKey: "loading",
       });
@@ -283,12 +384,12 @@ function MorphToastWorkbench() {
           : toastType === "promise-error"
             ? "error"
             : "action";
-      const resolvedColor: MorphToastColor =
+      const lockedColor: MorphToastColor | undefined =
         outcome === "success"
           ? "success"
           : outcome === "error"
             ? "destructive"
-            : tone;
+            : undefined;
 
       const timer = setTimeout(() => {
         emitMorph({
@@ -296,7 +397,7 @@ function MorphToastWorkbench() {
           title: TYPE_COPY[outcome].title,
           description: TYPE_COPY[outcome].description,
           state: outcome,
-          color: resolvedColor,
+          lockedColor,
           duration: PROMISE_RESOLVED_DURATION_MS,
           refreshKey: outcome,
           actionLabel: TYPE_COPY[outcome].actionLabel,
@@ -306,13 +407,12 @@ function MorphToastWorkbench() {
       return;
     }
 
-    const effectiveColor = lockedSemanticColor ?? tone;
     const copy = TYPE_COPY[toastType];
     emitMorph({
       title: copy.title,
       description: toastType === "loading" ? undefined : copy.description,
       state: toastType === "default" ? undefined : toastType,
-      color: effectiveColor,
+      lockedColor: lockedSemanticColor,
       duration,
       actionLabel: toastType === "loading" ? undefined : copy.actionLabel,
     });

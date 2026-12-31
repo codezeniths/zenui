@@ -1,20 +1,28 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 
+import {
+  applyDocumentDarkMode,
+  applyDocumentTheme,
+  getDocumentIsDark,
+  getDocumentTheme,
+  subscribeDocumentTheme,
+  useOptionalTheme,
+} from "#theme/theme-provider";
 import {
   DEFAULT_THEME,
   type ResolvedMode,
   type ThemeId,
   type ThemeMode,
 } from "#theme/themes";
-import { useOptionalTheme } from "#theme/theme-provider";
 
 import type { TransitionCoordinates } from "./types";
 
 const serverFalse = () => false;
 const browserTrue = () => true;
+const serverDefaultTheme = (): ThemeId => DEFAULT_THEME;
 const noSubscription = () => () => {};
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
@@ -55,7 +63,17 @@ export function useThemeTransition(
   defaultDuration = 400,
 ): UseThemeTransitionReturn {
   const context = useOptionalTheme();
-  const [localDark, setLocalDark] = useState(false);
+
+  const docDark = useSyncExternalStore(
+    subscribeDocumentTheme,
+    getDocumentIsDark,
+    serverFalse,
+  );
+  const docTheme = useSyncExternalStore(
+    subscribeDocumentTheme,
+    getDocumentTheme,
+    serverDefaultTheme,
+  );
 
   const mounted = useSyncExternalStore(
     noSubscription,
@@ -70,7 +88,7 @@ export function useThemeTransition(
 
   const resolvedMode: ResolvedMode = context
     ? context.resolvedMode
-    : localDark
+    : docDark
       ? "dark"
       : "light";
   const isDark = resolvedMode === "dark";
@@ -80,14 +98,7 @@ export function useThemeTransition(
       context.toggleMode();
       return;
     }
-    setLocalDark((prev) => {
-      const next = !prev;
-      if (typeof document !== "undefined") {
-        document.documentElement.classList.toggle("dark", next);
-        document.documentElement.style.colorScheme = next ? "dark" : "light";
-      }
-      return next;
-    });
+    applyDocumentDarkMode(!getDocumentIsDark());
   }, [context]);
 
   const setMode = useCallback(
@@ -96,21 +107,24 @@ export function useThemeTransition(
         context.setMode(next);
         return;
       }
-      const nextDark = next === "dark";
-      setLocalDark(nextDark);
-      if (typeof document !== "undefined") {
-        document.documentElement.classList.toggle("dark", nextDark);
-        document.documentElement.style.colorScheme = nextDark
-          ? "dark"
-          : "light";
-      }
+      const nextDark =
+        next === "system"
+          ? typeof window !== "undefined" &&
+            (window.matchMedia?.("(prefers-color-scheme: dark)").matches ??
+              false)
+          : next === "dark";
+      applyDocumentDarkMode(nextDark);
     },
     [context],
   );
 
   const setTheme = useCallback(
     (next: ThemeId) => {
-      context?.setTheme(next);
+      if (context) {
+        context.setTheme(next);
+        return;
+      }
+      applyDocumentTheme(next);
     },
     [context],
   );
@@ -202,8 +216,8 @@ export function useThemeTransition(
   );
 
   return {
-    theme: context ? context.theme : DEFAULT_THEME,
-    mode: context ? context.mode : localDark ? "dark" : "light",
+    theme: context ? context.theme : docTheme,
+    mode: context ? context.mode : docDark ? "dark" : "light",
     resolvedMode,
     isDark,
     isLight: !isDark,

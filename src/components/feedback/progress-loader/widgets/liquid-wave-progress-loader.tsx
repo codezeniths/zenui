@@ -362,7 +362,10 @@ export function LiquidWaveProgressLoader({
 
   useEffect(() => {
     sim.current.showBubbles = showBubbles;
-  }, [showBubbles]);
+    if (!showBubbles) {
+      draw(0);
+    }
+  }, [draw, showBubbles]);
 
   useEffect(() => {
     const s = sim.current;

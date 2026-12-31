@@ -1,8 +1,9 @@
+import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
 import { axe } from "vitest-axe";
 import userEvent from "@testing-library/user-event";
 
+import { COLOR_FAMILIES } from "#lib/cn";
 import { ThemeProvider } from "#theme/theme-provider";
 
 import {
@@ -167,5 +168,59 @@ describe("FluidLiquidToggle", () => {
     } finally {
       restore();
     }
+  });
+
+  it("syncs with document dark class and supports all 17 chromatic color roles", async () => {
+    document.documentElement.classList.add("dark");
+    const { container, rerender } = render(
+      <FluidLiquidToggle
+        variant="chromatic"
+        accent="primary"
+        viewTransition={false}
+      />,
+    );
+
+    const toggle = screen.getByRole("switch", { name: "Toggle theme" });
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    expect(toggle).toHaveAttribute("data-state", "dark");
+
+    await act(async () => {
+      document.documentElement.classList.remove("dark");
+      await Promise.resolve();
+    });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(toggle).toHaveAttribute("data-state", "light");
+
+    // In chromatic light mode both ink and pearl layers render tinted sheen ellipses.
+    expect(container.querySelectorAll("ellipse[rx='130']").length).toBe(2);
+
+    for (const role of COLOR_FAMILIES) {
+      rerender(
+        <FluidLiquidToggle
+          variant="chromatic"
+          accent={role}
+          viewTransition={false}
+        />,
+      );
+      expect(toggle).toHaveAttribute("data-accent", role);
+    }
+  });
+});
+
+describe("FluidThemeToggle document sync", () => {
+  it("picks up pre-existing document dark class and reacts to external toggles", async () => {
+    document.documentElement.classList.add("dark");
+    render(<FluidThemeToggle />);
+
+    const toggle = screen.getByRole("switch", { name: "Toggle theme" });
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+    expect(toggle).toHaveAttribute("data-state", "dark");
+
+    await act(async () => {
+      document.documentElement.classList.remove("dark");
+      await Promise.resolve();
+    });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(toggle).toHaveAttribute("data-state", "light");
   });
 });

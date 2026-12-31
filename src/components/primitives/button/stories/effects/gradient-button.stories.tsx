@@ -1,60 +1,136 @@
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { useState } from "react";
 
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
 import preview from "#.storybook/preview";
-import { Stage } from "#storybook/kit";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
 import {
-  GRADIENT_BUTTON_PALETTES,
   GradientButton,
+  type GradientButtonPalette,
 } from "../../effects/gradient-button";
+import type { ButtonSize } from "../../button.variants";
 
-const SIZES = ["xs", "sm", "md", "lg", "xl"] as const;
-const RADII = [
-  { label: "rounded-full", value: "rounded-full" },
-  { label: "rounded-xl", value: "rounded-xl" },
-  { label: "rounded-md", value: "rounded-md" },
-] as const;
+type RadiusClass = "rounded-md" | "rounded-xl" | "rounded-full";
+
+const SIZE_OPTIONS = [
+  { value: "xs", label: "XS" },
+  { value: "sm", label: "SM" },
+  { value: "md", label: "MD" },
+  { value: "lg", label: "LG" },
+  { value: "xl", label: "XL" },
+] as const satisfies ReadonlyArray<{ value: ButtonSize; label: string }>;
+
+const RADIUS_OPTIONS = [
+  { value: "rounded-md", label: "MD" },
+  { value: "rounded-xl", label: "XL" },
+  { value: "rounded-full", label: "Pill" },
+] as const satisfies ReadonlyArray<{ value: RadiusClass; label: string }>;
+
+function GradientButtonWorkbench() {
+  const [palette, setPalette] = useState<GradientButtonPalette>("primary");
+  const [size, setSize] = useState<ButtonSize>("md");
+  const [borderRadius, setBorderRadius] = useState<RadiusClass>("rounded-full");
+  const [showIcon, setShowIcon] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [disabled, setDisabled] = useState(false);
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-10 sm:p-16"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<GradientButtonPalette>
+              label="Color role"
+              value={palette}
+              onValueChange={setPalette}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<ButtonSize>
+              label="Size"
+              value={size}
+              options={SIZE_OPTIONS}
+              onValueChange={setSize}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<RadiusClass>
+              label="Radius"
+              value={borderRadius}
+              options={RADIUS_OPTIONS}
+              onValueChange={setBorderRadius}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectField label="Options">
+              <BackgroundEffectToggle
+                pressed={showIcon}
+                onPressedChange={setShowIcon}
+              >
+                Icon
+              </BackgroundEffectToggle>
+              <BackgroundEffectToggle
+                pressed={isLoading}
+                onPressedChange={setIsLoading}
+              >
+                Loading
+              </BackgroundEffectToggle>
+              <BackgroundEffectToggle
+                pressed={disabled}
+                onPressedChange={setDisabled}
+              >
+                Disabled
+              </BackgroundEffectToggle>
+            </BackgroundEffectField>
+          </div>
+        </div>
+      }
+    >
+      <div className="flex flex-col items-center gap-4">
+        <GradientButton
+          palette={palette}
+          size={size}
+          borderRadius={borderRadius}
+          isLoading={isLoading}
+          disabled={disabled}
+          icon={
+            showIcon ? (
+              <Sparkles aria-hidden="true" className="size-4" />
+            ) : undefined
+          }
+          rightIcon={
+            showIcon ? (
+              <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            ) : undefined
+          }
+        >
+          Deploy cluster
+        </GradientButton>
+        <Typography as="span" variant="fineprint" color="muted">
+          Hover to brighten the layered wash and rim accent
+        </Typography>
+      </div>
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("primitives", "button", "Effects", "gradient-button"),
   component: GradientButton,
   tags: ["!autodocs"],
-  args: {
-    children: "Get started",
-    palette: "primary",
-    borderRadius: "rounded-full",
-    size: "md",
-    isLoading: false,
-    disabled: false,
-  },
-  argTypes: {
-    children: { control: "text" },
-    palette: {
-      control: "select",
-      options: GRADIENT_BUTTON_PALETTES,
-    },
-    gradientFrom: { control: "text" },
-    gradientTo: { control: "text" },
-    glowColor: { control: "text" },
-    borderRadius: {
-      control: "select",
-      options: RADII.map((r) => r.value),
-    },
-    size: {
-      control: "select",
-      options: SIZES,
-    },
-    isLoading: { control: "boolean" },
-    disabled: { control: "boolean" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -62,170 +138,18 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Gradient Button",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="GradientButton"
-        title="Interactive Playground"
-        description="Multi-layered concentric gradient frame, ambient surface wash, and inset glow across all 17 palettes or custom stop overrides."
-        specs={["17 palettes", "concentric p-px", "inset glow"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <GradientButton
-          {...args}
-          leftIcon={<Sparkles aria-hidden="true" className="size-4" />}
-        />
-      </Stage>
-
-      <Stage
-        category="Base"
-        subtitle="Concentric layers"
-        title="Hero Primary Gradient Frame"
-        description="Combines a 1px vertical gradient border, bg-inset interior, soft ambient wash, diagonal accent highlight, and inset glow."
-        specs={["primary palette", "ambient wash", "diagonal accent"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          <GradientButton
-            palette="primary"
-            size="lg"
-            leftIcon={<Sparkles aria-hidden="true" className="size-4" />}
-          >
-            Start building
-          </GradientButton>
-          <GradientButton
-            palette="secondary"
-            size="lg"
-            rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}
-          >
-            Learn more
-          </GradientButton>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Palettes"
-        subtitle="17 palette roles"
-        title="All 17 Gradient Button Palettes"
-        description="Every semantic and categorical token renders a matched border gradient, wash, accent, glow, and accessible ink."
-        specs={["2 hierarchy", "4 status", "11 categorical"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-5xl">
-          <CardHeader>
-            <CardTitle>Full 17-Palette Matrix</CardTitle>
-            <CardDescription>
-              Adapts automatically across all themes in light and dark modes.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center justify-center gap-4 py-6">
-            {GRADIENT_BUTTON_PALETTES.map((palette) => (
-              <div key={palette} className="flex flex-col items-center gap-2">
-                <GradientButton palette={palette} size="sm">
-                  {palette}
-                </GradientButton>
-                <Typography
-                  as="span"
-                  className="text-foreground-subtle font-mono text-xs"
-                >
-                  {palette}
-                </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Customization"
-        subtitle="Dual-stop & glow overrides"
-        title="Custom Dual-Stop Gradients & Glow Overrides"
-        description="Supply gradientFrom, gradientTo, and glowColor to compose cross-palette token frames."
-        specs={["gradientFrom", "gradientTo", "glowColor"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="flex flex-wrap items-center justify-center gap-4">
-          <GradientButton
-            palette="indigo"
-            gradientFrom="var(--cyan)"
-            gradientTo="var(--violet)"
-            glowColor="color-mix(in oklab, var(--cyan) 30%, transparent)"
-          >
-            Cyan to Violet
-          </GradientButton>
-          <GradientButton
-            palette="rose"
-            gradientFrom="var(--amber)"
-            gradientTo="var(--rose)"
-            glowColor="color-mix(in oklab, var(--amber) 32%, transparent)"
-          >
-            Amber to Rose
-          </GradientButton>
-          <GradientButton
-            palette="emerald"
-            gradientFrom="var(--emerald)"
-            gradientTo="var(--cyan)"
-            glowColor="color-mix(in oklab, var(--emerald) 30%, transparent)"
-          >
-            Emerald to Cyan
-          </GradientButton>
-        </div>
-      </Stage>
-
-      <Stage
-        category="States"
-        subtitle="Radii & lifecycle"
-        title="Radii, Icons, Loading & Disabled"
-        description="Supports rounded-full, rounded-xl, or rounded-md frames plus icons, loading, and disabled states."
-        specs={["radii", "isLoading", "disabled"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-5xl">
-          <CardHeader>
-            <CardTitle>Radii, Icons & Lifecycle States</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center justify-center gap-4 py-5">
-            {RADII.map((item) => (
-              <GradientButton
-                key={item.value}
-                palette="teal"
-                borderRadius={item.value}
-                size="sm"
-              >
-                {item.label}
-              </GradientButton>
-            ))}
-            <GradientButton
-              palette="amber"
-              leftIcon={<Sparkles aria-hidden="true" className="size-4" />}
-              rightIcon={<ArrowRight aria-hidden="true" className="size-4" />}
-              size="sm"
-            >
-              With icons
-            </GradientButton>
-            <GradientButton
-              palette="emerald"
-              isLoading
-              loadingText="Saving..."
-              size="sm"
-            />
-            <GradientButton palette="primary" disabled size="sm">
-              Disabled
-            </GradientButton>
-          </CardContent>
-        </Card>
-      </Stage>
-    </div>
-  ),
+  render: () => <GradientButtonWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("button", { name: "Deploy cluster" }),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "LG" }));
+    await waitFor(async () => {
+      await expect(canvas.getByRole("tab", { name: "LG" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+  },
 });

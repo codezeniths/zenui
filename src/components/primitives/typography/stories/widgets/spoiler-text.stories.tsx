@@ -1,35 +1,201 @@
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { Eye, EyeOff } from "lucide-react";
+import { useState } from "react";
 
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
+import { Button } from "#components/primitives/button";
+import type { ColorRole } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "../../typography";
 
-import { Spoiler, SpoilerText } from "../../widgets/spoiler-text";
+import { Spoiler } from "../../widgets/spoiler-text";
+
+type SpeckChoice = "auto" | ColorRole;
+type ContextChoice = "credentials" | "note";
+
+const CONTEXT_OPTIONS = [
+  { value: "credentials", label: "Credentials card" },
+  { value: "note", label: "Inline note" },
+] as const satisfies ReadonlyArray<{ value: ContextChoice; label: string }>;
+
+function SpoilerTextWorkbench() {
+  const [speckChoice, setSpeckChoice] = useState<SpeckChoice>("auto");
+  const [context, setContext] = useState<ContextChoice>("credentials");
+  const [revealed, setRevealed] = useState<[boolean, boolean, boolean]>([
+    false,
+    false,
+    false,
+  ]);
+
+  const speckColor =
+    speckChoice === "auto"
+      ? undefined
+      : speckChoice === "secondary"
+        ? "var(--secondary-ink)"
+        : `var(--${speckChoice})`;
+
+  const revealedCount = revealed.filter(Boolean).length;
+
+  const setOne = (index: 0 | 1 | 2, next: boolean) => {
+    setRevealed((prev) => {
+      const copy: [boolean, boolean, boolean] = [...prev];
+      copy[index] = next;
+      return copy;
+    });
+  };
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-8 sm:p-16"
+      controls={
+        <>
+          <BackgroundEffectRoleSelect<SpeckChoice>
+            label="Speck color"
+            value={speckChoice}
+            neutrals={["auto"]}
+            onValueChange={setSpeckChoice}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs<ContextChoice>
+            label="Context"
+            value={context}
+            options={CONTEXT_OPTIONS}
+            onValueChange={setContext}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectField label="Visibility">
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              disabled={revealedCount === 3}
+              onClick={() => setRevealed([true, true, true])}
+            >
+              <Eye aria-hidden="true" className="size-3.5" />
+              Reveal all
+            </Button>
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              disabled={revealedCount === 0}
+              onClick={() => setRevealed([false, false, false])}
+            >
+              <EyeOff aria-hidden="true" className="size-3.5" />
+              Hide all ({revealedCount})
+            </Button>
+          </BackgroundEffectField>
+        </>
+      }
+    >
+      {context === "credentials" ? (
+        <div className="border-line bg-card flex w-full max-w-lg flex-col gap-4 rounded-2xl border p-6">
+          <Typography variant="h5" color="heading">
+            Production cluster secrets
+          </Typography>
+          <div className="border-line divide-line flex flex-col divide-y rounded-xl border">
+            <div className="flex items-center justify-between gap-4 px-4 py-3">
+              <Typography as="span" variant="caption" color="muted">
+                Primary API key
+              </Typography>
+              <Spoiler
+                revealed={revealed[0]}
+                onRevealedChange={(next) => setOne(0, next)}
+                speckColor={speckColor}
+                label="Reveal API key"
+              >
+                <Typography as="span" variant="code">
+                  pk_live_94af2e8c1d
+                </Typography>
+              </Spoiler>
+            </div>
+            <div className="flex items-center justify-between gap-4 px-4 py-3">
+              <Typography as="span" variant="caption" color="muted">
+                Webhook signing secret
+              </Typography>
+              <Spoiler
+                revealed={revealed[1]}
+                onRevealedChange={(next) => setOne(1, next)}
+                speckColor={speckColor}
+                label="Reveal webhook secret"
+              >
+                <Typography as="span" variant="code">
+                  whsec_71d39cb4a0
+                </Typography>
+              </Spoiler>
+            </div>
+            <div className="flex items-center justify-between gap-4 px-4 py-3">
+              <Typography as="span" variant="caption" color="muted">
+                Failover alias
+              </Typography>
+              <Spoiler
+                revealed={revealed[2]}
+                onRevealedChange={(next) => setOne(2, next)}
+                speckColor={speckColor}
+                label="Reveal failover alias"
+              >
+                <Typography as="span" variant="code">
+                  eu-west-dr-02.internal
+                </Typography>
+              </Spoiler>
+            </div>
+          </div>
+          <Typography as="span" variant="fineprint" color="muted">
+            Click or press Enter on any concealed token to disperse the particle
+            mask
+          </Typography>
+        </div>
+      ) : (
+        <div className="border-line bg-card max-w-lg rounded-2xl border p-6">
+          <Typography variant="paragraph" color="base" className="leading-7">
+            Before triggering the rotation, verify that{" "}
+            <Spoiler
+              revealed={revealed[0]}
+              onRevealedChange={(next) => setOne(0, next)}
+              speckColor={speckColor}
+            >
+              kms-prod-keyring
+            </Spoiler>{" "}
+            has synced to{" "}
+            <Spoiler
+              revealed={revealed[1]}
+              onRevealedChange={(next) => setOne(1, next)}
+              speckColor={speckColor}
+            >
+              eu-central-1
+            </Spoiler>{" "}
+            within the{" "}
+            <Spoiler
+              revealed={revealed[2]}
+              onRevealedChange={(next) => setOne(2, next)}
+              speckColor={speckColor}
+            >
+              90-second grace window
+            </Spoiler>
+            .
+          </Typography>
+        </div>
+      )}
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("primitives", "typography", "Widgets", "spoiler-text"),
   component: Spoiler,
   tags: ["!autodocs"],
-  args: {
-    children: "ephemeral cipher key rotates hourly",
-    defaultRevealed: false,
-    label: "Hidden text. Activate to reveal.",
-    speckColor: "",
-  },
-  argTypes: {
-    children: { control: "text" },
-    defaultRevealed: { control: "boolean" },
-    revealed: { control: "boolean" },
-    label: { control: "text" },
-    speckColor: { control: "text" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -37,105 +203,22 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Spoiler Text",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Widgets"
-        subtitle="SpoilerText"
-        title="Interactive Playground"
-        description="Click or press Enter/Space to trigger the radial particle reveal wave. Customize accessible label and speck color token."
-        specs={["click + keyboard", "canvas particles", "reduced-motion safe"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <Typography variant="lead" color="base">
-          Rotation policy:{" "}
-          <Spoiler {...args} speckColor={args.speckColor || undefined} />.
-        </Typography>
-      </Stage>
-
-      <Stage
-        category="Conversation"
-        subtitle="Batch hide/reveal"
-        title="SpoilerText Specimen"
-        description="Inline concealed phrases inside a chat card with individual reveal triggers and a batch reset control."
-        specs={["SpoilerText", "batch hide", "keyboard accessible"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <SpoilerText />
-      </Stage>
-
-      <Stage
-        category="States"
-        subtitle="Hidden vs. revealed & tinted specks"
-        title="Reveal Modes & Tokenized Particles"
-        description="Compare hidden, pre-revealed, and custom speckColor states side by side."
-        specs={["defaultRevealed", "speckColor"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-4xl">
-          <Matrix columns={3}>
-            <Card className="h-full">
-              <CardHeader>
-                <CardTitle>Concealed</CardTitle>
-                <CardDescription>Default interactive state.</CardDescription>
-              </CardHeader>
-              <CardContent className="py-4">
-                <Typography variant="subtext" color="base">
-                  Code: <Spoiler>ZEN-4092</Spoiler>
-                </Typography>
-              </CardContent>
-            </Card>
-
-            <Card className="h-full">
-              <CardHeader>
-                <CardTitle>Revealed</CardTitle>
-                <CardDescription>
-                  Starts visible via defaultRevealed.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="py-4">
-                <Typography variant="subtext" color="base">
-                  Code: <Spoiler defaultRevealed>ZEN-4092</Spoiler>
-                </Typography>
-              </CardContent>
-            </Card>
-
-            <Card className="h-full">
-              <CardHeader>
-                <CardTitle>Tinted Specks</CardTitle>
-                <CardDescription>
-                  Uses var(--primary) particles.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="py-4">
-                <Typography variant="subtext" color="base">
-                  Key: <Spoiler speckColor="var(--primary)">pk_live_01</Spoiler>
-                </Typography>
-              </CardContent>
-            </Card>
-          </Matrix>
-        </div>
-      </Stage>
-    </div>
-  ),
+  render: () => <SpoilerTextWorkbench />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const hiddenItems = canvas.getAllByRole("button", {
-      name: /Hidden text/i,
+    await userEvent.click(
+      canvas.getByRole("button", { name: "Reveal API key" }),
+    );
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole("button", { name: "Hide all (1)" }),
+      ).toBeEnabled();
     });
-    await expect(hiddenItems.length).toBeGreaterThanOrEqual(2);
-    await userEvent.click(hiddenItems[0]!);
-    const hideAll = canvas.getByRole("button", { name: /Hide all \(1\)/i });
-    await waitFor(() => expect(hideAll).toBeVisible());
-    await userEvent.click(hideAll);
-    await expect(
-      canvas.getAllByRole("button", { name: /Hidden text/i }),
-    ).toHaveLength(hiddenItems.length);
+    await userEvent.click(canvas.getByRole("button", { name: "Hide all (1)" }));
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole("button", { name: "Hide all (0)" }),
+      ).toBeDisabled();
+    });
   },
 });
