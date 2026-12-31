@@ -253,26 +253,38 @@ const ACCENT_TOKEN_MAP: Record<
   primary: {
     cssVar: "var(--primary)",
     token: "--primary",
-    secondaryToken: "--secondary",
-    secondaryVar: "var(--secondary)",
+    secondaryToken: "--secondary-ink",
+    secondaryVar: "var(--secondary-ink)",
   },
   secondary: {
-    cssVar: "var(--secondary)",
-    token: "--secondary",
+    cssVar: "var(--secondary-ink)",
+    token: "--secondary-ink",
     secondaryToken: "--primary",
     secondaryVar: "var(--primary)",
   },
-  emerald: {
-    cssVar: "var(--emerald)",
-    token: "--emerald",
-    secondaryToken: "--secondary",
-    secondaryVar: "var(--secondary)",
+  success: {
+    cssVar: "var(--success)",
+    token: "--success",
+    secondaryToken: "--teal",
+    secondaryVar: "var(--teal)",
   },
-  amber: {
-    cssVar: "var(--amber)",
-    token: "--amber",
-    secondaryToken: "--warning",
-    secondaryVar: "var(--warning)",
+  warning: {
+    cssVar: "var(--warning)",
+    token: "--warning",
+    secondaryToken: "--orange",
+    secondaryVar: "var(--orange)",
+  },
+  info: {
+    cssVar: "var(--info)",
+    token: "--info",
+    secondaryToken: "--cyan",
+    secondaryVar: "var(--cyan)",
+  },
+  destructive: {
+    cssVar: "var(--destructive)",
+    token: "--destructive",
+    secondaryToken: "--rose",
+    secondaryVar: "var(--rose)",
   },
   rose: {
     cssVar: "var(--rose)",
@@ -280,11 +292,65 @@ const ACCENT_TOKEN_MAP: Record<
     secondaryToken: "--violet",
     secondaryVar: "var(--violet)",
   },
+  orange: {
+    cssVar: "var(--orange)",
+    token: "--orange",
+    secondaryToken: "--amber",
+    secondaryVar: "var(--amber)",
+  },
+  amber: {
+    cssVar: "var(--amber)",
+    token: "--amber",
+    secondaryToken: "--warning",
+    secondaryVar: "var(--warning)",
+  },
+  gold: {
+    cssVar: "var(--gold)",
+    token: "--gold",
+    secondaryToken: "--amber",
+    secondaryVar: "var(--amber)",
+  },
+  olive: {
+    cssVar: "var(--olive)",
+    token: "--olive",
+    secondaryToken: "--emerald",
+    secondaryVar: "var(--emerald)",
+  },
+  emerald: {
+    cssVar: "var(--emerald)",
+    token: "--emerald",
+    secondaryToken: "--teal",
+    secondaryVar: "var(--teal)",
+  },
+  teal: {
+    cssVar: "var(--teal)",
+    token: "--teal",
+    secondaryToken: "--cyan",
+    secondaryVar: "var(--cyan)",
+  },
+  cyan: {
+    cssVar: "var(--cyan)",
+    token: "--cyan",
+    secondaryToken: "--indigo",
+    secondaryVar: "var(--indigo)",
+  },
+  indigo: {
+    cssVar: "var(--indigo)",
+    token: "--indigo",
+    secondaryToken: "--violet",
+    secondaryVar: "var(--violet)",
+  },
   violet: {
     cssVar: "var(--violet)",
     token: "--violet",
-    secondaryToken: "--primary",
-    secondaryVar: "var(--primary)",
+    secondaryToken: "--fuchsia",
+    secondaryVar: "var(--fuchsia)",
+  },
+  fuchsia: {
+    cssVar: "var(--fuchsia)",
+    token: "--fuchsia",
+    secondaryToken: "--rose",
+    secondaryVar: "var(--rose)",
   },
 };
 
@@ -297,8 +363,11 @@ interface ResolvedLiquidPalette {
   inkMid: string;
   inkTop: string;
   pearlTop: string;
+  pearlMid: string;
   pearlBottom: string;
   pearlEdge: string;
+  pearlClaw: string;
+  pearlShadeMatrix: string;
   specular: string;
   secondarySpecular: string;
   diffuse: string;
@@ -306,13 +375,19 @@ interface ResolvedLiquidPalette {
   shadowFill: string;
 }
 
+const DEFAULT_PEARL_SHADE_MATRIX =
+  "0 0 0 0 0.34  0 0 0 0 0.34  0 0 0 0 0.48  -1.5 0 0 0 1.5";
+
 const INITIAL_LIQUID_PALETTE: ResolvedLiquidPalette = {
   inkSolid: "var(--foreground)",
   inkMid: "var(--foreground)",
   inkTop: "var(--foreground-muted)",
   pearlTop: "var(--background)",
+  pearlMid: "var(--inset)",
   pearlBottom: "var(--inset)",
   pearlEdge: "var(--line)",
+  pearlClaw: "var(--inset)",
+  pearlShadeMatrix: DEFAULT_PEARL_SHADE_MATRIX,
   specular: "currentColor",
   secondarySpecular: "currentColor",
   diffuse: "currentColor",
@@ -436,17 +511,42 @@ export function FluidLiquidToggle({
         lightHex,
       );
 
+      const accentRgb = resolveTokenRgb(
+        node,
+        accentSpec.token,
+        [0.34, 0.34, 0.48],
+      );
+      const shadeR = (accentRgb[0] * 0.62 + 0.08).toFixed(3);
+      const shadeG = (accentRgb[1] * 0.62 + 0.08).toFixed(3);
+      const shadeB = (accentRgb[2] * 0.62 + 0.08).toFixed(3);
+      const pearlShadeMatrix = isChromatic
+        ? `0 0 0 0 ${shadeR}  0 0 0 0 ${shadeG}  0 0 0 0 ${shadeB}  -1.5 0 0 0 1.5`
+        : DEFAULT_PEARL_SHADE_MATRIX;
+
       setResolvedColors({
         inkSolid: `var(${darkToken})`,
         inkMid: isChromatic ? `var(--card)` : `var(${darkToken})`,
         inkTop: isChromatic ? accentSpec.cssVar : "var(--foreground-muted)",
-        pearlTop: `var(${lightToken})`,
-        pearlBottom: "var(--inset)",
-        pearlEdge: isChromatic ? accentSpec.cssVar : "var(--line)",
+        pearlTop: isChromatic
+          ? `color-mix(in oklab, var(${lightToken}) 88%, ${accentSpec.cssVar} 12%)`
+          : `var(${lightToken})`,
+        pearlMid: isChromatic
+          ? `color-mix(in oklab, var(--inset) 76%, ${accentSpec.cssVar} 24%)`
+          : "var(--inset)",
+        pearlBottom: isChromatic
+          ? `color-mix(in oklab, var(--inset) 68%, ${accentSpec.secondaryVar} 26%)`
+          : "var(--inset)",
+        pearlEdge: isChromatic
+          ? `color-mix(in oklab, ${accentSpec.cssVar} 58%, var(--line))`
+          : "var(--line)",
+        pearlClaw: isChromatic
+          ? `color-mix(in oklab, ${accentSpec.cssVar} 34%, var(--inset))`
+          : "var(--inset)",
+        pearlShadeMatrix,
         specular: isChromatic ? accentHex : lightHex,
         secondarySpecular: isChromatic ? secondaryHex : lightHex,
         diffuse: lightHex,
-        veinStroke: darkHex,
+        veinStroke: isChromatic ? accentHex : darkHex,
         shadowFill: `var(${darkToken})`,
       });
     };
@@ -462,6 +562,7 @@ export function FluidLiquidToggle({
   }, [
     accentSpec.cssVar,
     accentSpec.secondaryToken,
+    accentSpec.secondaryVar,
     accentSpec.token,
     isChromatic,
     isDark,
@@ -551,6 +652,12 @@ export function FluidLiquidToggle({
     if (s.target !== isDark) run(isDark);
   }, [isDark, run, draw, stack]);
 
+  React.useEffect(() => {
+    if (readyRef.current) {
+      draw();
+    }
+  }, [draw]);
+
   React.useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
   // Idle motion when visible and reduced motion is off
@@ -592,7 +699,7 @@ export function FluidLiquidToggle({
     },
     pearl: {
       fill: `url(#${uid}-pearlGrad)`,
-      claw: resolvedColors.pearlBottom,
+      claw: resolvedColors.pearlClaw,
       mirror: "translate(360 0) scale(-1 1)",
     },
   } as const;
@@ -696,12 +803,16 @@ export function FluidLiquidToggle({
               rx={16}
               ry={8}
               transform="rotate(-32 254 61)"
-              fill={
-                kind === "ink" && isChromatic
-                  ? accentSpec.cssVar
-                  : resolvedColors.pearlTop
+              fill={isChromatic ? accentSpec.cssVar : resolvedColors.pearlTop}
+              opacity={
+                kind === "ink"
+                  ? isChromatic
+                    ? 0.36
+                    : 0.3
+                  : isChromatic
+                    ? 0.34
+                    : 0.9
               }
-              opacity={kind === "ink" ? (isChromatic ? 0.36 : 0.3) : 0.9}
               filter={f("blur3")}
             />
           </g>
@@ -735,7 +846,7 @@ export function FluidLiquidToggle({
           </g>
         </g>
 
-        {kind === "ink" && (
+        {(kind === "ink" || isChromatic) && (
           <ellipse
             ref={(el) => {
               layerEls.sheen = el;
@@ -775,6 +886,7 @@ export function FluidLiquidToggle({
       aria-label={props["aria-label"] ?? "Toggle theme"}
       data-slot="fluid-liquid-toggle"
       data-variant={variant}
+      data-accent={accent}
       data-state={isDark ? "dark" : "light"}
       className={cn(fluidLiquidToggleVariants({ variant, size }), className)}
       style={{
@@ -907,11 +1019,7 @@ export function FluidLiquidToggle({
             </feDiffuseLighting>
             <feColorMatrix
               in="d"
-              values={
-                isChromatic
-                  ? "0 0 0 0 0.28  0 0 0 0 0.28  0 0 0 0 0.56  -1.5 0 0 0 1.5"
-                  : "0 0 0 0 0.34  0 0 0 0 0.34  0 0 0 0 0.48  -1.5 0 0 0 1.5"
-              }
+              values={resolvedColors.pearlShadeMatrix}
               result="sh"
             />
             <feComposite in="sh" in2="SourceAlpha" operator="in" />
@@ -966,6 +1074,7 @@ export function FluidLiquidToggle({
             y2="175"
           >
             <stop offset="0" stopColor={resolvedColors.pearlTop} />
+            <stop offset="0.55" stopColor={resolvedColors.pearlMid} />
             <stop offset="1" stopColor={resolvedColors.pearlBottom} />
           </linearGradient>
 
@@ -977,7 +1086,7 @@ export function FluidLiquidToggle({
 
           <radialGradient id={`${uid}-pearlKnob`} cx="36%" cy="30%" r="78%">
             <stop offset="0" stopColor={resolvedColors.pearlTop} />
-            <stop offset="0.55" stopColor={resolvedColors.pearlBottom} />
+            <stop offset="0.55" stopColor={resolvedColors.pearlMid} />
             <stop offset="1" stopColor={resolvedColors.pearlEdge} />
           </radialGradient>
 
@@ -1008,15 +1117,24 @@ export function FluidLiquidToggle({
           <linearGradient id={`${uid}-pearlRim`} x1="0" y1="0" x2="1" y2="1">
             <stop
               offset="0"
-              stopColor={resolvedColors.pearlTop}
-              stopOpacity="1"
+              stopColor={
+                isChromatic ? accentSpec.cssVar : resolvedColors.pearlTop
+              }
+              stopOpacity={isChromatic ? 0.72 : 1}
+            />
+            <stop
+              offset="0.5"
+              stopColor={
+                isChromatic ? accentSpec.secondaryVar : resolvedColors.pearlTop
+              }
+              stopOpacity={isChromatic ? 0.24 : 0.4}
             />
             <stop
               offset="1"
               stopColor={
                 isChromatic ? accentSpec.cssVar : resolvedColors.pearlEdge
               }
-              stopOpacity={isChromatic ? 0.65 : 0.75}
+              stopOpacity={isChromatic ? 0.68 : 0.75}
             />
           </linearGradient>
 

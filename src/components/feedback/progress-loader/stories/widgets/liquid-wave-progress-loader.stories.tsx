@@ -1,36 +1,81 @@
-import { CloudUpload, RotateCcw } from "lucide-react";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { Pause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
 import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
+import {
+  LiquidWaveProgressLoader,
+  type LiquidWaveProgressLoaderShape,
+  type LiquidWaveProgressLoaderVariant,
+} from "../../widgets/liquid-wave-progress-loader";
 import type { ProgressGaugeSize, ProgressLoaderTint } from "../../types";
-import { LiquidWaveProgressLoader } from "../../widgets/liquid-wave-progress-loader";
-import { PROGRESS_LOADER_COLOR_ROLES } from "../../_shared/tint-colors";
 
-const ALL_TINTS: readonly Exclude<ProgressLoaderTint, "default">[] = [
-  ...PROGRESS_LOADER_COLOR_ROLES,
-  "neutral",
-];
+const VARIANT_OPTIONS = [
+  { value: "liquid-glass", label: "Liquid Glass" },
+  { value: "default", label: "Default" },
+] as const satisfies ReadonlyArray<{
+  value: LiquidWaveProgressLoaderVariant;
+  label: string;
+}>;
 
-const SIZES: readonly ProgressGaugeSize[] = ["sm", "md", "lg", "xl"];
+const SHAPE_OPTIONS = [
+  { value: "circle", label: "Circle" },
+  { value: "rounded", label: "Rounded" },
+] as const satisfies ReadonlyArray<{
+  value: LiquidWaveProgressLoaderShape;
+  label: string;
+}>;
 
-function useSmoothRamp(initialValue = 58, durationMs = 5200) {
-  const [value, setValue] = useState(initialValue);
-  const [rampStart, setRampStart] = useState(initialValue);
+const SIZE_OPTIONS = [
+  { value: "sm", label: "SM" },
+  { value: "md", label: "MD" },
+  { value: "lg", label: "LG" },
+  { value: "xl", label: "XL" },
+] as const satisfies ReadonlyArray<{
+  value: ProgressGaugeSize;
+  label: string;
+}>;
+
+const JUMP_OPTIONS = [
+  { value: "0", label: "0%" },
+  { value: "30", label: "30%" },
+  { value: "58", label: "58%" },
+  { value: "88", label: "88%" },
+  { value: "100", label: "100%" },
+] as const;
+
+type JumpChoice = (typeof JUMP_OPTIONS)[number]["value"];
+
+function LiquidWaveProgressLoaderWorkbench() {
+  const [tint, setTint] = useState<ProgressLoaderTint>("primary");
+  const [variant, setVariant] =
+    useState<LiquidWaveProgressLoaderVariant>("liquid-glass");
+  const [shape, setShape] = useState<LiquidWaveProgressLoaderShape>("circle");
+  const [size, setSize] = useState<ProgressGaugeSize>("lg");
+  const [showValue, setShowValue] = useState(true);
+  const [showBubbles, setShowBubbles] = useState(true);
+  const [value, setValue] = useState(58);
   const [isRunning, setIsRunning] = useState(false);
+  const [rampStart, setRampStart] = useState(58);
 
   useEffect(() => {
     if (!isRunning) return;
     let raf = 0;
     const startTime = performance.now();
-    const remainingFraction = (100 - rampStart) / 100;
-    const totalMs = Math.max(400, durationMs * remainingFraction);
+    const totalMs = Math.max(400, 4200 * ((100 - rampStart) / 100));
 
     const frame = (now: number) => {
       const t = Math.min(1, (now - startTime) / totalMs);
@@ -45,113 +90,129 @@ function useSmoothRamp(initialValue = 58, durationMs = 5200) {
 
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [durationMs, isRunning, rampStart]);
+  }, [isRunning, rampStart]);
 
-  const toggle = () => {
-    if (isRunning) {
-      setIsRunning(false);
-      return;
-    }
-    const nextStart = value >= 100 ? 0 : value;
-    setValue(nextStart);
-    setRampStart(nextStart);
-    setIsRunning(true);
-  };
-
-  const reset = () => {
-    setIsRunning(false);
-    setValue(0);
-  };
-
-  const jumpTo = (target: number) => {
-    setIsRunning(false);
-    setValue(target);
-  };
-
-  return { isRunning, jumpTo, reset, toggle, value };
-}
-
-function LiquidWaveRampShowcase() {
-  const { isRunning, jumpTo, reset, toggle, value } = useSmoothRamp(58, 5200);
+  const activeJump: JumpChoice = JUMP_OPTIONS.some(
+    (opt) => Number(opt.value) === value,
+  )
+    ? (String(value) as JumpChoice)
+    : "58";
 
   return (
-    <Card variant="elevated" className="mx-auto w-full max-w-4xl">
-      <CardContent className="flex flex-col items-center gap-8 py-8">
-        <div className="flex flex-wrap items-center justify-center gap-10">
-          <div className="flex flex-col items-center gap-2">
-            <LiquidWaveProgressLoader
-              value={value}
-              size="lg"
-              tint="primary"
-              variant="liquid-glass"
-              shape="circle"
-              label="Model Sync"
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-10 sm:p-16"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<ProgressLoaderTint>
+              label="Color role"
+              value={tint}
+              neutrals={["default", "neutral"]}
+              onValueChange={setTint}
             />
-            <Typography variant="caption" color="muted">
-              Liquid glass circle
-            </Typography>
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<LiquidWaveProgressLoaderVariant>
+              label="Variant"
+              value={variant}
+              options={VARIANT_OPTIONS}
+              onValueChange={setVariant}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<LiquidWaveProgressLoaderShape>
+              label="Shape"
+              value={shape}
+              options={SHAPE_OPTIONS}
+              onValueChange={setShape}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<ProgressGaugeSize>
+              label="Size"
+              value={size}
+              options={SIZE_OPTIONS}
+              onValueChange={setSize}
+            />
           </div>
 
-          <div className="flex flex-col items-center gap-2">
-            <LiquidWaveProgressLoader
-              value={value}
-              size="lg"
-              tint="secondary"
-              variant="liquid-glass"
-              shape="rounded"
-              label="Storage"
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectTabs<JumpChoice>
+              label="Target"
+              value={activeJump}
+              options={JUMP_OPTIONS}
+              onValueChange={(next) => {
+                setIsRunning(false);
+                setValue(Number(next));
+              }}
             />
-            <Typography variant="caption" color="muted">
-              Liquid glass rounded
-            </Typography>
-          </div>
-
-          <div className="flex flex-col items-center gap-2">
-            <LiquidWaveProgressLoader
-              value={value}
-              size="lg"
-              tint="emerald"
-              variant="default"
-              shape="circle"
-              label={value >= 100 ? "Complete" : "Hydrating"}
-            />
-            <Typography variant="caption" color="muted">
-              Default crisp vector
-            </Typography>
+            <BackgroundEffectDivider />
+            <BackgroundEffectField label="Options">
+              <BackgroundEffectToggle
+                pressed={showValue}
+                onPressedChange={setShowValue}
+              >
+                Show value
+              </BackgroundEffectToggle>
+              <BackgroundEffectToggle
+                pressed={showBubbles}
+                onPressedChange={setShowBubbles}
+              >
+                Bubbles
+              </BackgroundEffectToggle>
+            </BackgroundEffectField>
+            <BackgroundEffectDivider />
+            <BackgroundEffectField label="Playback">
+              <Button
+                type="button"
+                size="xs"
+                variant={isRunning ? "secondary" : "primary"}
+                onClick={() => {
+                  if (isRunning) {
+                    setIsRunning(false);
+                    return;
+                  }
+                  const nextStart = value >= 100 ? 0 : value;
+                  setValue(nextStart);
+                  setRampStart(nextStart);
+                  setIsRunning(true);
+                }}
+              >
+                {isRunning ? (
+                  <Pause aria-hidden="true" className="size-3.5" />
+                ) : (
+                  <Play aria-hidden="true" className="size-3.5" />
+                )}
+                <Typography as="span" color="inherit">
+                  {isRunning ? "Pause" : "Fill 100%"}
+                </Typography>
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                onClick={() => {
+                  setIsRunning(false);
+                  setValue(0);
+                }}
+              >
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                Reset
+              </Button>
+            </BackgroundEffectField>
           </div>
         </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <Button type="button" variant="primary" size="sm" onClick={toggle}>
-            <CloudUpload aria-hidden="true" className="size-3.5" />
-            <Typography as="span">
-              {isRunning ? "Pause" : "Animate 100%"}
-            </Typography>
-          </Button>
-          {[20, 58, 86].map((preset) => (
-            <Button
-              key={preset}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => jumpTo(preset)}
-            >
-              {preset}%
-            </Button>
-          ))}
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label="Reset liquid wave progress"
-            onClick={reset}
-          >
-            <RotateCcw aria-hidden="true" className="size-3.5" />
-            <Typography as="span">Reset</Typography>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+      }
+    >
+      <LiquidWaveProgressLoader
+        value={value}
+        size={size}
+        tint={tint}
+        variant={variant}
+        shape={shape}
+        showValue={showValue}
+        showBubbles={showBubbles}
+        label={value >= 100 ? "Complete" : "Snapshot upload"}
+      />
+    </BackgroundEffectStage>
   );
 }
 
@@ -164,27 +225,9 @@ const meta = preview.meta({
   ),
   component: LiquidWaveProgressLoader,
   tags: ["!autodocs"],
-  args: {
-    value: 58,
-    size: "lg",
-    tint: "primary",
-    variant: "liquid-glass",
-    shape: "circle",
-    showValue: true,
-    showBubbles: true,
-    unit: "%",
-    label: "Hydrating",
-  },
-  argTypes: {
-    value: { control: { type: "range", min: 0, max: 100, step: 1 } },
-    size: { control: "inline-radio", options: [...SIZES] },
-    tint: { control: "select", options: [...ALL_TINTS, "default"] },
-    variant: { control: "inline-radio", options: ["liquid-glass", "default"] },
-    shape: { control: "inline-radio", options: ["circle", "rounded"] },
-    showValue: { control: "boolean" },
-    showBubbles: { control: "boolean" },
-    unit: { control: "text" },
-    label: { control: "text" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -192,71 +235,14 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Liquid Wave Progress Loader",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Widgets"
-        subtitle="LiquidWaveProgressLoader"
-        title="Interactive Playground"
-        description="Tune fill level, vessel geometry, optical glass rim finish, semantic tint, and rising bubbles."
-        specs={[
-          "dual Bezier waves",
-          "circle | rounded",
-          "liquid-glass | default",
-        ]}
-        surface="ambient"
-        align="center"
-        height="medium"
-      >
-        <LiquidWaveProgressLoader {...args} />
-      </Stage>
-
-      <Stage
-        category="Motion"
-        subtitle="Interactive smooth ramp"
-        title="Circle vs Rounded & Liquid Glass vs Default"
-        description="Jump to 20%, 58%, or 86%, or run a smooth continuous ramp to 100% to observe dual out-of-phase Bezier waves, rising bubbles, crisp rim optics, and wave-clipped adaptive text."
-        specs={["circle | rounded", "liquid-glass | default", "Animate 100%"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <LiquidWaveRampShowcase />
-      </Stage>
-
-      <Stage
-        category="Palettes"
-        subtitle="Full 17-role palette + neutral"
-        title="All Semantic & Categorical Tints"
-        description="Every tint renders its saturated semantic wave fill and contrast-safe submerged foreground ink cleanly across both light and dark modes with zero WebGL context limits."
-        specs={["17 color roles", "neutral"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-6xl">
-          <Matrix columns={4}>
-            {ALL_TINTS.map((tint, idx) => (
-              <Card key={tint} variant="default" className="h-full">
-                <CardContent className="flex flex-col items-center gap-3 py-5 text-center">
-                  <LiquidWaveProgressLoader
-                    value={38 + ((idx * 13) % 52)}
-                    size="sm"
-                    tint={tint}
-                    label={tint}
-                  />
-                  <Badge variant="tint" color={tint} size="xs">
-                    {tint}
-                  </Badge>
-                  <Typography variant="fineprint" family="mono" color="muted">
-                    var(--{tint === "neutral" ? "foreground-muted" : tint})
-                  </Typography>
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
-    </div>
-  ),
+  render: () => <LiquidWaveProgressLoaderWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bar = canvas.getByRole("progressbar");
+    await expect(bar).toHaveAttribute("aria-valuenow", "58");
+    await userEvent.click(canvas.getByRole("tab", { name: "88%" }));
+    await waitFor(async () => {
+      await expect(bar).toHaveAttribute("aria-valuenow", "88");
+    });
+  },
 });

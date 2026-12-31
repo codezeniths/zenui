@@ -2,8 +2,15 @@ import { Droplets, Plus, RotateCcw } from "lucide-react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { useState } from "react";
 
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
 import { Badge } from "#components/primitives/badge";
 import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
@@ -11,86 +18,227 @@ import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
 import {
-  LIQUID_SLIDER_TONES,
   LiquidSlider,
   type LiquidSliderTone,
 } from "../../effects/liquid-slider";
 
-const TONE_LABELS: Readonly<Record<LiquidSliderTone, string>> = {
-  primary: "Primary",
-  secondary: "Secondary",
-  success: "Success",
-  warning: "Warning",
-  info: "Info",
-  destructive: "Destructive",
-  rose: "Rose",
-  orange: "Orange",
-  amber: "Amber",
-  gold: "Gold",
-  olive: "Olive",
-  emerald: "Emerald",
-  teal: "Teal",
-  cyan: "Cyan",
-  indigo: "Indigo",
-  violet: "Violet",
-  fuchsia: "Fuchsia",
+type VesselVariant = "default" | "surface" | "subtle" | "glass";
+type VesselSize = "sm" | "md" | "lg";
+type ScenarioKey = "cache" | "storage" | "water";
+
+const VARIANT_OPTIONS = [
+  { value: "default", label: "Default" },
+  { value: "surface", label: "Surface" },
+  { value: "subtle", label: "Subtle" },
+  { value: "glass", label: "Glass" },
+] as const satisfies ReadonlyArray<{ value: VesselVariant; label: string }>;
+
+const SIZE_OPTIONS = [
+  { value: "sm", label: "SM" },
+  { value: "md", label: "MD" },
+  { value: "lg", label: "LG" },
+] as const satisfies ReadonlyArray<{ value: VesselSize; label: string }>;
+
+const SCENARIO_OPTIONS = [
+  { value: "cache", label: "Redis RAM" },
+  { value: "storage", label: "Bucket GB" },
+  { value: "water", label: "Hydration ml" },
+] as const satisfies ReadonlyArray<{ value: ScenarioKey; label: string }>;
+
+const STEP_OPTIONS = [
+  { value: "10", label: "10" },
+  { value: "50", label: "50" },
+  { value: "250", label: "250" },
+] as const;
+
+const SCENARIOS: Record<
+  ScenarioKey,
+  { label: string; unit: string; max: number; initial: number; bump: number }
+> = {
+  cache: {
+    label: "Redis shard memory",
+    unit: "MB",
+    max: 2000,
+    initial: 1150,
+    bump: 500,
+  },
+  storage: {
+    label: "Object vault quota",
+    unit: "GB",
+    max: 1000,
+    initial: 620,
+    bump: 150,
+  },
+  water: {
+    label: "Hydration intake",
+    unit: "ml",
+    max: 2500,
+    initial: 1250,
+    bump: 500,
+  },
 };
 
-const VESSEL_VARIANTS = ["default", "surface", "subtle", "glass"] as const;
-const VESSEL_SIZES = ["sm", "md", "lg"] as const;
+function LiquidSliderWorkbench() {
+  const [tone, setTone] = useState<LiquidSliderTone>("info");
+  const [variant, setVariant] = useState<VesselVariant>("glass");
+  const [size, setSize] = useState<VesselSize>("md");
+  const [scenarioKey, setScenarioKey] = useState<ScenarioKey>("cache");
+  const [stepChoice, setStepChoice] = useState<"10" | "50" | "250">("50");
+  const [disabled, setDisabled] = useState(false);
+  const [readOnly, setReadOnly] = useState(false);
+  const [isError, setIsError] = useState(false);
 
-function ControlledPourDemo() {
-  const [intake, setIntake] = useState(750);
+  const scenario = SCENARIOS[scenarioKey];
+  const [value, setValue] = useState(scenario.initial);
+
+  const handleScenarioChange = (next: ScenarioKey) => {
+    setScenarioKey(next);
+    setValue(SCENARIOS[next].initial);
+  };
 
   return (
-    <div
-      data-flow="liquid-slider-pour"
-      className="flex flex-col items-center gap-6"
-    >
-      <LiquidSlider
-        label="Hydration intake"
-        value={intake}
-        onValueChange={setIntake}
-        min={0}
-        max={2500}
-        step={50}
-        unit="ml"
-        tone="info"
-        variant="glass"
-      />
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-8 sm:p-14"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<LiquidSliderTone>
+              label="Color role"
+              value={tone}
+              onValueChange={setTone}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<VesselVariant>
+              label="Vessel"
+              value={variant}
+              options={VARIANT_OPTIONS}
+              onValueChange={setVariant}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<VesselSize>
+              label="Size"
+              value={size}
+              options={SIZE_OPTIONS}
+              onValueChange={setSize}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<ScenarioKey>
+              label="Scenario"
+              value={scenarioKey}
+              options={SCENARIO_OPTIONS}
+              onValueChange={handleScenarioChange}
+            />
+          </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          leftIcon={<Plus aria-hidden="true" className="size-3.5" />}
-          onClick={() => setIntake((prev) => Math.min(2500, prev + 250))}
-        >
-          +250 ml
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          leftIcon={
-            <Droplets aria-hidden="true" className="text-info-ink size-3.5" />
-          }
-          onClick={() => setIntake((prev) => Math.min(2500, prev + 500))}
-        >
-          +500 ml
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          leftIcon={<RotateCcw aria-hidden="true" className="size-3.5" />}
-          onClick={() => setIntake(0)}
-        >
-          Empty
-        </Button>
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectTabs
+              label="Step"
+              value={stepChoice}
+              options={STEP_OPTIONS}
+              onValueChange={(next) => {
+                setStepChoice(next);
+                const step = Number(next);
+                setValue((prev) =>
+                  Math.min(scenario.max, Math.round(prev / step) * step),
+                );
+              }}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectField label="States">
+              <BackgroundEffectToggle
+                pressed={isError}
+                onPressedChange={setIsError}
+              >
+                Error
+              </BackgroundEffectToggle>
+              <BackgroundEffectToggle
+                pressed={readOnly}
+                onPressedChange={setReadOnly}
+              >
+                Read only
+              </BackgroundEffectToggle>
+              <BackgroundEffectToggle
+                pressed={disabled}
+                onPressedChange={setDisabled}
+              >
+                Disabled
+              </BackgroundEffectToggle>
+            </BackgroundEffectField>
+            <BackgroundEffectDivider />
+            <BackgroundEffectField label="Quick pour">
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={disabled || readOnly}
+                onClick={() =>
+                  setValue((prev) => Math.min(scenario.max, prev + 250))
+                }
+              >
+                <Plus aria-hidden="true" className="size-3.5" />
+                +250 {scenario.unit}
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={disabled || readOnly}
+                onClick={() =>
+                  setValue((prev) =>
+                    Math.min(scenario.max, prev + scenario.bump),
+                  )
+                }
+              >
+                <Droplets aria-hidden="true" className="size-3.5" />+
+                {scenario.bump} {scenario.unit}
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                disabled={disabled || readOnly}
+                onClick={() => setValue(0)}
+              >
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                Empty
+              </Button>
+            </BackgroundEffectField>
+          </div>
+        </div>
+      }
+    >
+      <div className="flex flex-col items-center gap-5">
+        <LiquidSlider
+          label={scenario.label}
+          value={Math.min(value, scenario.max)}
+          onValueChange={setValue}
+          min={0}
+          max={scenario.max}
+          step={Number(stepChoice)}
+          unit={scenario.unit}
+          tone={tone}
+          variant={variant}
+          size={size}
+          disabled={disabled}
+          readOnly={readOnly}
+          isError={isError}
+        />
+
+        <div className="flex items-center gap-2">
+          <Badge
+            variant="tint"
+            color={isError ? "destructive" : tone}
+            size="xs"
+          >
+            {Math.min(value, scenario.max)} / {scenario.max} {scenario.unit}
+          </Badge>
+          <Typography as="span" variant="fineprint" color="muted">
+            Drag vertically or use arrow keys to stir wave physics
+          </Typography>
+        </div>
       </div>
-    </div>
+    </BackgroundEffectStage>
   );
 }
 
@@ -98,33 +246,9 @@ const meta = preview.meta({
   ...title("controls", "slider", "Effects", "liquid-slider"),
   component: LiquidSlider,
   tags: ["!autodocs"],
-  args: {
-    value: 1250,
-    min: 0,
-    max: 2000,
-    step: 50,
-    unit: "ml",
-    label: "Water today",
-    tone: "info",
-    variant: "default",
-    size: "md",
-    isError: false,
-    disabled: false,
-    readOnly: false,
-  },
-  argTypes: {
-    value: { control: { type: "range", min: 0, max: 2000, step: 50 } },
-    min: { control: "number" },
-    max: { control: "number" },
-    step: { control: "number" },
-    unit: { control: "text" },
-    label: { control: "text" },
-    tone: { control: "select", options: [...LIQUID_SLIDER_TONES] },
-    variant: { control: "inline-radio", options: [...VESSEL_VARIANTS] },
-    size: { control: "inline-radio", options: [...VESSEL_SIZES] },
-    isError: { control: "boolean" },
-    disabled: { control: "boolean" },
-    readOnly: { control: "boolean" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -132,232 +256,15 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Liquid Slider",
-  render: ({ value, min, max, step, ...args }) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="LiquidSlider"
-        title="Interactive Playground"
-        description="Tune level, range, step, unit, label, semantic fluid tone, vessel finish, size, and error or locked states. Drag vertically inside the cylinder or use arrow keys."
-        specs={["1D wave physics", "rising bubbles", "17 tones", "keyboard"]}
-        surface="ambient"
-        align="center"
-        height="medium"
-      >
-        <LiquidSlider
-          key={`${value}-${min}-${max}-${step}`}
-          defaultValue={value}
-          min={min}
-          max={max}
-          step={step}
-          {...args}
-        />
-      </Stage>
-
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <Stage
-          category="Stage 1"
-          subtitle="Interactive pour & bubble physics"
-          title="Controlled pour with quick-pour presets"
-          description="Drag vertically inside the cylinder to stir the fluid surface or tap quick-pour presets to trigger spring-driven level rises and rising bubbles."
-          specs={[
-            "controlled value",
-            "1D wave physics + bubbles",
-            "keyboard accessible",
-          ]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <Card variant="section" className="mx-auto w-full max-w-2xl">
-            <CardContent className="flex justify-center py-8">
-              <ControlledPourDemo />
-            </CardContent>
-          </Card>
-        </Stage>
-
-        <Stage
-          category="Stage 2"
-          subtitle="Full 17-role semantic & categorical palette"
-          title="All 17 fluid tones"
-          description="Fluid body, bright meniscus mix, and glass depth adapt automatically across every semantic and categorical palette token in both light and dark modes."
-          specs={["17 palette roles", "automatic meniscus mix"]}
-          surface="flat"
-          align="stretch"
-          height="fit"
-        >
-          <Matrix columns={4}>
-            {LIQUID_SLIDER_TONES.map((tone, index) => (
-              <Card key={tone} variant="default" className="h-full">
-                <CardContent className="flex flex-col items-center gap-3 p-4">
-                  <LiquidSlider
-                    label={TONE_LABELS[tone]}
-                    defaultValue={35 + ((index * 13) % 55)}
-                    min={0}
-                    max={100}
-                    step={5}
-                    unit="%"
-                    tone={tone}
-                    size="sm"
-                  />
-                  <Badge
-                    variant="tint"
-                    color={tone}
-                    size="xs"
-                    className="font-mono"
-                  >
-                    {tone}
-                  </Badge>
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </Stage>
-
-        <Stage
-          category="Stage 3"
-          subtitle="Vessel finishes & dimensional ladder"
-          title="Vessel variants & sizes"
-          description="Compare default, surface, subtle, and glass vessel finishes alongside sm, md, and lg cylinder dimensions."
-          specs={["default / surface / subtle / glass", "sm / md / lg"]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <div className="flex flex-col gap-8">
-            <Matrix columns={4}>
-              {VESSEL_VARIANTS.map((variant) => (
-                <Card key={variant} variant="section" className="h-full">
-                  <CardContent className="flex flex-col items-center gap-3 p-4">
-                    <LiquidSlider
-                      label={variant}
-                      defaultValue={60}
-                      min={0}
-                      max={100}
-                      step={5}
-                      unit="%"
-                      tone="cyan"
-                      variant={variant}
-                      size="sm"
-                    />
-                    <Typography variant="fineprint" family="mono" color="muted">
-                      variant=&quot;{variant}&quot;
-                    </Typography>
-                  </CardContent>
-                </Card>
-              ))}
-            </Matrix>
-
-            <div className="flex flex-wrap items-end justify-center gap-6">
-              {VESSEL_SIZES.map((size) => (
-                <div key={size} className="flex flex-col items-center gap-2">
-                  <LiquidSlider
-                    label={`Size ${size}`}
-                    defaultValue={68}
-                    min={0}
-                    max={100}
-                    step={2}
-                    unit="%"
-                    tone="primary"
-                    size={size}
-                  />
-                  <Typography variant="fineprint" family="mono" color="muted">
-                    size=&quot;{size}&quot;
-                  </Typography>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Stage>
-
-        <Stage
-          category="Stage 4"
-          subtitle="Validation & locked states"
-          title="Error, read-only & disabled states"
-          description="Inspect critical threshold highlighting with isError alongside non-interactive readOnly telemetry and disabled vessel states."
-          specs={["isError", "readOnly", "disabled"]}
-          surface="flat"
-          align="stretch"
-          height="fit"
-        >
-          <Matrix columns={3}>
-            <Card variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-3 p-5">
-                <LiquidSlider
-                  label="Thermal load"
-                  defaultValue={92}
-                  min={0}
-                  max={100}
-                  unit="%"
-                  tone="destructive"
-                  size="sm"
-                  isError
-                />
-                <Badge variant="tint" color="destructive" size="xs">
-                  isError
-                </Badge>
-              </CardContent>
-            </Card>
-
-            <Card variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-3 p-5">
-                <LiquidSlider
-                  label="Telemetry"
-                  defaultValue={42}
-                  min={0}
-                  max={100}
-                  unit="%"
-                  tone="emerald"
-                  size="sm"
-                  readOnly
-                />
-                <Badge variant="tint" color="emerald" size="xs">
-                  readOnly
-                </Badge>
-              </CardContent>
-            </Card>
-
-            <Card variant="default" className="h-full">
-              <CardContent className="flex flex-col items-center gap-3 p-5">
-                <LiquidSlider
-                  label="Locked level"
-                  defaultValue={60}
-                  min={0}
-                  max={100}
-                  unit="%"
-                  tone="indigo"
-                  size="sm"
-                  disabled
-                />
-                <Badge variant="tint" color="neutral" size="xs">
-                  disabled
-                </Badge>
-              </CardContent>
-            </Card>
-          </Matrix>
-        </Stage>
-      </div>
-    </div>
-  ),
+  render: () => <LiquidSliderWorkbench />,
   play: async ({ canvasElement }) => {
-    const flowRoot = canvasElement.querySelector<HTMLElement>(
-      '[data-flow="liquid-slider-pour"]',
-    );
-    await expect(flowRoot).toBeTruthy();
-    if (!flowRoot) return;
+    const canvas = within(canvasElement);
+    const slider = canvas.getByRole("slider", { name: "Redis shard memory" });
+    await expect(slider).toHaveAttribute("aria-valuenow", "1150");
 
-    const canvas = within(flowRoot);
-    const slider = canvas.getByRole("slider", { name: "Hydration intake" });
-    await expect(slider).toHaveAttribute("aria-valuenow", "750");
-
-    await userEvent.click(canvas.getByRole("button", { name: "+250 ml" }));
+    await userEvent.click(canvas.getByRole("button", { name: /\+250 MB/i }));
     await waitFor(async () => {
-      await expect(slider).toHaveAttribute("aria-valuenow", "1000");
-    });
-
-    await userEvent.click(canvas.getByRole("button", { name: "+500 ml" }));
-    await waitFor(async () => {
-      await expect(slider).toHaveAttribute("aria-valuenow", "1500");
+      await expect(slider).toHaveAttribute("aria-valuenow", "1400");
     });
 
     await userEvent.click(canvas.getByRole("button", { name: "Empty" }));

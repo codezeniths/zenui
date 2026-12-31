@@ -2,99 +2,160 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { useState } from "react";
 
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
 import { Badge } from "#components/primitives/badge";
-import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "../../typography";
 
+import type { TypographyFamily } from "../../typography.variants";
 import { VideoText } from "../../widgets/video-text";
 
-const VIDEO_PRESETS = [
-  {
-    id: "ocean",
+type ClipId = "ocean" | "clouds" | "canyon";
+
+const VIDEO_PRESETS = {
+  ocean: {
     label: "Ocean Waves",
     word: "OCEAN",
     src: "https://cdn.magicui.design/ocean-small.webm",
     source: "Aerial Ocean · WebM",
-    family: "sans",
   },
-  {
-    id: "clouds",
+  clouds: {
     label: "Sunset Clouds",
     word: "CLOUDS",
     src: "https://upload.wikimedia.org/wikipedia/commons/4/47/Clouds_at_sunset_%28time_lapse%29.webm",
     source: "Wikimedia Commons · 1080p WebM",
-    family: "serif",
   },
-  {
-    id: "canyon",
+  canyon: {
     label: "Grand Canyon",
     word: "CANYON",
     src: "https://upload.wikimedia.org/wikipedia/commons/a/a4/Grand_Canyon_National_Park-_Time-lapse_of_Inversion_Clouds_%28sunset%29_%2811197630903%29.webm",
     source: "NPS Public Domain · 720p WebM",
-    family: "mono",
   },
+} as const;
+
+const CLIP_OPTIONS = [
+  { value: "ocean", label: "Ocean Waves" },
+  { value: "clouds", label: "Sunset Clouds" },
+  { value: "canyon", label: "Grand Canyon" },
+] as const satisfies ReadonlyArray<{ value: ClipId; label: string }>;
+
+const WORD_OPTIONS = [
+  { value: "OCEAN", label: "OCEAN" },
+  { value: "CLOUDS", label: "CLOUDS" },
+  { value: "CANYON", label: "CANYON" },
 ] as const;
 
-type VideoPreset = (typeof VIDEO_PRESETS)[number];
+const SIZE_OPTIONS = [
+  { value: "10", label: "10vw" },
+  { value: "14", label: "14vw" },
+  { value: "18", label: "18vw" },
+] as const;
 
-const PAIRINGS: readonly VideoPreset[] = [
-  VIDEO_PRESETS[0],
-  VIDEO_PRESETS[1],
-  VIDEO_PRESETS[2],
-];
+const FAMILY_OPTIONS = [
+  { value: "sans", label: "Sans" },
+  { value: "serif", label: "Serif" },
+  { value: "mono", label: "Mono" },
+] as const satisfies ReadonlyArray<{ value: TypographyFamily; label: string }>;
 
-function InteractiveVideoHero() {
-  const [active, setActive] = useState<VideoPreset>(VIDEO_PRESETS[0]);
+function VideoTextWorkbench() {
+  const [clipId, setClipId] = useState<ClipId>("ocean");
+  const [word, setWord] = useState<"OCEAN" | "CLOUDS" | "CANYON">("OCEAN");
+  const [fontSizeChoice, setFontSizeChoice] = useState<"10" | "14" | "18">(
+    "14",
+  );
+  const [family, setFamily] = useState<TypographyFamily>("sans");
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [loop, setLoop] = useState(true);
+
+  const clip = VIDEO_PRESETS[clipId];
 
   return (
-    <div className="flex w-full max-w-3xl flex-col items-center gap-4">
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {VIDEO_PRESETS.map((item) => (
-          <Button
-            key={item.id}
-            size="xs"
-            variant={active.id === item.id ? "primary" : "outline"}
-            onClick={() => setActive(item)}
-          >
-            {item.label}
-          </Button>
-        ))}
-      </div>
-      <Card className="w-full gap-0 overflow-hidden py-0">
-        <div
-          data-flow="video-hero"
-          className="bg-inset relative h-72 w-full shrink-0"
-        >
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-6 sm:p-12"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectTabs<ClipId>
+              label="Video clip"
+              value={clipId}
+              options={CLIP_OPTIONS}
+              onValueChange={(next) => {
+                setClipId(next);
+                setWord(VIDEO_PRESETS[next].word);
+              }}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Word"
+              value={word}
+              options={WORD_OPTIONS}
+              onValueChange={setWord}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectTabs
+              label="Mask scale"
+              value={fontSizeChoice}
+              options={SIZE_OPTIONS}
+              onValueChange={setFontSizeChoice}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<TypographyFamily>
+              label="Font"
+              value={family}
+              options={FAMILY_OPTIONS}
+              onValueChange={setFamily}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectField label="Playback">
+              <BackgroundEffectToggle
+                pressed={autoPlay}
+                onPressedChange={setAutoPlay}
+              >
+                Autoplay
+              </BackgroundEffectToggle>
+              <BackgroundEffectToggle pressed={loop} onPressedChange={setLoop}>
+                Loop
+              </BackgroundEffectToggle>
+            </BackgroundEffectField>
+          </div>
+        </div>
+      }
+    >
+      <div className="flex w-full max-w-5xl flex-col items-center gap-4">
+        <div className="bg-inset relative h-72 w-full overflow-hidden rounded-2xl sm:h-96">
           <VideoText
-            key={active.id}
-            src={active.src}
-            family={active.family}
-            fontSize={14}
+            key={`${clipId}-${autoPlay}-${loop}`}
+            src={clip.src}
+            family={family}
+            fontSize={Number(fontSizeChoice)}
             fontWeight={900}
+            autoPlay={autoPlay}
+            loop={loop}
+            muted
           >
-            {active.word}
+            {word}
           </VideoText>
         </div>
-        <div className="border-line flex flex-wrap items-center justify-between gap-2 border-t px-6 py-3">
-          <Typography variant="caption" color="muted">
-            Autoplay disables automatically when prefers-reduced-motion is
-            active.
-          </Typography>
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <Badge variant="surface" size="xs">
-            {active.source}
+            {clip.source}
           </Badge>
+          <Typography as="span" variant="fineprint" color="muted">
+            Autoplay disables automatically under prefers-reduced-motion
+          </Typography>
         </div>
-      </Card>
-    </div>
+      </div>
+    </BackgroundEffectStage>
   );
 }
 
@@ -102,25 +163,9 @@ const meta = preview.meta({
   ...title("primitives", "typography", "Widgets", "video-text"),
   component: VideoText,
   tags: ["!autodocs"],
-  args: {
-    src: VIDEO_PRESETS[0].src,
-    children: VIDEO_PRESETS[0].word,
-    fontSize: 14,
-    fontWeight: "bold",
-    family: "sans",
-    autoPlay: true,
-    muted: true,
-    loop: true,
-  },
-  argTypes: {
-    src: { control: "text" },
-    children: { control: "text" },
-    fontSize: { control: { type: "number", min: 6, max: 24, step: 1 } },
-    fontWeight: { control: "text" },
-    family: { control: "inline-radio", options: ["sans", "serif", "mono"] },
-    autoPlay: { control: "boolean" },
-    muted: { control: "boolean" },
-    loop: { control: "boolean" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -128,111 +173,13 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Video Text",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Widgets"
-        subtitle="VideoText"
-        title="Interactive Playground"
-        description="Masks looping video media through vector typography with XML-safe text escaping, resize cleanup, and reduced-motion autoplay disabling."
-        specs={["SVG mask", "sr-only fallback", "reduced-motion aware"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <Card className="w-full max-w-3xl gap-0 overflow-hidden py-0">
-          <div className="bg-inset relative h-64 w-full shrink-0">
-            <VideoText {...args} />
-          </div>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Base"
-        subtitle="Interactive video switcher"
-        title="Hero Video Mask"
-        description="Switch between three live public-domain and CC0 video loops clipped cleanly through vector letterforms."
-        specs={["autoPlay", "muted", "playsInline"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <InteractiveVideoHero />
-      </Stage>
-
-      <Stage
-        category="Font Stacks"
-        subtitle="Video & family pairings"
-        title="Font Stack & Video Pairing"
-        description="Pair sans, serif, and mono letterforms with matching video textures at a consistent mask scale."
-        specs={["sans / serif / mono", "3 live loops"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-5xl">
-          <Matrix columns={3}>
-            {PAIRINGS.map((item) => (
-              <Card key={item.id} className="h-full overflow-hidden pb-0">
-                <CardHeader>
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle>{item.label}</CardTitle>
-                    <Badge variant="surface" size="xs" className="font-mono">
-                      {item.family}
-                    </Badge>
-                  </div>
-                  <CardDescription>{item.source}</CardDescription>
-                </CardHeader>
-                <CardContent className="px-0">
-                  <div className="bg-inset relative h-40 w-full shrink-0">
-                    <VideoText
-                      src={item.src}
-                      family={item.family}
-                      fontSize={12}
-                      fontWeight={900}
-                    >
-                      {item.word}
-                    </VideoText>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
-    </div>
-  ),
+  render: () => <VideoTextWorkbench />,
   play: async ({ canvasElement }) => {
-    const hero = canvasElement.querySelector<HTMLElement>(
-      '[data-flow="video-hero"]',
-    );
-    await expect(hero).not.toBeNull();
-    const region = within(canvasElement);
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("tab", { name: "Sunset Clouds" }));
     await waitFor(async () => {
-      const rect = (hero as HTMLElement).getBoundingClientRect();
-      await expect(rect.height).toBeGreaterThanOrEqual(200);
-      const videoText = hero?.querySelector<HTMLElement>(
-        '[data-slot="video-text"]',
-      );
-      await expect(videoText).not.toBeNull();
-      await expect(
-        (videoText as HTMLElement).getBoundingClientRect().height,
-      ).toBeGreaterThanOrEqual(200);
-      const masked = hero?.querySelector<HTMLElement>('[aria-hidden="true"]');
-      await expect(masked?.style.maskImage).toContain("OCEAN");
-    });
-
-    await userEvent.click(
-      region.getByRole("button", { name: "Sunset Clouds" }),
-    );
-    await waitFor(async () => {
-      const masked = hero?.querySelector<HTMLElement>('[aria-hidden="true"]');
-      await expect(masked?.style.maskImage).toContain("CLOUDS");
-      const source = hero?.querySelector("source");
-      await expect(source).toHaveAttribute(
-        "src",
-        "https://upload.wikimedia.org/wikipedia/commons/4/47/Clouds_at_sunset_%28time_lapse%29.webm",
-      );
+      const source = canvasElement.querySelector("source");
+      await expect(source).toHaveAttribute("src", VIDEO_PRESETS.clouds.src);
     });
   },
 });

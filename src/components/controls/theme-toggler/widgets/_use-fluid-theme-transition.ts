@@ -1,13 +1,21 @@
 "use client";
 
 import type * as React from "react";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 
-import { useOptionalTheme } from "#theme/theme-provider";
+import {
+  applyDocumentDarkMode,
+  getDocumentIsDark,
+  getDocumentTheme,
+  subscribeDocumentTheme,
+  useOptionalTheme,
+} from "#theme/theme-provider";
+import { DEFAULT_THEME, type ThemeId } from "#theme/themes";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const serverFalse = () => false;
+const serverDefaultTheme = (): ThemeId => DEFAULT_THEME;
 
 function subscribeReducedMotion(callback: () => void) {
   if (
@@ -86,7 +94,17 @@ export function getLiquidWavefrontKeyframes(
 
 export function useFluidThemeTransition(duration = 950) {
   const themeContext = useOptionalTheme();
-  const [localDark, setLocalDark] = useState(false);
+
+  const docDark = useSyncExternalStore(
+    subscribeDocumentTheme,
+    getDocumentIsDark,
+    serverFalse,
+  );
+  const docTheme = useSyncExternalStore(
+    subscribeDocumentTheme,
+    getDocumentTheme,
+    serverDefaultTheme,
+  );
 
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -94,10 +112,8 @@ export function useFluidThemeTransition(duration = 950) {
     serverFalse,
   );
 
-  const isDark = themeContext
-    ? themeContext.resolvedMode === "dark"
-    : localDark;
-  const themeKey = themeContext ? themeContext.theme : "default";
+  const isDark = themeContext ? themeContext.resolvedMode === "dark" : docDark;
+  const themeKey = themeContext ? themeContext.theme : docTheme;
 
   const setTargetDark = useCallback(
     (nextDark: boolean) => {
@@ -105,13 +121,7 @@ export function useFluidThemeTransition(duration = 950) {
         themeContext.setMode(nextDark ? "dark" : "light");
         return;
       }
-      setLocalDark(nextDark);
-      if (typeof document !== "undefined") {
-        document.documentElement.classList.toggle("dark", nextDark);
-        document.documentElement.style.colorScheme = nextDark
-          ? "dark"
-          : "light";
-      }
+      applyDocumentDarkMode(nextDark);
     },
     [themeContext],
   );

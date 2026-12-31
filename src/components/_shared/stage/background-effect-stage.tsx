@@ -40,6 +40,8 @@ const NEUTRAL_DOT_CLASSES: Record<string, string> = {
   default: "bg-control",
   subtle: "bg-line",
   muted: "bg-foreground-muted",
+  neutral: "bg-foreground-muted",
+  current: "bg-foreground",
   foreground: "bg-foreground-emphasis",
 };
 
@@ -334,6 +336,137 @@ export function BackgroundEffectDivider() {
       orientation="vertical"
       className="bg-line hidden h-6 shrink-0 self-end xl:mb-1 xl:block"
     />
+  );
+}
+
+export interface BackgroundEffectSelectOption<T extends string = string> {
+  value: T;
+  label: string;
+}
+
+export interface BackgroundEffectSelectProps<T extends string = string> {
+  label: string;
+  value: T;
+  options: readonly BackgroundEffectSelectOption<T>[];
+  onValueChange: (value: T) => void;
+  triggerClassName?: string;
+  contentClassName?: string;
+  className?: string;
+}
+
+/**
+ * Compact Select dropdown matching the reference control bar styling for larger
+ * discrete option lists (presets, variants, icons, animations).
+ */
+export function BackgroundEffectSelect<T extends string>({
+  label,
+  value,
+  options,
+  onValueChange,
+  triggerClassName,
+  contentClassName,
+  className,
+}: BackgroundEffectSelectProps<T>) {
+  return (
+    <div
+      data-slot="bg-effect-select"
+      className={cn("flex w-fit shrink-0 flex-col gap-1", className)}
+    >
+      <Typography
+        as="span"
+        variant="fineprint"
+        className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+      >
+        {label}
+      </Typography>
+      <Select value={value} onValueChange={(next) => onValueChange(next as T)}>
+        <SelectTrigger
+          aria-label={label}
+          size="sm"
+          className={cn(
+            "border-line bg-card text-card-foreground hover:border-control h-8 w-44 rounded-lg px-2.5",
+            triggerClassName,
+          )}
+        >
+          <SelectValue placeholder={label} />
+        </SelectTrigger>
+        <SelectContent className={cn("min-w-44", contentClassName)}>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              <Typography as="span" variant="caption">
+                {option.label}
+              </Typography>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+export interface BackgroundEffectFieldProps {
+  label: string;
+  children: ReactNode;
+  className?: string;
+}
+
+/**
+ * Labeled h-8 control group matching the reference toggle/action button rows.
+ */
+export function BackgroundEffectField({
+  label,
+  children,
+  className,
+}: BackgroundEffectFieldProps) {
+  return (
+    <div
+      data-slot="bg-effect-field"
+      className={cn("flex shrink-0 flex-col gap-1", className)}
+    >
+      <Typography
+        as="span"
+        variant="fineprint"
+        className="text-foreground-subtle px-0.5 leading-none font-medium tracking-wider uppercase"
+      >
+        {label}
+      </Typography>
+      <div className="flex min-h-8 flex-wrap items-center gap-1.5">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export interface BackgroundEffectToggleProps {
+  pressed: boolean;
+  onPressedChange: (pressed: boolean) => void;
+  children: ReactNode;
+  disabled?: boolean;
+  className?: string;
+}
+
+/**
+ * Toggle button matching the reference control bar pattern (`aria-pressed`).
+ */
+export function BackgroundEffectToggle({
+  pressed,
+  onPressedChange,
+  children,
+  disabled,
+  className,
+}: BackgroundEffectToggleProps) {
+  return (
+    <Button
+      type="button"
+      size="xs"
+      disabled={disabled}
+      variant={pressed ? "secondary" : "outline"}
+      aria-pressed={pressed}
+      onClick={() => onPressedChange(!pressed)}
+      className={className}
+    >
+      {children}
+    </Button>
   );
 }
 

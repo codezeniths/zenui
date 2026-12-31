@@ -163,6 +163,7 @@ export function TrackTabs({
 
               {geometry.allRects.length > 0 && (
                 <div
+                  key={isVertical ? "vertical" : "horizontal"}
                   aria-hidden="true"
                   data-slot="track-tabs-rail"
                   className={cn(

@@ -1,126 +1,111 @@
-import { Bell, Compass, Home, PlusCircle, User } from "lucide-react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
-import preview from "#.storybook/preview";
-import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
+import { useState } from "react";
 
 import {
-  TAB_EFFECT_TONES,
-  type TabEffectItem,
-  type TabEffectTone,
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
+import preview from "#.storybook/preview";
+import { title } from "#storybook/title";
+
+import {
+  getCloudTabItems,
+  TAB_DISPLAY_OPTIONS,
+  TAB_SIZE_OPTIONS,
+} from "../_shared/cloud-tabs";
+import type {
+  TabEffectDisplayMode,
+  TabEffectTone,
 } from "../../effects/_shared/shared";
 import { NeonWaveTabs } from "../../effects/neon-wave-tabs";
 import type { TabsSize } from "../../types";
 
-const TONE_LABELS: Readonly<Record<TabEffectTone, string>> = {
-  primary: "Primary",
-  secondary: "Secondary",
-  success: "Success",
-  warning: "Warning",
-  info: "Info",
-  destructive: "Destructive",
-  rose: "Rose",
-  orange: "Orange",
-  amber: "Amber",
-  gold: "Gold",
-  olive: "Olive",
-  emerald: "Emerald",
-  teal: "Teal",
-  cyan: "Cyan",
-  indigo: "Indigo",
-  violet: "Violet",
-  fuchsia: "Fuchsia",
-};
+const WAVE_OPTIONS = [
+  { value: "8", label: "8px" },
+  { value: "14", label: "14px" },
+  { value: "20", label: "20px" },
+  { value: "24", label: "24px" },
+] as const;
 
-const CORE_ICON_ITEMS: TabEffectItem[] = [
-  { id: "home", title: "Home", icon: <Home className="size-4" /> },
-  { id: "explore", title: "Explore", icon: <Compass className="size-4" /> },
-  { id: "create", title: "Create", icon: <PlusCircle className="size-4" /> },
-  { id: "alerts", title: "Alerts", icon: <Bell className="size-4" /> },
-];
+function NeonWaveTabsWorkbench() {
+  const [tone, setTone] = useState<TabEffectTone>("teal");
+  const [waveChoice, setWaveChoice] = useState<"8" | "14" | "20" | "24">("14");
+  const [displayMode, setDisplayMode] = useState<TabEffectDisplayMode>("both");
+  const [size, setSize] = useState<TabsSize>("md");
+  const [includeDisabled, setIncludeDisabled] = useState(false);
 
-const TEXT_ONLY_ITEMS: TabEffectItem[] = [
-  { id: "overview", title: "Overview" },
-  { id: "analytics", title: "Analytics" },
-  { id: "deployments", title: "Deployments" },
-  { id: "billing", title: "Billing" },
-];
+  const items = getCloudTabItems(includeDisabled);
 
-const STUDIO_ITEMS: TabEffectItem[] = [
-  {
-    id: "home",
-    title: "Home",
-    icon: <Home className="size-4" />,
-    content: (
-      <Card variant="default" className="border-line border p-4">
-        <Typography variant="subtext" color="base">
-          Signal Deck · 4 active audio channels connected at 48kHz.
-        </Typography>
-      </Card>
-    ),
-  },
-  {
-    id: "explore",
-    title: "Explore",
-    icon: <Compass className="size-4" />,
-    content: (
-      <Card variant="default" className="border-line border p-4">
-        <Typography variant="subtext" color="base">
-          Discover community presets, synth patches, and impulse responses.
-        </Typography>
-      </Card>
-    ),
-  },
-  {
-    id: "create",
-    title: "Create",
-    icon: <PlusCircle className="size-4" />,
-    content: (
-      <Card variant="default" className="border-line border p-4">
-        <Typography variant="subtext" color="base">
-          Start a blank arrangement or record directly from line-in.
-        </Typography>
-      </Card>
-    ),
-  },
-  {
-    id: "profile",
-    title: "Profile",
-    icon: <User className="size-4" />,
-    content: (
-      <Card variant="default" className="border-line border p-4">
-        <Typography variant="subtext" color="base">
-          Cloud backups synced · 12.4 GB available in workspace storage.
-        </Typography>
-      </Card>
-    ),
-  },
-];
-
-const WAVE_HEIGHTS = [10, 14, 18] as const;
-const SIZES: readonly TabsSize[] = ["sm", "md", "lg"];
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-8 sm:p-14"
+      controls={
+        <>
+          <BackgroundEffectRoleSelect<TabEffectTone>
+            label="Color role"
+            value={tone}
+            onValueChange={setTone}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Wave height"
+            value={waveChoice}
+            options={WAVE_OPTIONS}
+            onValueChange={setWaveChoice}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs<TabEffectDisplayMode>
+            label="Display"
+            value={displayMode}
+            options={TAB_DISPLAY_OPTIONS}
+            onValueChange={setDisplayMode}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs<TabsSize>
+            label="Size"
+            value={size}
+            options={TAB_SIZE_OPTIONS}
+            onValueChange={setSize}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectField label="Options">
+            <BackgroundEffectToggle
+              pressed={includeDisabled}
+              onPressedChange={setIncludeDisabled}
+            >
+              Disabled tab
+            </BackgroundEffectToggle>
+          </BackgroundEffectField>
+        </>
+      }
+    >
+      <div className="w-full max-w-2xl">
+        <NeonWaveTabs
+          tone={tone}
+          waveHeight={Number(waveChoice)}
+          displayMode={displayMode}
+          size={size}
+          defaultValue="overview"
+          items={items}
+        />
+      </div>
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("navigation", "tabs", "Effects", "neon-wave-tabs"),
   component: NeonWaveTabs,
   tags: ["!autodocs"],
-  args: {
-    defaultValue: "create",
-    tone: "teal",
-    displayMode: "both",
-    waveHeight: 14,
-    size: "md",
-  },
-  argTypes: {
-    tone: { control: "select", options: [...TAB_EFFECT_TONES] },
-    displayMode: { control: "inline-radio", options: ["both", "icon", "text"] },
-    waveHeight: { control: { type: "range", min: 6, max: 24, step: 2 } },
-    size: { control: "inline-radio", options: [...SIZES] },
-    defaultValue: { control: "text" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -128,171 +113,14 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Neon Wave Tabs",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="NeonWaveTabs"
-        title="Interactive Playground"
-        description="Tune wave crest height, palette tone, display mode, and rail size."
-        specs={["data-effect='neon-wave'", "waveHeight", "17 tones"]}
-        surface="ambient"
-        align="stretch"
-        height="medium"
-      >
-        <div className="mx-auto w-full max-w-2xl">
-          <NeonWaveTabs {...args} items={STUDIO_ITEMS} />
-        </div>
-      </Stage>
-
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <Stage
-          category="Stage 1"
-          subtitle="Morphing top contour wave"
-          title="Text + icon contour wave"
-          description="Continuous glowing SVG perimeter arches into a radiant bell curve above the active trigger as it slides across the dock."
-          specs={["waveHeight=14", "displayMode='both'", "live panels"]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <div data-flow="neon-wave-hero" className="mx-auto w-full max-w-3xl">
-            <NeonWaveTabs
-              defaultValue="create"
-              tone="teal"
-              waveHeight={14}
-              items={STUDIO_ITEMS}
-            />
-          </div>
-        </Stage>
-
-        <Stage
-          category="Stage 2"
-          subtitle="Full 17-role semantic & categorical palette"
-          title="All 17 tone roles"
-          description="Every palette role drives the SVG wave stroke, ambient radial crest glow, and active trigger tint."
-          specs={["17 colors", "TABS_TONE_TOKENS"]}
-          surface="flat"
-          align="stretch"
-          height="fit"
-        >
-          <Matrix columns={3}>
-            {TAB_EFFECT_TONES.map((tone) => (
-              <Card key={tone} variant="default" className="h-full">
-                <CardContent className="flex flex-col items-center gap-4 py-6">
-                  <NeonWaveTabs
-                    defaultValue="alerts"
-                    tone={tone}
-                    displayMode="icon"
-                    items={CORE_ICON_ITEMS}
-                  />
-                  <Badge variant="tint" color={tone} size="xs">
-                    {TONE_LABELS[tone]}
-                  </Badge>
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </Stage>
-
-        <Stage
-          category="Stage 3"
-          subtitle="Display mode matrix"
-          title="Both, icon-only, and text-only modes"
-          description="Wave crest aligns smoothly to the active trigger center across all three display modes."
-          specs={["both", "icon", "text"]}
-          surface="ambient"
-          align="stretch"
-          height="fit"
-        >
-          <Matrix columns={3}>
-            <Card variant="elevated" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Badge variant="tint" color="teal" size="xs">
-                  displayMode=&quot;both&quot;
-                </Badge>
-                <NeonWaveTabs
-                  defaultValue="explore"
-                  tone="teal"
-                  displayMode="both"
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-            <Card variant="elevated" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Badge variant="tint" color="primary" size="xs">
-                  displayMode=&quot;icon&quot;
-                </Badge>
-                <NeonWaveTabs
-                  defaultValue="explore"
-                  tone="primary"
-                  waveHeight={16}
-                  displayMode="icon"
-                  items={CORE_ICON_ITEMS}
-                />
-              </CardContent>
-            </Card>
-            <Card variant="elevated" className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <Badge variant="tint" color="violet" size="xs">
-                  displayMode=&quot;text&quot;
-                </Badge>
-                <NeonWaveTabs
-                  defaultValue="deployments"
-                  tone="violet"
-                  waveHeight={12}
-                  displayMode="text"
-                  items={TEXT_ONLY_ITEMS}
-                />
-              </CardContent>
-            </Card>
-          </Matrix>
-        </Stage>
-
-        <Stage
-          category="Stage 4"
-          subtitle="Wave crest height"
-          title="waveHeight 10, 14, and 18"
-          description="Scale the arch height from a subtle ripple crest to a pronounced neon peak."
-          specs={["waveHeight=10", "waveHeight=14", "waveHeight=18"]}
-          surface="flat"
-          align="stretch"
-          height="fit"
-        >
-          <Matrix columns={3}>
-            {WAVE_HEIGHTS.map((height) => (
-              <Card key={height} variant="default" className="h-full">
-                <CardContent className="flex flex-col items-center gap-4 py-6">
-                  <Badge variant="tint" color="cyan" size="xs">
-                    waveHeight={height}
-                  </Badge>
-                  <NeonWaveTabs
-                    defaultValue="create"
-                    tone="cyan"
-                    waveHeight={height}
-                    displayMode="icon"
-                    items={CORE_ICON_ITEMS}
-                  />
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </Stage>
-      </div>
-    </div>
-  ),
+  render: () => <NeonWaveTabsWorkbench />,
   play: async ({ canvasElement }) => {
-    const hero = canvasElement.querySelector('[data-flow="neon-wave-hero"]');
-    await expect(hero).not.toBeNull();
-    const scoped = within(hero as HTMLElement);
-    const exploreTab = scoped.getByRole("tab", { name: "Explore" });
-    await userEvent.click(exploreTab);
+    const canvas = within(canvasElement);
+    const dataTab = canvas.getByRole("tab", { name: "Databases" });
+    await userEvent.click(dataTab);
     await waitFor(async () => {
-      await expect(exploreTab).toHaveAttribute("data-state", "active");
-      await expect(
-        scoped.getByText(/Discover community presets/),
-      ).toBeVisible();
+      await expect(dataTab).toHaveAttribute("data-state", "active");
+      await expect(canvas.getByText("aurora-orders-primary")).toBeVisible();
     });
   },
 });

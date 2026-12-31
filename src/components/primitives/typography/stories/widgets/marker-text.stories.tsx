@@ -1,82 +1,226 @@
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { RotateCcw } from "lucide-react";
+import { useState } from "react";
+
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
+import { Button } from "#components/primitives/button";
+import type { ColorRole } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "../../typography";
 
-import {
-  Mark,
-  MarkerText,
-  MarkerTextDemo,
-  type MarkType,
-} from "../../widgets/marker-text";
+import { Mark, MarkerText, type MarkType } from "../../widgets/marker-text";
 
-const ROLES = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "info",
-  "destructive",
-  "rose",
-  "orange",
-  "amber",
-  "gold",
-  "olive",
-  "emerald",
-  "teal",
-  "cyan",
-  "indigo",
-  "violet",
-  "fuchsia",
+type MarkChoice = "mixed" | MarkType;
+type ColorChoice = "auto" | ColorRole;
+
+const MARK_OPTIONS = [
+  { value: "mixed", label: "Mixed" },
+  { value: "highlight", label: "Highlight" },
+  { value: "underline", label: "Underline" },
+  { value: "circle", label: "Circle" },
+  { value: "box", label: "Box" },
+  { value: "strike", label: "Strike" },
+] as const satisfies ReadonlyArray<{ value: MarkChoice; label: string }>;
+
+const GAP_OPTIONS = [
+  { value: "60", label: "Fast (60ms)" },
+  { value: "140", label: "Balanced (140ms)" },
+  { value: "280", label: "Slow (280ms)" },
 ] as const;
 
-const ROLE_TOKEN: Record<(typeof ROLES)[number], string> = {
-  primary: "var(--primary)",
-  secondary: "var(--secondary-ink)",
-  success: "var(--success)",
-  warning: "var(--warning)",
-  info: "var(--info)",
-  destructive: "var(--destructive)",
-  rose: "var(--rose)",
-  orange: "var(--orange)",
-  amber: "var(--amber)",
-  gold: "var(--gold)",
-  olive: "var(--olive)",
-  emerald: "var(--emerald)",
-  teal: "var(--teal)",
-  cyan: "var(--cyan)",
-  indigo: "var(--indigo)",
-  violet: "var(--violet)",
-  fuchsia: "var(--fuchsia)",
-};
+const STROKE_OPTIONS = [
+  { value: "auto", label: "Auto" },
+  { value: "2", label: "Thin" },
+  { value: "4", label: "Bold" },
+] as const;
 
-const MARK_TYPES: readonly MarkType[] = [
-  "highlight",
-  "underline",
-  "circle",
-  "box",
-  "strike",
-];
+function MarkerTextWorkbench() {
+  const [markChoice, setMarkChoice] = useState<MarkChoice>("mixed");
+  const [colorChoice, setColorChoice] = useState<ColorChoice>("auto");
+  const [gapChoice, setGapChoice] = useState<"60" | "140" | "280">("140");
+  const [strokeChoice, setStrokeChoice] = useState<"auto" | "2" | "4">("auto");
+  const [show, setShow] = useState(true);
+  const [round, setRound] = useState(0);
+
+  const resolvedColor =
+    colorChoice === "auto"
+      ? undefined
+      : colorChoice === "secondary"
+        ? "var(--secondary-ink)"
+        : `var(--${colorChoice})`;
+  const resolvedStroke =
+    strokeChoice === "auto" ? undefined : Number(strokeChoice);
+
+  const singleType: MarkType =
+    markChoice === "mixed" ? "highlight" : markChoice;
+
+  const handleReplay = () => {
+    setShow(true);
+    setRound((prev) => prev + 1);
+  };
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-8 sm:p-16"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectTabs<MarkChoice>
+              label="Mark style"
+              value={markChoice}
+              options={MARK_OPTIONS}
+              onValueChange={(next) => {
+                setMarkChoice(next);
+                handleReplay();
+              }}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectRoleSelect<ColorChoice>
+              label="Color role"
+              value={colorChoice}
+              neutrals={["auto"]}
+              onValueChange={(next) => {
+                setColorChoice(next);
+                handleReplay();
+              }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectTabs
+              label="Gap"
+              value={gapChoice}
+              options={GAP_OPTIONS}
+              onValueChange={(next) => {
+                setGapChoice(next);
+                handleReplay();
+              }}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Stroke"
+              value={strokeChoice}
+              options={STROKE_OPTIONS}
+              onValueChange={(next) => {
+                setStrokeChoice(next);
+                handleReplay();
+              }}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectField label="Playback">
+              <BackgroundEffectToggle pressed={show} onPressedChange={setShow}>
+                Drawn
+              </BackgroundEffectToggle>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                onClick={handleReplay}
+              >
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                Replay
+              </Button>
+            </BackgroundEffectField>
+          </div>
+        </div>
+      }
+    >
+      <div className="border-line bg-card max-w-2xl rounded-2xl border p-8 sm:p-10">
+        <MarkerText
+          key={`${markChoice}-${colorChoice}-${strokeChoice}-${round}`}
+          show={show}
+          gap={Number(gapChoice)}
+        >
+          <Typography variant="lead" color="base" className="leading-relaxed">
+            {markChoice === "mixed" ? (
+              <>
+                Our v3 rollout achieved{" "}
+                <Mark
+                  type="highlight"
+                  color={resolvedColor}
+                  strokeWidth={resolvedStroke}
+                >
+                  zero downtime
+                </Mark>{" "}
+                across{" "}
+                <Mark
+                  type="underline"
+                  color={resolvedColor}
+                  strokeWidth={resolvedStroke}
+                >
+                  38 edge regions
+                </Mark>
+                , replacing{" "}
+                <Mark
+                  type="strike"
+                  color={resolvedColor}
+                  strokeWidth={resolvedStroke}
+                >
+                  manual failovers
+                </Mark>{" "}
+                with{" "}
+                <Mark
+                  type="box"
+                  color={resolvedColor}
+                  strokeWidth={resolvedStroke}
+                >
+                  automated probes
+                </Mark>{" "}
+                and{" "}
+                <Mark
+                  type="circle"
+                  color={resolvedColor}
+                  strokeWidth={resolvedStroke}
+                >
+                  sub-20ms
+                </Mark>{" "}
+                median routing.
+              </>
+            ) : (
+              <>
+                Our v3 rollout achieved{" "}
+                <Mark
+                  type={singleType}
+                  color={resolvedColor}
+                  strokeWidth={resolvedStroke}
+                >
+                  zero downtime
+                </Mark>{" "}
+                with{" "}
+                <Mark
+                  type={singleType}
+                  color={resolvedColor}
+                  strokeWidth={resolvedStroke}
+                >
+                  automated canary verification
+                </Mark>{" "}
+                across every production region.
+              </>
+            )}
+          </Typography>
+        </MarkerText>
+      </div>
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("primitives", "typography", "Widgets", "marker-text"),
   component: MarkerText,
   tags: ["!autodocs"],
-  args: {
-    show: true,
-    gap: 140,
-  },
-  argTypes: {
-    show: { control: "boolean" },
-    gap: { control: { type: "number", min: 0, max: 600, step: 20 } },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -84,120 +228,16 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Marker Text",
-  args: {
-    children: null,
+  render: () => <MarkerTextWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("zero downtime")).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "Circle" }));
+    await waitFor(async () => {
+      await expect(canvas.getByRole("tab", { name: "Circle" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
   },
-  parameters: { controls: { exclude: ["children"] } },
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Widgets"
-        subtitle="MarkerText"
-        title="Interactive Playground"
-        description="Toggle stroke visibility and adjust the sequential pause between nested Mark annotations."
-        specs={["5 mark types", "reading order", "reduced-motion safe"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <Card className="w-full max-w-xl">
-          <CardContent className="py-8">
-            <MarkerText {...args}>
-              <Typography variant="h4" color="heading" weight="semibold">
-                Keep docs <Mark type="highlight">scannable</Mark>,{" "}
-                <Mark type="underline" color="var(--primary)">
-                  consistent
-                </Mark>
-                , and free of{" "}
-                <Mark type="strike" color="var(--destructive)">
-                  guesswork
-                </Mark>
-                .
-              </Typography>
-            </MarkerText>
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Editorial"
-        subtitle="Replayable specimen"
-        title="Hand-Drawn Marker Sequence"
-        description="Demonstrates all five mark shapes drawing sequentially in natural reading order with a replay control."
-        specs={["highlight / underline", "circle / box / strike"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <Card variant="elevated" className="w-full max-w-2xl">
-          <CardContent className="flex justify-center py-6">
-            <MarkerTextDemo />
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Shapes"
-        subtitle="5 annotation styles"
-        title="Every Mark Geometry"
-        description="Compare highlight, underline, circle, box, and strike strokes using semantic HTML tags where appropriate."
-        specs={["mark", "s", "SVG mask"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-5xl">
-          <Matrix columns={4}>
-            {MARK_TYPES.map((type) => (
-              <Card key={type} className="h-full">
-                <CardHeader>
-                  <CardTitle className="font-mono text-sm">{type}</CardTitle>
-                  <CardDescription>Hand-drawn {type} mark.</CardDescription>
-                </CardHeader>
-                <CardContent className="py-4">
-                  <MarkerText show>
-                    <Typography variant="label" color="heading">
-                      <Mark type={type}>Annotated</Mark>
-                    </Typography>
-                  </MarkerText>
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Palettes"
-        subtitle="17 highlighter colors"
-        title="All 17 Semantic & Categorical Highlighter Roles"
-        description="Every design-system token works cleanly as a marker color across light and dark modes."
-        specs={["2 hierarchy", "4 status", "11 categorical"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-5xl">
-          <Matrix columns={4}>
-            {ROLES.map((role) => (
-              <Card key={role} className="h-full">
-                <CardContent className="flex flex-col items-start gap-2 py-5">
-                  <Badge variant="tint" color={role} size="xs">
-                    {role}
-                  </Badge>
-                  <MarkerText show>
-                    <Typography variant="label" color="heading" weight="medium">
-                      <Mark type="highlight" color={ROLE_TOKEN[role]}>
-                        Key phrase
-                      </Mark>
-                    </Typography>
-                  </MarkerText>
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
-    </div>
-  ),
 });

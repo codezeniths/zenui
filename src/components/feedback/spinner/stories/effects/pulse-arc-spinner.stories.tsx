@@ -1,53 +1,204 @@
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { useState } from "react";
+
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
 import {
-  PULSE_ARC_ROLES,
+  type PulseArcIcon,
+  type PulseArcMode,
   type PulseArcRole,
   PulseArcSpinner,
 } from "../../effects/pulse-arc-spinner";
+import type { SpinnerEffectColor } from "../../effects/_shared/spinner-colors";
 
-const SEMANTIC_ROLES: readonly PulseArcRole[] = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "info",
-  "destructive",
-];
+type AccentOverride = "auto" | SpinnerEffectColor;
+type IconChoice = "auto" | PulseArcIcon;
 
-const CATEGORICAL_ROLES: readonly PulseArcRole[] = PULSE_ARC_ROLES.filter(
-  (r) => !SEMANTIC_ROLES.includes(r),
-);
+const MODE_OPTIONS = [
+  { value: "inline", label: "Inline" },
+  { value: "overlay", label: "Overlay" },
+] as const satisfies ReadonlyArray<{ value: PulseArcMode; label: string }>;
 
-const DEFAULT_ROLE: PulseArcRole = PULSE_ARC_ROLES[0];
+const SIZE_OPTIONS = [
+  { value: "16", label: "16px" },
+  { value: "24", label: "24px" },
+  { value: "40", label: "40px" },
+] as const;
+
+const SPEED_OPTIONS = [
+  { value: "auto", label: "Preset" },
+  { value: "0.6", label: "Fast (0.6s)" },
+  { value: "1.2", label: "Balanced (1.2s)" },
+  { value: "2.2", label: "Slow (2.2s)" },
+] as const;
+
+const INTERVAL_OPTIONS = [
+  { value: "800", label: "Fast (0.8s)" },
+  { value: "1400", label: "Balanced (1.4s)" },
+  { value: "2400", label: "Slow (2.4s)" },
+] as const;
+
+const ICON_OPTIONS = [
+  { value: "auto", label: "Auto (role)" },
+  { value: "activity", label: "Activity" },
+  { value: "alert", label: "Alert" },
+  { value: "alert-triangle", label: "Alert Triangle" },
+  { value: "check", label: "Check" },
+  { value: "compass", label: "Compass" },
+  { value: "diamond", label: "Diamond" },
+  { value: "flame", label: "Flame" },
+  { value: "flower", label: "Flower" },
+  { value: "hexagon", label: "Hexagon" },
+  { value: "info", label: "Info" },
+  { value: "layers", label: "Layers" },
+  { value: "orbit", label: "Orbit" },
+  { value: "radio", label: "Radio" },
+  { value: "shield", label: "Shield" },
+  { value: "sparkles", label: "Sparkles" },
+  { value: "sun", label: "Sun" },
+  { value: "trash", label: "Trash" },
+  { value: "waves", label: "Waves" },
+  { value: "zap", label: "Zap" },
+] as const satisfies ReadonlyArray<{ value: IconChoice; label: string }>;
+
+function PulseArcSpinnerWorkbench() {
+  const [color, setColor] = useState<PulseArcRole>("primary");
+  const [accentColor, setAccentColor] = useState<AccentOverride>("auto");
+  const [mode, setMode] = useState<PulseArcMode>("overlay");
+  const [iconChoice, setIconChoice] = useState<IconChoice>("auto");
+  const [sizeChoice, setSizeChoice] = useState<"16" | "24" | "40">("24");
+  const [speedChoice, setSpeedChoice] = useState<
+    "auto" | "0.6" | "1.2" | "2.2"
+  >("auto");
+  const [intervalChoice, setIntervalChoice] = useState<"800" | "1400" | "2400">(
+    "1400",
+  );
+  const [showSteps, setShowSteps] = useState(true);
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-10 sm:p-16"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<PulseArcRole>
+              label="Color role"
+              value={color}
+              neutrals={["neutral"]}
+              onValueChange={setColor}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectRoleSelect<AccentOverride>
+              label="Accent ring"
+              value={accentColor}
+              neutrals={["auto", "current", "neutral", "muted"]}
+              onValueChange={setAccentColor}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<PulseArcMode>
+              label="Mode"
+              value={mode}
+              options={MODE_OPTIONS}
+              onValueChange={setMode}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Speed"
+              value={speedChoice}
+              options={SPEED_OPTIONS}
+              onValueChange={setSpeedChoice}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-end gap-3">
+            {mode === "inline" ? (
+              <BackgroundEffectTabs
+                label="Size"
+                value={sizeChoice}
+                options={SIZE_OPTIONS}
+                onValueChange={setSizeChoice}
+              />
+            ) : (
+              <>
+                <BackgroundEffectSelect<IconChoice>
+                  label="Icon"
+                  value={iconChoice}
+                  options={ICON_OPTIONS}
+                  onValueChange={setIconChoice}
+                  triggerClassName="w-40"
+                />
+                <BackgroundEffectDivider />
+                <BackgroundEffectTabs
+                  label="Step interval"
+                  value={intervalChoice}
+                  options={INTERVAL_OPTIONS}
+                  onValueChange={setIntervalChoice}
+                />
+                <BackgroundEffectDivider />
+                <BackgroundEffectField label="Display">
+                  <BackgroundEffectToggle
+                    pressed={showSteps}
+                    onPressedChange={setShowSteps}
+                  >
+                    Show steps
+                  </BackgroundEffectToggle>
+                </BackgroundEffectField>
+              </>
+            )}
+          </div>
+        </div>
+      }
+    >
+      {mode === "inline" ? (
+        <div className="border-line bg-card flex items-center gap-3 rounded-xl border px-5 py-3.5">
+          <PulseArcSpinner
+            key={`${color}-${speedChoice}`}
+            color={color}
+            accentColor={accentColor === "auto" ? undefined : accentColor}
+            mode="inline"
+            size={Number(sizeChoice)}
+            speed={speedChoice === "auto" ? undefined : Number(speedChoice)}
+          />
+          <Typography as="span" variant="caption" weight="medium">
+            Processing {color} check...
+          </Typography>
+        </div>
+      ) : (
+        <PulseArcSpinner
+          key={`${color}-${accentColor}-${iconChoice}-${speedChoice}-${intervalChoice}`}
+          color={color}
+          accentColor={accentColor === "auto" ? undefined : accentColor}
+          mode="overlay"
+          icon={iconChoice === "auto" ? undefined : iconChoice}
+          speed={speedChoice === "auto" ? undefined : Number(speedChoice)}
+          stepInterval={Number(intervalChoice)}
+          showSteps={showSteps}
+        />
+      )}
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "pulse-arc-spinner"),
   component: PulseArcSpinner,
   tags: ["!autodocs"],
-  args: {
-    color: DEFAULT_ROLE,
-    mode: "inline",
-    showSteps: true,
-    stepInterval: 1400,
-    size: 32,
-  },
-  argTypes: {
-    color: { control: "select", options: [...PULSE_ARC_ROLES] },
-    accentColor: { control: "select", options: [...PULSE_ARC_ROLES] },
-    mode: { control: "inline-radio", options: ["inline", "overlay"] },
-    speed: { control: { type: "range", min: 0.4, max: 3, step: 0.1 } },
-    stepInterval: {
-      control: { type: "range", min: 500, max: 3000, step: 100 },
-    },
-    showSteps: { control: "boolean" },
-    heading: { control: "text" },
-    label: { control: "text" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -55,86 +206,14 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Pulse Arc Spinner",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="PulseArcSpinner"
-        title="Interactive Playground"
-        description="Unified counter-rotating dual-arc pulse spinner replacing standalone success, warning, and destructive spinners. Every color role brings its own subtle variation in ring style, core shape, beacon dot, cadence, and overlay icon."
-        specs={[
-          "18 role presets",
-          "inline | overlay",
-          "prefers-reduced-motion",
-        ]}
-        surface="ambient"
-        align="center"
-        height="medium"
-      >
-        <PulseArcSpinner {...args} />
-      </Stage>
-
-      <Stage
-        category="Semantic & Brand"
-        subtitle="6 core roles · distinct variations"
-        title="Primary, Secondary & Status Presets"
-        description="Each semantic role ships with its own outer ring style (solid, dashed, dotted), core geometry (circle, diamond, ring), orbiting beacon, and cadence."
-        specs={[
-          "primary",
-          "secondary",
-          "success",
-          "warning",
-          "info",
-          "destructive",
-        ]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-6xl">
-          <Matrix columns={3}>
-            {SEMANTIC_ROLES.map((role) => (
-              <Card key={role} variant="elevated" className="h-full">
-                <CardContent className="flex flex-col items-center gap-4 py-6 text-center">
-                  <PulseArcSpinner color={role} mode="overlay" />
-                  <Badge variant="tint" color={role} size="xs">
-                    {role}
-                  </Badge>
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Categorical & Neutral"
-        subtitle="11 categorical roles + neutral"
-        title="Full Palette Matrix"
-        description="Every palette role renders its own subtle arc and core variation using semantic tokens across both light and dark modes."
-        specs={["12 roles", "inline mode"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-6xl">
-          <Matrix columns={4}>
-            {CATEGORICAL_ROLES.map((role) => (
-              <Card key={role} variant="default" className="h-full">
-                <CardContent className="flex flex-col items-center gap-3 py-5 text-center">
-                  <PulseArcSpinner color={role} mode="inline" size={28} />
-                  <Badge variant="tint" color={role} size="xs">
-                    {role}
-                  </Badge>
-                  <Typography variant="fineprint" family="mono" color="muted">
-                    {role === "neutral" ? "foreground" : `${role} role`}
-                  </Typography>
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
-    </div>
-  ),
+  render: () => <PulseArcSpinnerWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("tab", { name: "Inline" }));
+    await waitFor(async () => {
+      await expect(
+        canvas.getByText("Processing primary check..."),
+      ).toBeVisible();
+    });
+  },
 });

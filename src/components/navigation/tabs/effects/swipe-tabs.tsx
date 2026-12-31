@@ -102,7 +102,7 @@ export function SwipeTabs({
                   aria-label={displayMode === "icon" ? item.title : undefined}
                   disabled={Boolean(item.disabled)}
                   className={cn(
-                    "z-decor relative isolate rounded-lg border-transparent",
+                    "z-decor relative isolate rounded-lg border-transparent after:hidden",
                     "data-[state=active]:border-transparent data-[state=active]:bg-transparent data-[state=active]:shadow-none",
                     isVertical && "w-full justify-start",
                     isActive

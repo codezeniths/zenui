@@ -61,6 +61,17 @@ export function UndoButton({
   const [seconds, setSeconds] = useState(Math.ceil(duration / 1000));
   const [progress, setProgress] = useState(1);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const startedAtRef = useRef<number | null>(null);
+  const durationRef = useRef(duration);
+  const onCommitRef = useRef(onCommit);
+
+  useEffect(() => {
+    durationRef.current = duration;
+  }, [duration]);
+
+  useEffect(() => {
+    onCommitRef.current = onCommit;
+  }, [onCommit]);
 
   const clearTimer = () => {
     if (timerRef.current !== null) {
@@ -71,30 +82,54 @@ export function UndoButton({
 
   useEffect(() => () => clearTimer(), []);
 
+  useEffect(() => {
+    if (phase !== "pending" || startedAtRef.current === null) return;
+    const raf = requestAnimationFrame(() => {
+      const startedAt = startedAtRef.current;
+      if (startedAt === null) return;
+      const elapsed = Date.now() - startedAt;
+      const activeDuration = Math.max(1, durationRef.current);
+      const remaining = Math.max(0, activeDuration - elapsed);
+      setSeconds(Math.ceil(remaining / 1000));
+      setProgress(remaining / activeDuration);
+      if (remaining <= 0) {
+        clearTimer();
+        startedAtRef.current = null;
+        setPhase("done");
+        onCommitRef.current?.();
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [duration, phase]);
+
   const startAction = () => {
     clearTimer();
+    const start = Date.now();
+    startedAtRef.current = start;
     setPhase("pending");
-    setSeconds(Math.ceil(duration / 1000));
+    setSeconds(Math.ceil(durationRef.current / 1000));
     setProgress(1);
     onAction?.();
 
-    const start = Date.now();
     timerRef.current = setInterval(() => {
       const elapsed = Date.now() - start;
-      const remaining = Math.max(0, duration - elapsed);
+      const activeDuration = Math.max(1, durationRef.current);
+      const remaining = Math.max(0, activeDuration - elapsed);
       setSeconds(Math.ceil(remaining / 1000));
-      setProgress(remaining / duration);
+      setProgress(remaining / activeDuration);
 
       if (remaining <= 0) {
         clearTimer();
+        startedAtRef.current = null;
         setPhase("done");
-        onCommit?.();
+        onCommitRef.current?.();
       }
     }, 100);
   };
 
   const handleUndo = () => {
     clearTimer();
+    startedAtRef.current = null;
     setPhase("idle");
     onUndo?.();
   };

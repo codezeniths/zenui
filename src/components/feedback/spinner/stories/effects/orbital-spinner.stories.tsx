@@ -1,15 +1,17 @@
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { useState } from "react";
+
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
 
 import {
   OrbitalSpinner,
@@ -17,77 +19,156 @@ import {
 } from "../../effects/orbital-spinner";
 import type { SpinnerEffectColor } from "../../effects/_shared/spinner-colors";
 
-const COLORS: readonly SpinnerEffectColor[] = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "info",
-  "destructive",
-  "rose",
-  "orange",
-  "amber",
-  "gold",
-  "olive",
-  "emerald",
-  "teal",
-  "cyan",
-  "indigo",
-  "violet",
-  "fuchsia",
-];
+type RingOverride = "auto" | SpinnerEffectColor;
 
-const PLACEMENTS: readonly OrbitalSpinnerMessagePlacement[] = [
-  "top",
-  "bottom",
-  "left",
-  "right",
-];
-
-const SPEED_OPTIONS = [
-  { label: "Slow", speed: 2.4, note: "2.4s orbit" },
-  { label: "Default", speed: 1.2, note: "1.2s orbit" },
-  { label: "Fast", speed: 0.6, note: "0.6s orbit" },
+const SIZE_OPTIONS = [
+  { value: "36", label: "36px" },
+  { value: "56", label: "56px" },
+  { value: "80", label: "80px" },
 ] as const;
 
-const DEFAULT_COLOR: SpinnerEffectColor = COLORS[0] ?? "primary";
+const STROKE_OPTIONS = [
+  { value: "1.5", label: "1.5px" },
+  { value: "2", label: "2px" },
+  { value: "3.5", label: "3.5px" },
+] as const;
+
+const SPEED_OPTIONS = [
+  { value: "0.6", label: "Fast (0.6s)" },
+  { value: "1.2", label: "Balanced (1.2s)" },
+  { value: "2.4", label: "Slow (2.4s)" },
+] as const;
+
+const PLACEMENT_OPTIONS = [
+  { value: "top", label: "Top" },
+  { value: "bottom", label: "Bottom" },
+  { value: "left", label: "Left" },
+  { value: "right", label: "Right" },
+] as const satisfies ReadonlyArray<{
+  value: OrbitalSpinnerMessagePlacement;
+  label: string;
+}>;
+
+const NEUTRALS = ["current", "neutral", "muted"] as const;
+const OVERRIDE_NEUTRALS = ["auto", "current", "neutral", "muted"] as const;
+
+function OrbitalSpinnerWorkbench() {
+  const [color, setColor] = useState<SpinnerEffectColor>("primary");
+  const [outerColor, setOuterColor] = useState<RingOverride>("auto");
+  const [middleColor, setMiddleColor] = useState<RingOverride>("auto");
+  const [innerColor, setInnerColor] = useState<RingOverride>("auto");
+  const [sizeChoice, setSizeChoice] = useState<"36" | "56" | "80">("56");
+  const [strokeChoice, setStrokeChoice] = useState<"1.5" | "2" | "3.5">("2");
+  const [speedChoice, setSpeedChoice] = useState<"0.6" | "1.2" | "2.4">("1.2");
+  const [showMessage, setShowMessage] = useState(true);
+  const [placement, setPlacement] =
+    useState<OrbitalSpinnerMessagePlacement>("bottom");
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-10 sm:p-16"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<SpinnerEffectColor>
+              label="Color role"
+              value={color}
+              neutrals={NEUTRALS}
+              onValueChange={setColor}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Size"
+              value={sizeChoice}
+              options={SIZE_OPTIONS}
+              onValueChange={setSizeChoice}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Stroke"
+              value={strokeChoice}
+              options={STROKE_OPTIONS}
+              onValueChange={setStrokeChoice}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Speed"
+              value={speedChoice}
+              options={SPEED_OPTIONS}
+              onValueChange={setSpeedChoice}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<RingOverride>
+              label="Outer ring"
+              value={outerColor}
+              neutrals={OVERRIDE_NEUTRALS}
+              onValueChange={setOuterColor}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectRoleSelect<RingOverride>
+              label="Middle ring"
+              value={middleColor}
+              neutrals={OVERRIDE_NEUTRALS}
+              onValueChange={setMiddleColor}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectRoleSelect<RingOverride>
+              label="Inner ring"
+              value={innerColor}
+              neutrals={OVERRIDE_NEUTRALS}
+              onValueChange={setInnerColor}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectField label="Message">
+              <BackgroundEffectToggle
+                pressed={showMessage}
+                onPressedChange={setShowMessage}
+              >
+                Show label
+              </BackgroundEffectToggle>
+            </BackgroundEffectField>
+            {showMessage && (
+              <>
+                <BackgroundEffectDivider />
+                <BackgroundEffectTabs<OrbitalSpinnerMessagePlacement>
+                  label="Placement"
+                  value={placement}
+                  options={PLACEMENT_OPTIONS}
+                  onValueChange={setPlacement}
+                />
+              </>
+            )}
+          </div>
+        </div>
+      }
+    >
+      <OrbitalSpinner
+        key={speedChoice}
+        color={color}
+        outerColor={outerColor === "auto" ? undefined : outerColor}
+        middleColor={middleColor === "auto" ? undefined : middleColor}
+        innerColor={innerColor === "auto" ? undefined : innerColor}
+        size={Number(sizeChoice)}
+        strokeWidth={Number(strokeChoice)}
+        speed={Number(speedChoice)}
+        message={showMessage ? "Syncing edge replicas..." : undefined}
+        messagePlacement={placement}
+        label="Syncing edge replicas"
+      />
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "orbital-spinner"),
   component: OrbitalSpinner,
   tags: ["!autodocs"],
-  args: {
-    size: 56,
-    strokeWidth: 2,
-    color: DEFAULT_COLOR,
-    message: "Syncing orbits...",
-    messagePlacement: "bottom",
-    speed: 1.2,
-    label: "Loading",
-  },
-  argTypes: {
-    size: { control: { type: "range", min: 20, max: 96, step: 4 } },
-    strokeWidth: { control: { type: "range", min: 1, max: 6, step: 0.5 } },
-    color: {
-      control: "select",
-      options: [...COLORS, "neutral", "muted", "current"],
-    },
-    outerColor: {
-      control: "select",
-      options: [undefined, ...COLORS, "neutral", "muted", "current"],
-    },
-    middleColor: {
-      control: "select",
-      options: [undefined, ...COLORS, "neutral", "muted", "current"],
-    },
-    innerColor: {
-      control: "select",
-      options: [undefined, ...COLORS, "neutral", "muted", "current"],
-    },
-    message: { control: "text" },
-    messagePlacement: { control: "inline-radio", options: [...PLACEMENTS] },
-    speed: { control: { type: "range", min: 0.4, max: 4, step: 0.1 } },
-    label: { control: "text" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -95,107 +176,16 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Orbital Spinner",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="OrbitalSpinner"
-        title="Interactive Playground"
-        description="Tune orbital diameter, arc thickness, per-ring color roles, directional message placement, and cycle speed."
-        specs={["3 planetary arcs", "4 placements", "17 colors"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <OrbitalSpinner {...args} />
-      </Stage>
-
-      <Stage
-        category="Base"
-        subtitle="Default appearance & placements"
-        title="Planetary Orbital Arcs"
-        description="Three counter-rotating arcs with directional message placement on top, bottom, left, or right."
-        specs={["56px default", "1.2s base orbit", "4 placements"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={4}>
-          {PLACEMENTS.map((placement) => (
-            <Card key={placement} className="h-full">
-              <CardContent className="flex flex-col items-center justify-center gap-4 py-6">
-                <OrbitalSpinner
-                  size={44}
-                  color="primary"
-                  message="Syncing"
-                  messagePlacement={placement}
-                />
-                <Badge variant="surface" size="xs" className="font-mono">
-                  {placement}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-
-      <Stage
-        category="Colors"
-        subtitle="Full 17-role palette"
-        title="All 17 Semantic & Categorical Roles"
-        description="Color sets the outer arc and harmonizes the middle orbit, with independent innerColor control."
-        specs={["2 hierarchy", "4 status", "11 categorical"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-5xl">
-          <CardHeader>
-            <CardTitle>Color Role Matrix</CardTitle>
-            <CardDescription>
-              Override outerColor, middleColor, and innerColor individually for
-              multi-tone orbits.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center justify-center gap-6 py-6">
-            {COLORS.map((role) => (
-              <div key={role} className="flex w-20 flex-col items-center gap-2">
-                <OrbitalSpinner size={40} color={role} />
-                <Typography
-                  as="span"
-                  className="text-foreground-subtle font-mono text-xs"
-                >
-                  {role}
-                </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Motion"
-        subtitle="Cadence comparison"
-        title="Speed Cadence Comparison"
-        description="Outer (1x), middle (1.5x), and inner (0.75x) orbits scale together with speed."
-        specs={["slow 2.4s", "default 1.2s", "fast 0.6s"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {SPEED_OPTIONS.map(({ label, speed, note }) => (
-            <Card key={label} className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <OrbitalSpinner size={48} speed={speed} color="cyan" />
-                <Badge variant="tint" color="cyan" size="xs">
-                  {label} · {note}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-    </div>
-  ),
+  render: () => <OrbitalSpinnerWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Syncing edge replicas...")).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "Right" }));
+    await waitFor(async () => {
+      await expect(canvas.getByRole("tab", { name: "Right" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
+  },
 });

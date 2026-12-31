@@ -1,70 +1,188 @@
-import { expect, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { RotateCcw } from "lucide-react";
+import { useState } from "react";
 
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
+import { Button } from "#components/primitives/button";
+import type { ColorRole } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "../../typography";
 
 import { TypingAnimation } from "../../widgets/typing-animation";
+import type { TypographyFamily } from "../../typography.variants";
 
-const VARIANTS = [
-  "display",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
-  "lead",
-  "paragraph",
-  "subtext",
-  "label",
-  "caption",
+type ColorChoice = "heading" | ColorRole;
+type CursorStyle = "line" | "block" | "underscore";
+type VariantChoice = "display" | "h2" | "lead" | "code";
+
+const CURSOR_OPTIONS = [
+  { value: "line", label: "Line" },
+  { value: "block", label: "Block" },
+  { value: "underscore", label: "Underscore" },
+] as const satisfies ReadonlyArray<{ value: CursorStyle; label: string }>;
+
+const SPEED_OPTIONS = [
+  { value: "40", label: "Fast (40ms)" },
+  { value: "90", label: "Balanced (90ms)" },
+  { value: "160", label: "Slow (160ms)" },
 ] as const;
+
+const PAUSE_OPTIONS = [
+  { value: "600", label: "0.6s" },
+  { value: "1200", label: "1.2s" },
+  { value: "2400", label: "2.4s" },
+] as const;
+
+const VARIANT_OPTIONS = [
+  { value: "display", label: "Display" },
+  { value: "h2", label: "H2" },
+  { value: "lead", label: "Lead" },
+  { value: "code", label: "Code" },
+] as const satisfies ReadonlyArray<{ value: VariantChoice; label: string }>;
+
+const FAMILY_OPTIONS = [
+  { value: "sans", label: "Sans" },
+  { value: "serif", label: "Serif" },
+  { value: "mono", label: "Mono" },
+] as const satisfies ReadonlyArray<{ value: TypographyFamily; label: string }>;
+
+const PHRASES = [
+  "bun run deploy --region=us-east-1",
+  "bun run verify --strict",
+  "All 48 edge nodes healthy",
+];
+
+function TypingAnimationWorkbench() {
+  const [color, setColor] = useState<ColorChoice>("heading");
+  const [cursorStyle, setCursorStyle] = useState<CursorStyle>("line");
+  const [typeSpeedChoice, setTypeSpeedChoice] = useState<"40" | "90" | "160">(
+    "90",
+  );
+  const [pauseChoice, setPauseChoice] = useState<"600" | "1200" | "2400">(
+    "1200",
+  );
+  const [variant, setVariant] = useState<VariantChoice>("h2");
+  const [family, setFamily] = useState<TypographyFamily>("mono");
+  const [loop, setLoop] = useState(true);
+  const [showCursor, setShowCursor] = useState(true);
+  const [blinkCursor, setBlinkCursor] = useState(true);
+  const [round, setRound] = useState(0);
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-8 sm:p-16"
+      controls={
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectRoleSelect<ColorChoice>
+              label="Color role"
+              value={color}
+              neutrals={["heading"]}
+              onValueChange={setColor}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<CursorStyle>
+              label="Cursor"
+              value={cursorStyle}
+              options={CURSOR_OPTIONS}
+              onValueChange={setCursorStyle}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Type speed"
+              value={typeSpeedChoice}
+              options={SPEED_OPTIONS}
+              onValueChange={setTypeSpeedChoice}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs
+              label="Pause"
+              value={pauseChoice}
+              options={PAUSE_OPTIONS}
+              onValueChange={setPauseChoice}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-end gap-3">
+            <BackgroundEffectTabs<VariantChoice>
+              label="Scale"
+              value={variant}
+              options={VARIANT_OPTIONS}
+              onValueChange={setVariant}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectTabs<TypographyFamily>
+              label="Font"
+              value={family}
+              options={FAMILY_OPTIONS}
+              onValueChange={setFamily}
+            />
+            <BackgroundEffectDivider />
+            <BackgroundEffectField label="Playback">
+              <BackgroundEffectToggle pressed={loop} onPressedChange={setLoop}>
+                Loop
+              </BackgroundEffectToggle>
+              <BackgroundEffectToggle
+                pressed={showCursor}
+                onPressedChange={setShowCursor}
+              >
+                Cursor
+              </BackgroundEffectToggle>
+              <BackgroundEffectToggle
+                pressed={blinkCursor}
+                onPressedChange={setBlinkCursor}
+              >
+                Blink
+              </BackgroundEffectToggle>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                onClick={() => setRound((prev) => prev + 1)}
+              >
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                Replay
+              </Button>
+            </BackgroundEffectField>
+          </div>
+        </div>
+      }
+    >
+      <div className="flex min-h-24 max-w-3xl items-center justify-center text-center">
+        <TypingAnimation
+          key={`${round}-${loop}-${typeSpeedChoice}-${pauseChoice}-${cursorStyle}`}
+          words={PHRASES}
+          typeSpeed={Number(typeSpeedChoice)}
+          pauseDelay={Number(pauseChoice)}
+          cursorStyle={cursorStyle}
+          loop={loop}
+          showCursor={showCursor}
+          blinkCursor={blinkCursor}
+          color={color}
+          variant={variant}
+          family={family}
+        />
+      </div>
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("primitives", "typography", "Widgets", "typing-animation"),
   component: TypingAnimation,
   tags: ["!autodocs"],
-  args: {
-    words: ["Accessible", "Composable", "Predictable"],
-    cursorStyle: "line",
-    typeSpeed: 90,
-    deleteSpeed: 45,
-    pauseDelay: 1000,
-    delay: 0,
-    loop: true,
-    showCursor: true,
-    blinkCursor: true,
-    startOnView: false,
-    variant: "h3",
-    family: "sans",
-  },
-  argTypes: {
-    children: { control: "text" },
-    words: { control: "object" },
-    cursorStyle: {
-      control: "inline-radio",
-      options: ["line", "block", "underscore"],
-    },
-    typeSpeed: { control: { type: "number", min: 20, max: 300, step: 10 } },
-    deleteSpeed: { control: { type: "number", min: 15, max: 200, step: 5 } },
-    pauseDelay: { control: { type: "number", min: 200, max: 3000, step: 100 } },
-    delay: { control: { type: "number", min: 0, max: 2000, step: 100 } },
-    loop: { control: "boolean" },
-    showCursor: { control: "boolean" },
-    blinkCursor: { control: "boolean" },
-    startOnView: { control: "boolean" },
-    variant: { control: "select", options: VARIANTS },
-    family: { control: "inline-radio", options: ["sans", "serif", "mono"] },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -72,132 +190,15 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Typing Animation",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Widgets"
-        subtitle="TypingAnimation"
-        title="Interactive Playground"
-        description="Configure rotating word sequences, typing/deletion speeds, pause cadence, cursor style, and CSS blinking behavior."
-        specs={["CSS blink-cursor", "word loop", "timer cleanup"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <TypingAnimation {...args} weight="semibold" />
-      </Stage>
-
-      <Stage
-        category="Cursors"
-        subtitle="Three cursor styles"
-        title="Line, Block & Underscore Cursors"
-        description="Uses the lightweight CSS blink-cursor keyframe from typography.css and cleans up all timers on unmount."
-        specs={["line", "block", "underscore"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <div className="mx-auto w-full max-w-4xl">
-          <Matrix columns={3}>
-            {(
-              [
-                {
-                  style: "line",
-                  label: "Line cursor",
-                  words: ["Accessible", "Composable", "Predictable"],
-                },
-                {
-                  style: "block",
-                  label: "Block cursor",
-                  words: ["bun run verify", "bun run format"],
-                },
-                {
-                  style: "underscore",
-                  label: "Underscore cursor",
-                  words: ["Ready", "Verified", "Deployed"],
-                },
-              ] as const
-            ).map((item) => (
-              <Card key={item.style} className="h-full">
-                <CardHeader>
-                  <div className="flex items-center justify-between gap-2">
-                    <CardTitle>{item.label}</CardTitle>
-                    <Badge variant="tint" color="primary" size="xs">
-                      {item.style}
-                    </Badge>
-                  </div>
-                  <CardDescription>
-                    Looping typewriter sequence.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="flex min-h-20 items-center">
-                  <TypingAnimation
-                    variant="h5"
-                    family={item.style === "block" ? "mono" : "sans"}
-                    weight="semibold"
-                    cursorStyle={item.style}
-                    words={[...item.words]}
-                    loop
-                    startOnView={false}
-                  />
-                </CardContent>
-              </Card>
-            ))}
-          </Matrix>
-        </div>
-      </Stage>
-
-      <Stage
-        category="Pacing"
-        subtitle="Speed & static cursor states"
-        title="Typing Speeds & Word Loops"
-        description="Tune typeSpeed and deleteSpeed independently or disable blinkCursor for a steady caret."
-        specs={["typeSpeed", "deleteSpeed", "blinkCursor"]}
-        surface="ambient"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="flex flex-col gap-3 py-6">
-            <div className="border-line bg-inset flex items-center justify-between gap-4 rounded-lg border px-4 py-3">
-              <Typography variant="fineprint" family="mono" color="subtle">
-                Fast (45ms)
-              </Typography>
-              <TypingAnimation
-                variant="label"
-                family="mono"
-                weight="semibold"
-                typeSpeed={45}
-                deleteSpeed={25}
-                words={["Compiling tokens...", "Checking styles..."]}
-                loop
-                startOnView={false}
-              />
-            </div>
-            <div className="border-line bg-inset flex items-center justify-between gap-4 rounded-lg border px-4 py-3">
-              <Typography variant="fineprint" family="mono" color="subtle">
-                Steady caret
-              </Typography>
-              <TypingAnimation
-                variant="label"
-                weight="semibold"
-                typeSpeed={100}
-                blinkCursor={false}
-                cursorStyle="underscore"
-                words={["No blink animation", "Calm reading rhythm"]}
-                loop
-                startOnView={false}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      </Stage>
-    </div>
-  ),
+  render: () => <TypingAnimationWorkbench />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Line cursor")).toBeVisible();
-    await expect(canvas.getByText("Block cursor")).toBeVisible();
-    await expect(canvas.getByText("Underscore cursor")).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "Block" }));
+    await waitFor(async () => {
+      await expect(canvas.getByRole("tab", { name: "Block" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
   },
 });

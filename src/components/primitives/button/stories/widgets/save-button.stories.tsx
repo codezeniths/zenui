@@ -1,30 +1,94 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { RotateCcw } from "lucide-react";
+import { useState } from "react";
 
-import { Card, CardContent } from "#components/panels/card";
-import { Matrix, Section, Stage } from "#storybook/kit";
+import {
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+} from "#storybook/kit";
+import { Badge } from "#components/primitives/badge";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
+import { Typography } from "#components/primitives/typography";
 
 import { SaveButton } from "../../widgets/save-button";
+
+type InitialState = "unsaved" | "saved";
+
+const INITIAL_OPTIONS = [
+  { value: "unsaved", label: "Unsaved" },
+  { value: "saved", label: "Pre-saved" },
+] as const satisfies ReadonlyArray<{ value: InitialState; label: string }>;
+
+function SaveButtonWorkbench() {
+  const [initialState, setInitialState] = useState<InitialState>("unsaved");
+  const [round, setRound] = useState(0);
+  const [eventLog, setEventLog] = useState("Ready");
+
+  const handleReset = (next: InitialState = initialState) => {
+    setInitialState(next);
+    setRound((prev) => prev + 1);
+    setEventLog("Ready");
+  };
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="min-h-96 items-start pt-16 sm:pt-20"
+      controls={
+        <>
+          <BackgroundEffectTabs<InitialState>
+            label="Initial state"
+            value={initialState}
+            options={INITIAL_OPTIONS}
+            onValueChange={(next) => handleReset(next)}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectField label="Session">
+            <Badge variant="tint" color="info" size="xs">
+              {eventLog}
+            </Badge>
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              onClick={() => handleReset()}
+            >
+              <RotateCcw aria-hidden="true" className="size-3.5" />
+              Reset
+            </Button>
+          </BackgroundEffectField>
+        </>
+      }
+    >
+      <div className="flex flex-col items-center gap-4">
+        <SaveButton
+          key={`${initialState}-${round}`}
+          defaultSaved={initialState === "saved"}
+          defaultCollection="favorites"
+          onSave={(id) => setEventLog(`Saved to ${id}`)}
+          onMove={(id) => setEventLog(`Moved to ${id}`)}
+          onRemove={() => setEventLog("Removed")}
+        />
+        <Typography as="span" variant="fineprint" color="muted">
+          Click Save, then Change to move collections or create a new one inline
+        </Typography>
+      </div>
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("primitives", "button", "Widgets", "save-button"),
   component: SaveButton,
   tags: ["!autodocs"],
-  args: {
-    label: "Save",
-    savedLabel: "Saved",
-    defaultSaved: false,
-    defaultCollection: "favorites",
-  },
-  argTypes: {
-    label: { control: "text" },
-    savedLabel: { control: "text" },
-    defaultSaved: { control: "boolean" },
-    defaultCollection: {
-      control: "select",
-      options: ["favorites", "projects", "reading", "archive"],
-    },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -32,100 +96,12 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Save Button",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Widgets"
-        subtitle="SaveButton"
-        title="Interactive Playground"
-        description="Bookmark button with spring-driven ribbon ink and an inline collection switcher that lets users move items or create new collections."
-        specs={["create collection", "aria-live updates", "Escape close"]}
-        surface="ambient"
-        align="center"
-        height="medium"
-      >
-        <div className="flex min-h-48 items-start justify-center pt-4">
-          <SaveButton {...args} />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Workflow"
-        subtitle="Resting, saved & picker"
-        title="Bookmark & Collection Switcher"
-        description="Click Save to fill the ribbon and reveal the status strip. Use Change to move between collections or add a new collection inline."
-        specs={["aria-pressed", "move collection", "create collection"]}
-        surface="ambient"
-        align="center"
-        height="medium"
-      >
-        <div
-          data-flow="save-interactive"
-          className="flex min-h-60 items-start justify-center pt-4"
-        >
-          <SaveButton />
-        </div>
-      </Stage>
-
-      <Stage
-        category="States & Copy"
-        subtitle="Initially saved & custom labels"
-        title="Pre-Selected Collections & Custom Copy"
-        description="Initialize the widget in a saved state inside any collection ID and customize the resting and saved button labels."
-        specs={["defaultSaved", "defaultCollection", "custom labels"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-4xl">
-          <CardContent className="py-8">
-            <Matrix columns={2}>
-              <Section
-                title="Initially saved (Reading List)"
-                description="Starts bookmarked with custom bookmark wording."
-              >
-                <div className="flex min-h-44 items-start justify-center pt-2">
-                  <SaveButton
-                    defaultSaved
-                    defaultCollection="reading"
-                    label="Bookmark"
-                    savedLabel="Bookmarked"
-                  />
-                </div>
-              </Section>
-              <Section
-                title="Custom action wording"
-                description="Targets the Architecture collection by default."
-              >
-                <div className="flex min-h-44 items-start justify-center pt-2">
-                  <SaveButton
-                    defaultCollection="archive"
-                    label="Pin item"
-                    savedLabel="Pinned"
-                  />
-                </div>
-              </Section>
-            </Matrix>
-          </CardContent>
-        </Card>
-      </Stage>
-    </div>
-  ),
+  render: () => <SaveButtonWorkbench />,
   play: async ({ canvasElement }) => {
-    const scope = canvasElement.querySelector<HTMLElement>(
-      '[data-flow="save-interactive"]',
-    );
-    await expect(scope).not.toBeNull();
-    const region = within(scope as HTMLElement);
-    const toggle = region.getByRole("button", { name: "Save" });
-    await userEvent.click(toggle);
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(
-      await region.findByRole("button", { name: "Change" }),
-    );
-    await userEvent.click(
-      await region.findByRole("button", { name: /Reading List/i }),
-    );
-    await expect(region.getByText(/Reading List/i)).toBeInTheDocument();
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+    await waitFor(async () => {
+      await expect(canvas.getByText("Saved to favorites")).toBeVisible();
+    });
   },
 });

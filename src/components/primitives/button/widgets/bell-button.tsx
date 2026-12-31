@@ -105,6 +105,7 @@ export function BellButton({
 }: BellButtonProps) {
   const [internal, setInternal] = useState(defaultSubscribed);
   const subscribed = subscribedProp ?? internal;
+  const prevSubscribedRef = useRef(subscribed);
 
   const bellRef = useRef<SVGGElement>(null);
   const clapperRef = useRef<SVGPathElement>(null);
@@ -251,17 +252,14 @@ export function BellButton({
   }, []);
 
   useEffect(() => {
-    sim.current.muffled = !subscribed;
-  }, [subscribed]);
-
-  const handleClick = () => {
-    const next = !subscribed;
-    if (subscribedProp === undefined) {
-      setInternal(next);
-    }
-    onSubscribedChange?.(next);
     const s = sim.current;
-    if (next) {
+    const prev = prevSubscribedRef.current;
+    if (prev === subscribed) {
+      s.muffled = !subscribed;
+      return;
+    }
+    prevSubscribedRef.current = subscribed;
+    if (subscribed) {
       s.muffled = false;
       kick(s.bellSpeed >= 0 ? RING_KICK : -RING_KICK);
       if (!s.reduceMotion) {
@@ -271,6 +269,14 @@ export function BellButton({
       s.muffled = true;
       kick(-MUTE_KICK);
     }
+  }, [subscribed, kick]);
+
+  const handleClick = () => {
+    const next = !subscribed;
+    if (subscribedProp === undefined) {
+      setInternal(next);
+    }
+    onSubscribedChange?.(next);
   };
 
   const handlePointerEnter = (event: PointerEvent) => {

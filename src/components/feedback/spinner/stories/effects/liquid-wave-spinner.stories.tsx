@@ -1,71 +1,118 @@
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { RotateCcw } from "lucide-react";
+import { useState } from "react";
+
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "#components/panels/card";
-import { Matrix, Stage } from "#storybook/kit";
-import { Badge } from "#components/primitives/badge";
+  BACKGROUND_STAGE_PARAMETERS,
+  BackgroundEffectDivider,
+  BackgroundEffectField,
+  BackgroundEffectRoleSelect,
+  BackgroundEffectStage,
+  BackgroundEffectTabs,
+  BackgroundEffectToggle,
+} from "#storybook/kit";
+import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
-import { Typography } from "#components/primitives/typography";
 
-import { LiquidWaveSpinner } from "../../effects/liquid-wave-spinner";
+import {
+  LiquidWaveSpinner,
+  type LiquidWaveSpinnerSize,
+} from "../../effects/liquid-wave-spinner";
 import type { SpinnerEffectColor } from "../../effects/_shared/spinner-colors";
 
-const COLORS: readonly SpinnerEffectColor[] = [
-  "primary",
-  "secondary",
-  "success",
-  "warning",
-  "info",
-  "destructive",
-  "rose",
-  "orange",
-  "amber",
-  "gold",
-  "olive",
-  "emerald",
-  "teal",
-  "cyan",
-  "indigo",
-  "violet",
-  "fuchsia",
-];
+const SIZE_OPTIONS = [
+  { value: "sm", label: "SM" },
+  { value: "md", label: "MD" },
+  { value: "lg", label: "LG" },
+] as const satisfies ReadonlyArray<{
+  value: LiquidWaveSpinnerSize;
+  label: string;
+}>;
 
-const CADENCE_OPTIONS = [
-  { label: "Slow", interval: 3600, note: "3600ms morph" },
-  { label: "Default", interval: 2200, note: "2200ms morph" },
-  { label: "Fast", interval: 1000, note: "1000ms morph" },
+const INTERVAL_OPTIONS = [
+  { value: "1200", label: "Fast (1.2s)" },
+  { value: "2200", label: "Balanced (2.2s)" },
+  { value: "3600", label: "Slow (3.6s)" },
 ] as const;
 
-const DEFAULT_COLOR: SpinnerEffectColor = COLORS[0] ?? "primary";
+const NEUTRALS = ["current", "neutral", "muted"] as const;
+
+function LiquidWaveSpinnerWorkbench() {
+  const [color, setColor] = useState<SpinnerEffectColor>("primary");
+  const [size, setSize] = useState<LiquidWaveSpinnerSize>("md");
+  const [intervalChoice, setIntervalChoice] = useState<
+    "1200" | "2200" | "3600"
+  >("2200");
+  const [hideText, setHideText] = useState(false);
+  const [round, setRound] = useState(0);
+
+  return (
+    <BackgroundEffectStage
+      className="min-h-screen"
+      viewportClassName="p-12 sm:p-20"
+      controls={
+        <>
+          <BackgroundEffectRoleSelect<SpinnerEffectColor>
+            label="Color role"
+            value={color}
+            neutrals={NEUTRALS}
+            onValueChange={setColor}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs<LiquidWaveSpinnerSize>
+            label="Size"
+            value={size}
+            options={SIZE_OPTIONS}
+            onValueChange={setSize}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
+            label="Phrase interval"
+            value={intervalChoice}
+            options={INTERVAL_OPTIONS}
+            onValueChange={setIntervalChoice}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectField label="Options">
+            <BackgroundEffectToggle
+              pressed={hideText}
+              onPressedChange={setHideText}
+            >
+              Hide text
+            </BackgroundEffectToggle>
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              onClick={() => setRound((prev) => prev + 1)}
+            >
+              <RotateCcw aria-hidden="true" className="size-3.5" />
+              Replay fill
+            </Button>
+          </BackgroundEffectField>
+        </>
+      }
+    >
+      <LiquidWaveSpinner
+        key={round}
+        color={color}
+        size={size}
+        interval={Number(intervalChoice)}
+        hideText={hideText}
+        label="Calibrating edge cluster"
+      />
+    </BackgroundEffectStage>
+  );
+}
 
 const meta = preview.meta({
   ...title("feedback", "spinner", "Effects", "liquid-wave-spinner"),
   component: LiquidWaveSpinner,
   tags: ["!autodocs"],
-  args: {
-    size: "md",
-    color: DEFAULT_COLOR,
-    interval: 2200,
-    hideText: false,
-    label: "Loading",
-  },
-  argTypes: {
-    size: { control: "inline-radio", options: ["sm", "md", "lg"] },
-    color: {
-      control: "select",
-      options: [...COLORS, "neutral", "muted", "current"],
-    },
-    waveColor: {
-      control: "select",
-      options: [undefined, ...COLORS, "neutral", "muted", "current"],
-    },
-    interval: { control: { type: "range", min: 600, max: 5000, step: 200 } },
-    hideText: { control: "boolean" },
-    label: { control: "text" },
+  parameters: {
+    ...BACKGROUND_STAGE_PARAMETERS,
+    controls: { disable: true },
   },
 });
 
@@ -73,99 +120,15 @@ export default meta;
 
 export const Overview = meta.story({
   name: "Liquid Wave Spinner",
-  render: (args) => (
-    <div className="flex flex-col gap-6">
-      <Stage
-        category="Effects"
-        subtitle="LiquidWaveSpinner"
-        title="Interactive Playground"
-        description="Circular fluid vessel with dual out-of-phase SVG wave paths and character-by-character status text morphing."
-        specs={["dual wave layers", "TextMorph", "17 colors"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <LiquidWaveSpinner {...args} />
-      </Stage>
-
-      <Stage
-        category="Base"
-        subtitle="Default appearance"
-        title="Liquid Wave Orb with Text Morph"
-        description="Foreground and background waves oscillate out of phase inside a clipped circular vessel."
-        specs={["md 120px default", "2200ms text morph", "hideText option"]}
-        surface="ambient"
-        align="center"
-        height="fit"
-      >
-        <div className="flex flex-wrap items-center justify-center gap-12 py-4">
-          <LiquidWaveSpinner size="md" color="primary" />
-          <LiquidWaveSpinner size="sm" color="cyan" hideText />
-        </div>
-      </Stage>
-
-      <Stage
-        category="Colors"
-        subtitle="Full 17-role palette"
-        title="All 17 Semantic & Categorical Roles"
-        description="Both translucent background and opaque foreground wave layers resolve from semantic CSS tokens."
-        specs={["2 hierarchy", "4 status", "11 categorical"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Card className="mx-auto w-full max-w-5xl">
-          <CardHeader>
-            <CardTitle>Color Role Matrix</CardTitle>
-            <CardDescription>
-              Use color or waveColor to tint the liquid fill across all 17
-              roles.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center justify-center gap-6 py-6">
-            {COLORS.map((role) => (
-              <div key={role} className="flex w-24 flex-col items-center gap-2">
-                <LiquidWaveSpinner size="sm" color={role} hideText />
-                <Typography
-                  as="span"
-                  className="text-foreground-subtle font-mono text-xs"
-                >
-                  {role}
-                </Typography>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </Stage>
-
-      <Stage
-        category="Motion"
-        subtitle="Text morph cadence"
-        title="Morph Interval Cadence Comparison"
-        description="Adjust interval in milliseconds to tune how quickly status phrases cycle below the vessel."
-        specs={["3600ms", "2200ms", "1000ms"]}
-        surface="flat"
-        align="stretch"
-        height="fit"
-      >
-        <Matrix columns={3}>
-          {CADENCE_OPTIONS.map(({ label, interval, note }) => (
-            <Card key={label} className="h-full">
-              <CardContent className="flex flex-col items-center gap-4 py-6">
-                <LiquidWaveSpinner
-                  size="sm"
-                  color="emerald"
-                  interval={interval}
-                  words={["Syncing nodes...", "Verifying mesh...", "Ready"]}
-                />
-                <Badge variant="tint" color="emerald" size="xs">
-                  {label} · {note}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
-        </Matrix>
-      </Stage>
-    </div>
-  ),
+  render: () => <LiquidWaveSpinnerWorkbench />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("status")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Hide text" }));
+    await waitFor(async () => {
+      await expect(
+        canvas.getByRole("button", { name: "Hide text" }),
+      ).toHaveAttribute("aria-pressed", "true");
+    });
+  },
 });

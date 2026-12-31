@@ -15,7 +15,13 @@ import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
 import type {
+  LiquidWaveProgressLoaderShape,
+  LiquidWaveProgressLoaderVariant,
+} from "../../widgets/liquid-wave-progress-loader";
+import type {
   MultiStepLayoutMode,
+  ProgressBarAppearance,
+  ProgressBlockSpacing,
   ProgressCounterMode,
   ProgressIndicatorKind,
   ProgressLoaderStatus,
@@ -23,6 +29,7 @@ import type {
   ProgressOverlayMode,
   ProgressStep,
 } from "../../types";
+import type { CircularProgressLoaderVariant } from "../../widgets/circular-progress-loader";
 import { MultiStepLoader } from "../../widgets/multi-step-loader";
 
 const DEPLOY_STEPS: ProgressStep[] = [
@@ -81,6 +88,49 @@ const COUNTER_OPTIONS = [
   value: ProgressCounterMode;
 }>;
 
+const APPEARANCE_OPTIONS = [
+  { value: "solid", label: "Solid" },
+  { value: "tinted", label: "Tinted" },
+  { value: "gradient", label: "Gradient" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: ProgressBarAppearance;
+}>;
+
+const BLOCK_SPACING_OPTIONS = [
+  { value: "tight", label: "Tight" },
+  { value: "default", label: "Default" },
+  { value: "loose", label: "Loose" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: ProgressBlockSpacing;
+}>;
+
+const CIRCULAR_VARIANT_OPTIONS = [
+  { value: "default", label: "Default" },
+  { value: "glass", label: "Glass" },
+  { value: "glow", label: "Glow" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: CircularProgressLoaderVariant;
+}>;
+
+const LIQUID_VARIANT_OPTIONS = [
+  { value: "liquid-glass", label: "Glass" },
+  { value: "default", label: "Default" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: LiquidWaveProgressLoaderVariant;
+}>;
+
+const LIQUID_SHAPE_OPTIONS = [
+  { value: "circle", label: "Circle" },
+  { value: "rounded", label: "Rounded" },
+] as const satisfies ReadonlyArray<{
+  label: string;
+  value: LiquidWaveProgressLoaderShape;
+}>;
+
 type OverlayChoice = "inline" | "container" | "fullscreen";
 
 const OVERLAY_OPTIONS = [
@@ -95,6 +145,15 @@ const OVERLAY_OPTIONS = [
 function MultiStepWorkbench() {
   const [mode, setMode] = useState<MultiStepLayoutMode>("ascending");
   const [indicator, setIndicator] = useState<ProgressIndicatorKind>("blocks");
+  const [appearance, setAppearance] = useState<ProgressBarAppearance>("solid");
+  const [blockSpacing, setBlockSpacing] =
+    useState<ProgressBlockSpacing>("tight");
+  const [circularVariant, setCircularVariant] =
+    useState<CircularProgressLoaderVariant>("glow");
+  const [liquidVariant, setLiquidVariant] =
+    useState<LiquidWaveProgressLoaderVariant>("liquid-glass");
+  const [liquidShape, setLiquidShape] =
+    useState<LiquidWaveProgressLoaderShape>("circle");
   const [tint, setTint] = useState<ProgressLoaderTint>("primary");
   const [counter, setCounter] = useState<ProgressCounterMode>("blur");
   const [overlayChoice, setOverlayChoice] = useState<OverlayChoice>("inline");
@@ -180,16 +239,67 @@ function MultiStepWorkbench() {
           <BackgroundEffectRoleSelect
             label="Color role"
             value={tint}
-            neutrals={["neutral"]}
+            neutrals={["default", "neutral"]}
             onValueChange={setTint}
           />
-          <BackgroundEffectDivider />
-          <BackgroundEffectTabs
-            label="Counter"
-            value={counter}
-            options={COUNTER_OPTIONS}
-            onValueChange={setCounter}
-          />
+          {(indicator === "linear" || indicator === "blocks") && (
+            <>
+              <BackgroundEffectDivider />
+              <BackgroundEffectTabs
+                label="Counter"
+                value={counter}
+                options={COUNTER_OPTIONS}
+                onValueChange={setCounter}
+              />
+              <BackgroundEffectDivider />
+              <BackgroundEffectTabs
+                label="Appearance"
+                value={appearance}
+                options={APPEARANCE_OPTIONS}
+                onValueChange={setAppearance}
+              />
+            </>
+          )}
+          {indicator === "blocks" && (
+            <>
+              <BackgroundEffectDivider />
+              <BackgroundEffectTabs
+                label="Spacing"
+                value={blockSpacing}
+                options={BLOCK_SPACING_OPTIONS}
+                onValueChange={setBlockSpacing}
+              />
+            </>
+          )}
+          {indicator === "circular" && (
+            <>
+              <BackgroundEffectDivider />
+              <BackgroundEffectTabs
+                label="Ring"
+                value={circularVariant}
+                options={CIRCULAR_VARIANT_OPTIONS}
+                onValueChange={setCircularVariant}
+              />
+            </>
+          )}
+          {indicator === "liquid-wave" && (
+            <>
+              <BackgroundEffectDivider />
+              <BackgroundEffectTabs
+                label="Wave finish"
+                value={liquidVariant}
+                options={LIQUID_VARIANT_OPTIONS}
+                onValueChange={setLiquidVariant}
+              />
+              <BackgroundEffectDivider />
+              <BackgroundEffectTabs
+                label="Shape"
+                value={liquidShape}
+                options={LIQUID_SHAPE_OPTIONS}
+                onValueChange={setLiquidShape}
+              />
+            </>
+          )}
           <BackgroundEffectDivider />
           <BackgroundEffectTabs
             label="Overlay"
@@ -266,16 +376,117 @@ function MultiStepWorkbench() {
         </>
       }
     >
-      <div className="relative flex w-full max-w-2xl flex-col items-center justify-center rounded-2xl p-6 sm:p-10">
+      <div
+        className={
+          overlayChoice === "container"
+            ? "border-line bg-section relative flex min-h-144 w-full max-w-2xl flex-col justify-between overflow-hidden rounded-2xl border p-6 sm:p-8"
+            : "relative flex w-full max-w-2xl flex-col items-center justify-center rounded-2xl p-6 sm:p-10"
+        }
+      >
         {overlayChoice !== "inline" ? (
-          <div className="flex flex-col items-center gap-2 text-center">
-            <Typography variant="label" className="text-foreground-emphasis">
-              Host workspace behind overlay
-            </Typography>
-            <Typography variant="subtext" color="muted">
-              Switch Overlay back to Inline or press Escape in modal mode to
-              close.
-            </Typography>
+          <div
+            className={
+              overlayChoice === "container"
+                ? "flex w-full flex-col gap-5"
+                : "flex flex-col items-center gap-2 text-center"
+            }
+          >
+            <div
+              className={
+                overlayChoice === "container"
+                  ? "flex items-center justify-between gap-4"
+                  : "flex flex-col items-center gap-2"
+              }
+            >
+              <div className="flex flex-col gap-1">
+                <Typography
+                  variant="label"
+                  className="text-foreground-emphasis"
+                >
+                  Host workspace behind overlay
+                </Typography>
+                <Typography variant="subtext" color="muted">
+                  Switch Overlay back to Inline or press Escape in modal mode to
+                  close.
+                </Typography>
+              </div>
+              {overlayChoice === "container" ? (
+                <Typography
+                  as="span"
+                  variant="fineprint"
+                  family="mono"
+                  color="muted"
+                  className="border-line bg-card rounded-md border px-2.5 py-1"
+                >
+                  prod-edge-04
+                </Typography>
+              ) : null}
+            </div>
+
+            {overlayChoice === "container" ? (
+              <div
+                aria-hidden="true"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+              >
+                <div className="border-line bg-card rounded-xl border p-4">
+                  <Typography
+                    as="span"
+                    variant="fineprint"
+                    color="muted"
+                    className="block"
+                  >
+                    Active pods
+                  </Typography>
+                  <Typography
+                    as="span"
+                    variant="h4"
+                    className="text-card-foreground mt-1 block font-mono"
+                  >
+                    24 / 24
+                  </Typography>
+                </div>
+                <div className="border-line bg-card rounded-xl border p-4">
+                  <Typography
+                    as="span"
+                    variant="fineprint"
+                    color="muted"
+                    className="block"
+                  >
+                    Median latency
+                  </Typography>
+                  <Typography
+                    as="span"
+                    variant="h4"
+                    className="text-card-foreground mt-1 block font-mono"
+                  >
+                    14.2 ms
+                  </Typography>
+                </div>
+                <div className="border-line bg-card col-span-1 rounded-xl border p-4 sm:col-span-2">
+                  <div className="flex items-center justify-between">
+                    <Typography variant="caption" weight="medium">
+                      Deployment target
+                    </Typography>
+                    <Typography
+                      as="span"
+                      variant="fineprint"
+                      family="mono"
+                      color="muted"
+                    >
+                      eu-central-1
+                    </Typography>
+                  </div>
+                  <Typography
+                    variant="fineprint"
+                    color="muted"
+                    className="mt-1.5 block"
+                  >
+                    Rolling update paused while the container overlay covers
+                    this workspace panel.
+                  </Typography>
+                </div>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
@@ -289,8 +500,11 @@ function MultiStepWorkbench() {
           counter={counter}
           overlay={overlayProp}
           onClose={() => setOverlayChoice("inline")}
-          appearance="solid"
-          blockSpacing="tight"
+          appearance={appearance}
+          blockSpacing={blockSpacing}
+          circularVariant={circularVariant}
+          liquidVariant={liquidVariant}
+          liquidShape={liquidShape}
           tint={tint}
           errorMessage="Compilation failed"
         />

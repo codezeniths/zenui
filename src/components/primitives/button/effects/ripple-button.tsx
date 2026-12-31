@@ -18,6 +18,9 @@ interface RippleItem {
   y: number;
   size: number;
   key: number;
+  color: string;
+  duration: string;
+  opacity: number;
 }
 
 export interface RippleButtonProps extends ButtonProps {
@@ -127,7 +130,18 @@ export function RippleButton({
       nextKeyRef.current += 1;
       const key = nextKeyRef.current;
 
-      setRipples((prev) => [...prev, { x, y, size: rippleSize, key }]);
+      setRipples((prev) => [
+        ...prev,
+        {
+          x,
+          y,
+          size: rippleSize,
+          key,
+          color: resolvedRippleColor,
+          duration: rippleDuration,
+          opacity: rippleOpacity,
+        },
+      ]);
 
       const timer = setTimeout(() => {
         timersRef.current.delete(timer);
@@ -136,7 +150,7 @@ export function RippleButton({
 
       timersRef.current.add(timer);
     },
-    [rippleDuration],
+    [resolvedRippleColor, rippleDuration, rippleOpacity],
   );
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -224,9 +238,9 @@ export function RippleButton({
                     height: `${ripple.size}px`,
                     top: `${ripple.y}px`,
                     left: `${ripple.x}px`,
-                    backgroundColor: resolvedRippleColor,
-                    "--zen-button-duration": rippleDuration,
-                    "--zen-button-ripple-opacity": rippleOpacity,
+                    backgroundColor: ripple.color,
+                    "--zen-button-duration": ripple.duration,
+                    "--zen-button-ripple-opacity": ripple.opacity,
                   } as React.CSSProperties
                 }
               />

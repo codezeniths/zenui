@@ -162,6 +162,61 @@ export function ThemeProvider({
   );
 }
 
+const documentThemeListeners = new Set<() => void>();
+let documentThemeObserver: MutationObserver | null = null;
+
+function notifyDocumentThemeListeners() {
+  for (const listener of documentThemeListeners) {
+    listener();
+  }
+}
+
+export function subscribeDocumentTheme(callback: () => void) {
+  documentThemeListeners.add(callback);
+  if (
+    !documentThemeObserver &&
+    typeof document !== "undefined" &&
+    typeof MutationObserver !== "undefined"
+  ) {
+    documentThemeObserver = new MutationObserver(notifyDocumentThemeListeners);
+    documentThemeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "data-theme"],
+    });
+  }
+  return () => {
+    documentThemeListeners.delete(callback);
+    if (documentThemeListeners.size === 0 && documentThemeObserver) {
+      documentThemeObserver.disconnect();
+      documentThemeObserver = null;
+    }
+  };
+}
+
+export function getDocumentIsDark(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.documentElement.classList.contains("dark");
+}
+
+export function getDocumentTheme(): ThemeId {
+  if (typeof document === "undefined") return DEFAULT_THEME;
+  const raw = document.documentElement.getAttribute("data-theme");
+  return isThemeId(raw) ? raw : DEFAULT_THEME;
+}
+
+export function applyDocumentDarkMode(nextDark: boolean) {
+  if (typeof document === "undefined") return;
+  document.documentElement.classList.toggle("dark", nextDark);
+  document.documentElement.style.colorScheme = nextDark ? "dark" : "light";
+  notifyDocumentThemeListeners();
+}
+
+export function applyDocumentTheme(next: ThemeId) {
+  if (typeof document === "undefined") return;
+  document.documentElement.setAttribute("data-theme", next);
+  notifyDocumentThemeListeners();
+}
+
 export function useOptionalTheme(): ThemeContextValue | null {
   return useContext(ThemeContext);
 }

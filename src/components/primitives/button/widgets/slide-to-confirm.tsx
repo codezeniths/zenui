@@ -89,6 +89,7 @@ export function SlideToConfirm({
   const phaseRef = useRef<Phase>("idle");
   const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const confirmRef = useRef(onConfirm);
+  const resetAfterRef = useRef(resetAfter);
 
   useEffect(() => {
     phaseRef.current = phase;
@@ -97,6 +98,10 @@ export function SlideToConfirm({
   useEffect(() => {
     confirmRef.current = onConfirm;
   }, [onConfirm]);
+
+  useEffect(() => {
+    resetAfterRef.current = resetAfter;
+  }, [resetAfter]);
 
   const wait = useCallback(
     (ms: number) =>
@@ -209,8 +214,9 @@ export function SlideToConfirm({
     }
     if (!alive()) return;
     setPhase("done");
-    if (resetAfter === null) return;
-    await wait(resetAfter);
+    const delay = resetAfterRef.current;
+    if (delay === null) return;
+    await wait(delay);
     if (alive()) {
       rewind();
     }
@@ -225,7 +231,7 @@ export function SlideToConfirm({
   };
 
   const onPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (phase !== "dragging") return;
+    if (disabled || phase !== "dragging") return;
     const drag = dragRef.current;
     const delta = event.clientX - drag.pointer;
     if (Math.abs(delta) > TAP_SLOP) {
@@ -238,6 +244,25 @@ export function SlideToConfirm({
       setArmed(isArmed);
     }
   };
+
+  useEffect(() => {
+    if (!disabled || phaseRef.current !== "dragging") return;
+    const raf = requestAnimationFrame(() => {
+      if (phaseRef.current === "dragging") {
+        setArmed(false);
+        setPhase("idle");
+        animate(cover, 0, { duration: reduceMotion ? 0 : 0.3, ease: EASE_OUT });
+        animate(
+          x,
+          0,
+          reduceMotion
+            ? { duration: 0, ease: EASE_OUT }
+            : { type: "spring" as const, stiffness: 520, damping: 42 },
+        );
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [cover, disabled, reduceMotion, x]);
 
   const onPointerUp = () => {
     if (phase !== "dragging") return;

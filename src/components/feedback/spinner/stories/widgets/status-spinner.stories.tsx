@@ -56,6 +56,13 @@ const TIMER_OPTIONS = [
   value: TimerChoice;
 }>;
 
+const SIZE_OPTIONS = [
+  { value: "24", label: "24px" },
+  { value: "48", label: "48px" },
+  { value: "64", label: "64px" },
+  { value: "96", label: "96px" },
+] as const;
+
 const DEFAULT_ROLE_CHOICE: RoleChoice = "default";
 
 function resolveSpinnerColor(choice: RoleChoice): string | undefined {
@@ -68,12 +75,15 @@ function StatusSpinnerWorkbench() {
   const [selectedVariant, setSelectedVariant] =
     useState<StatusSpinnerVariant>("morph");
   const [roleChoice, setRoleChoice] = useState<RoleChoice>(DEFAULT_ROLE_CHOICE);
+  const [sizeChoice, setSizeChoice] = useState<"24" | "48" | "64" | "96">("64");
   const [timerChoice, setTimerChoice] = useState<TimerChoice>("off");
 
   const [activeStatus, setActiveStatus] =
     useState<StatusSpinnerState>("loading");
   const [activeVariant, setActiveVariant] =
     useState<StatusSpinnerVariant>("morph");
+  const [activeTimerChoice, setActiveTimerChoice] =
+    useState<TimerChoice>("off");
   const [runCount, setRunCount] = useState(0);
   const [countdownProgress, setCountdownProgress] = useState<
     number | undefined
@@ -116,6 +126,7 @@ function StatusSpinnerWorkbench() {
   const commitRun = useCallback(() => {
     setActiveVariant(selectedVariant);
     setActiveStatus(targetStatus);
+    setActiveTimerChoice(timerChoice);
     setRunCount((prev) => prev + 1);
     if (timerChoice !== "off") {
       startCountdown(Number.parseInt(timerChoice, 10));
@@ -123,6 +134,21 @@ function StatusSpinnerWorkbench() {
       setCountdownProgress(undefined);
     }
   }, [selectedVariant, startCountdown, targetStatus, timerChoice]);
+
+  const handleTimerChange = (next: TimerChoice) => {
+    setTimerChoice(next);
+    if (activeStatus === "loading") return;
+    setActiveTimerChoice(next);
+    if (countdownFrameRef.current !== null) {
+      clearInterval(countdownFrameRef.current);
+      countdownFrameRef.current = null;
+    }
+    if (next !== "off") {
+      startCountdown(Number.parseInt(next, 10));
+    } else {
+      setCountdownProgress(undefined);
+    }
+  };
 
   const handleRun = () => {
     clearTimers();
@@ -141,6 +167,7 @@ function StatusSpinnerWorkbench() {
   const handleReset = () => {
     clearTimers();
     setActiveStatus("loading");
+    setActiveTimerChoice("off");
     setCountdownProgress(undefined);
   };
 
@@ -174,10 +201,17 @@ function StatusSpinnerWorkbench() {
           />
           <BackgroundEffectDivider />
           <BackgroundEffectTabs
+            label="Size"
+            value={sizeChoice}
+            options={SIZE_OPTIONS}
+            onValueChange={setSizeChoice}
+          />
+          <BackgroundEffectDivider />
+          <BackgroundEffectTabs
             label="Countdown"
             value={timerChoice}
             options={TIMER_OPTIONS}
-            onValueChange={setTimerChoice}
+            onValueChange={handleTimerChange}
           />
           <BackgroundEffectDivider />
           <div className="flex shrink-0 flex-col gap-1">
@@ -222,7 +256,7 @@ function StatusSpinnerWorkbench() {
             key={runCount}
             status={activeStatus}
             variant={activeVariant}
-            size={64}
+            size={Number(sizeChoice)}
             color={activeColor}
             countdownProgress={countdownProgress}
             label={`Status: ${activeStatus}`}
@@ -250,7 +284,7 @@ function StatusSpinnerWorkbench() {
             <Badge variant="surface" size="xs" className="font-mono">
               {activeStatus === "loading"
                 ? `next: ${targetStatus} · ${selectedVariant}`
-                : `${activeVariant}${timerChoice !== "off" ? ` · ${Number.parseInt(timerChoice, 10) / 1000}s timer` : ""}`}
+                : `${activeVariant}${activeTimerChoice !== "off" ? ` · ${Number.parseInt(activeTimerChoice, 10) / 1000}s timer` : ""}`}
             </Badge>
           </div>
           <Typography variant="caption" color="muted">
