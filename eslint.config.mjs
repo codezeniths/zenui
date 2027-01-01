@@ -25,6 +25,7 @@ export default defineConfig(
     "coverage/**",
     "storybook-static/**",
     "reference/**",
+    "showcase/dist/**",
   ]),
   js.configs.recommended,
   {
@@ -78,6 +79,42 @@ export default defineConfig(
         "**/effects",
         "**/effects/**",
       ),
+    },
+  },
+  {
+    files: ["showcase/src/**/*.{ts,tsx}"],
+    languageOptions: {
+      parserOptions: {
+        project: "./showcase/tsconfig.json",
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "../../src",
+                "../../src/**",
+                "../../../src",
+                "../../../src/**",
+                "../../../../src",
+                "../../../../src/**",
+                "../../../../../src",
+                "../../../../../src/**",
+                "#components/**",
+                "#theme/**",
+                "#lib/**",
+                "#storybook/**",
+              ],
+              message:
+                "Import ZenUI only through public @codezeniths/zenui/* paths, never into library src/.",
+            },
+          ],
+        },
+      ],
     },
   },
 );

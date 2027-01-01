@@ -1,0 +1,18 @@
+export type ColorRole =
+  | "primary"
+  | "secondary"
+  | "success"
+  | "warning"
+  | "info"
+  | "destructive"
+  | "rose"
+  | "orange"
+  | "amber"
+  | "gold"
+  | "olive"
+  | "emerald"
+  | "teal"
+  | "cyan"
+  | "indigo"
+  | "violet"
+  | "fuchsia";

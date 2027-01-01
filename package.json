@@ -7,6 +7,9 @@
     "type": "git",
     "url": "git+https://github.com/codezeniths/zenui.git"
   },
+  "workspaces": [
+    "showcase"
+  ],
   "files": [
     "src",
     "package.json"

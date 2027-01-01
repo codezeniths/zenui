@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="onyx">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vererafy — Unified Infrastructure Platform</title>
+    <link
+      id="app-favicon"
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon.svg"
+    />
+    <script>
+      (function () {
+        var ids = [
+          "onyx",
+          "graphite",
+          "milky-chalk",
+          "stillwater",
+          "washi-sumi",
+          "seastone",
+          "sea-glass",
+          "amethyst-haze",
+          "apricot-dusk",
+          "lagoon",
+          "malachite",
+          "nightglass",
+          "cobalt-rush",
+          "cosmic-night",
+          "tokyo-midnight",
+          "vermillion-flare",
+          "mint-circuit",
+        ];
+        var theme = "onyx";
+        var mode = "system";
+        try {
+          var t = localStorage.getItem("codezeniths-theme");
+          var m = localStorage.getItem("codezeniths-theme-mode");
+          if (t && ids.indexOf(t) !== -1) theme = t;
+          if (m === "light" || m === "dark" || m === "system") mode = m;
+        } catch (e) {}
+        var dark =
+          mode === "dark" ||
+          (mode === "system" &&
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        root.setAttribute("data-theme", theme);
+        root.classList.toggle("dark", dark);
+        root.style.colorScheme = dark ? "dark" : "light";
+      })();
+    </script>
+  </head>
+  <body class="bg-background text-foreground antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
