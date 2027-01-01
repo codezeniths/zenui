@@ -31,7 +31,10 @@ import { Stage } from "../../../../storybook/kit";
 import { Switch } from "#components/controls/switch";
 import { title } from "../../../../storybook/title";
 import { Typography } from "#components/primitives/typography";
+
 import { useState } from "react";
+
+import { Grid } from "#components/layout/grid";
 
 const ANIMATIONS: ReadonlyArray<SkeletonAnimation> = [
   "breathe",
@@ -196,10 +199,10 @@ function CardSkeletonMirror({
         <CardHeader>
           <div className="flex items-center gap-3">
             <SkeletonAvatar size="md" tint="secondary" />
-            <div className="grid flex-1 gap-1.5">
+            <Grid cols="none" gap="none" className="flex-1 gap-1.5">
               <Skeleton shape="pill" tint="strong" className="h-4 w-36" />
               <Skeleton shape="pill" className="h-3 w-24" />
-            </div>
+            </Grid>
           </div>
           <CardAction>
             <SkeletonBadge
@@ -249,7 +252,7 @@ function AutoSizingLoadingDemo() {
         </Typography>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <Grid cols="none" gap="lg" className="grid-cols-1 md:grid-cols-2">
         <Card variant="default" className="h-full">
           <CardHeader>
             <CardTitle>Controls & badges</CardTitle>
@@ -324,7 +327,7 @@ function AutoSizingLoadingDemo() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </Grid>
     </div>
   );
 }
@@ -382,7 +385,11 @@ export const VariantsAndColors = meta.story({
         height="fit"
       >
         <div className="border-line bg-card overflow-hidden rounded-xl border">
-          <div className="border-line bg-section grid grid-cols-1 gap-2 border-b px-5 py-3.5 md:grid-cols-12 md:items-center md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="border-line bg-section grid-cols-1 gap-2 border-b px-5 py-3.5 md:grid-cols-12 md:items-center md:gap-4 md:px-6"
+          >
             <div className="md:col-span-3">
               <Typography
                 as="span"
@@ -411,13 +418,15 @@ export const VariantsAndColors = meta.story({
                 </Typography>
               </div>
             ))}
-          </div>
+          </Grid>
 
           <div className="divide-line divide-y">
             {COLOR_ROWS.map((row) => (
-              <div
+              <Grid
+                cols="none"
+                gap="md"
                 key={row.tone}
-                className="hover:bg-highlight grid grid-cols-1 gap-4 px-5 py-3.5 transition-colors md:grid-cols-12 md:items-center md:px-6"
+                className="hover:bg-highlight grid-cols-1 px-5 py-3.5 transition-colors md:grid-cols-12 md:items-center md:px-6"
               >
                 <div className="flex min-w-0 flex-col gap-0.5 md:col-span-3">
                   <div className="flex items-center gap-2.5">
@@ -467,7 +476,7 @@ export const VariantsAndColors = meta.story({
                     className="h-7 w-full"
                   />
                 </div>
-              </div>
+              </Grid>
             ))}
           </div>
         </div>
@@ -487,7 +496,11 @@ export const VariantsAndColors = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Grid
+          cols="none"
+          gap="none"
+          className="grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {SHIMMER_CARD_TONES.map(({ tone, label }) => (
             <SkeletonCard
               key={tone}
@@ -527,7 +540,7 @@ export const VariantsAndColors = meta.story({
               </div>
             </SkeletonCard>
           ))}
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),
@@ -547,7 +560,7 @@ export const ShapesAndAnimations = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Grid cols={4} gap="md">
           <Card variant="default" className="h-full">
             <CardContent className="flex flex-col gap-3 py-5">
               <Typography
@@ -631,7 +644,7 @@ export const ShapesAndAnimations = meta.story({
               </Typography>
             </CardContent>
           </Card>
-        </div>
+        </Grid>
       </Stage>
 
       <Stage
@@ -644,7 +657,7 @@ export const ShapesAndAnimations = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Grid cols={4} gap="md">
           {ANIMATIONS.map((animation) => (
             <SkeletonCard
               key={animation}
@@ -674,7 +687,7 @@ export const ShapesAndAnimations = meta.story({
               </div>
             </SkeletonCard>
           ))}
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),
@@ -716,17 +729,17 @@ export const Presets = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Grid cols="none" gap="lg" className="grid-cols-1 lg:grid-cols-2">
           <Card className="w-full">
             <CardHeader>
               <div className="flex items-center gap-3">
                 <Avatar size="md">
                   <AvatarFallback>SR</AvatarFallback>
                 </Avatar>
-                <div className="grid gap-0.5">
+                <Grid cols="none" gap="none" className="gap-0.5">
                   <CardTitle>{fixtures.person.name}</CardTitle>
                   <CardDescription>{fixtures.person.role}</CardDescription>
-                </div>
+                </Grid>
               </div>
               <CardAction>
                 <Badge variant="tint" color="success" size="sm">
@@ -756,7 +769,7 @@ export const Presets = meta.story({
           </Card>
 
           <CardSkeletonMirror animation="shimmer" shimmer />
-        </div>
+        </Grid>
       </Stage>
 
       <Stage
@@ -769,7 +782,7 @@ export const Presets = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Grid cols="none" gap="lg" className="grid-cols-1 md:grid-cols-2">
           <SkeletonCard variant="default" showMedia={false}>
             <SkeletonRow showAvatar lines={2} />
             <div className="flex items-center gap-2 pt-1">
@@ -779,7 +792,7 @@ export const Presets = meta.story({
             </div>
           </SkeletonCard>
           <SkeletonCard variant="section" showMedia lines={2} shimmer />
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),

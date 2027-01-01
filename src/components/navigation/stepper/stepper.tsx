@@ -13,6 +13,7 @@ import {
 
 import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
+
 import { Typography } from "#components/primitives/typography";
 
 import type {
@@ -34,6 +35,8 @@ import {
   stepConnectorVariants,
   stepIndicatorVariants,
 } from "./stepper.variants";
+
+import { Grid } from "#components/layout/grid";
 
 const StepperContext = createContext<StepperContextValue | null>(null);
 
@@ -252,8 +255,9 @@ export function StepperNavigation({
         data-slot="stepper-nav"
         className={cn("flex w-full flex-col gap-2.5", className)}
       >
-        <div
-          className="grid w-full gap-2"
+        <Grid
+          cols="none"
+          gap="sm"
           style={{
             gridTemplateColumns: `repeat(${Math.max(1, steps.length)}, minmax(0, 1fr))`,
           }}
@@ -301,7 +305,7 @@ export function StepperNavigation({
               </Button>
             );
           })}
-        </div>
+        </Grid>
       </div>
     );
   }
@@ -370,14 +374,13 @@ export function StepperNavigation({
 
   if (variant === "cards") {
     return (
-      <div
+      <Grid
+        cols={4}
+        gap="none"
         role="navigation"
         aria-label="Progress"
         data-slot="stepper-nav"
-        className={cn(
-          "grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4",
-          className,
-        )}
+        className={cn("gap-3", className)}
       >
         {steps.map((step, idx) => {
           const status: StepperStepStatus =
@@ -444,7 +447,7 @@ export function StepperNavigation({
             </Button>
           );
         })}
-      </div>
+      </Grid>
     );
   }
 

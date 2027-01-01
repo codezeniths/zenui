@@ -25,7 +25,10 @@ import { Badge } from "#components/primitives/badge";
 import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 interface AlertDialogShowcaseItem {
   variant: AlertDialogVariant;
@@ -160,13 +163,13 @@ export const Variants = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-6">
+      <Grid cols="none" gap="lg">
         {VARIANT_ITEMS.map((item) => {
           const Icon = item.icon;
           return (
             <Section key={item.variant} title={item.label}>
               <div className="bg-section border-line flex flex-col justify-between gap-4 rounded-xl border p-5 sm:flex-row sm:items-center">
-                <div className="grid gap-1.5">
+                <Grid cols="none" gap="none" className="gap-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Typography variant="label" color="heading">
                       {item.heading}
@@ -187,7 +190,7 @@ export const Variants = meta.story({
                   >
                     {item.body}
                   </Typography>
-                </div>
+                </Grid>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button variant={item.triggerVariant} size="sm">
@@ -214,7 +217,7 @@ export const Variants = meta.story({
             </Section>
           );
         })}
-      </div>
+      </Grid>
     </Stage>
   ),
 });

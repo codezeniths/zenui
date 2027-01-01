@@ -13,7 +13,10 @@ import { Button } from "#components/primitives/button";
 import { fixtures } from "../../../../storybook/fixtures";
 import preview from "#.storybook/preview";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS: ReadonlyArray<HoverCardVariant> = ["default", "tinted"];
 
@@ -49,7 +52,7 @@ export const Playground = meta.story({
                   .join("")}
               </AvatarFallback>
             </Avatar>
-            <div className="grid gap-1">
+            <Grid cols="none" gap="xs">
               <Typography variant="label" color="heading">
                 {fixtures.person.name}
               </Typography>
@@ -62,7 +65,7 @@ export const Playground = meta.story({
                   Joined 2024
                 </Typography>
               </div>
-            </div>
+            </Grid>
           </div>
         </HoverCardContent>
       </HoverCard>
@@ -83,7 +86,7 @@ export const Variants = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-6">
+      <Grid cols="none" gap="lg">
         {VARIANTS.map((variant) => (
           <Section
             key={variant}
@@ -109,7 +112,7 @@ export const Variants = meta.story({
                   </Button>
                 </HoverCardTrigger>
                 <HoverCardContent variant={variant}>
-                  <div className="grid gap-1">
+                  <Grid cols="none" gap="xs">
                     <Typography
                       variant="label"
                       color="heading"
@@ -120,13 +123,13 @@ export const Variants = meta.story({
                     <Typography variant="caption" color="muted">
                       Elevated overlay card tailored for quick inspection.
                     </Typography>
-                  </div>
+                  </Grid>
                 </HoverCardContent>
               </HoverCard>
             </div>
           </Section>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -162,7 +165,7 @@ export const Patterns = meta.story({
                       .join("")}
                   </AvatarFallback>
                 </Avatar>
-                <div className="grid gap-1">
+                <Grid cols="none" gap="xs">
                   <Typography variant="label" color="heading">
                     {fixtures.person.name}
                   </Typography>
@@ -170,7 +173,7 @@ export const Patterns = meta.story({
                     {fixtures.person.role} focused on accessible interface
                     primitives and shared documentation.
                   </Typography>
-                </div>
+                </Grid>
               </div>
             </HoverCardContent>
           </HoverCard>
@@ -184,7 +187,7 @@ export const Patterns = meta.story({
               </Button>
             </HoverCardTrigger>
             <HoverCardContent variant="tinted">
-              <div className="grid gap-2">
+              <Grid cols="none" gap="sm">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <Layers
@@ -211,7 +214,7 @@ export const Patterns = meta.story({
                     Updated today
                   </Typography>
                 </div>
-              </div>
+              </Grid>
             </HoverCardContent>
           </HoverCard>
         </StageItem>

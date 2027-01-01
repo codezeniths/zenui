@@ -15,7 +15,10 @@ import { Label } from "#components/fields/label";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const SIZES = [
   { size: "sm" as const, px: "32px" },
@@ -108,7 +111,11 @@ export const Variants = meta.story({
         </div>
 
         <div className="divide-line divide-y">
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -139,9 +146,13 @@ export const Variants = meta.story({
                 <InputGroupSuffix>.dev</InputGroupSuffix>
               </InputGroup>
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -174,9 +185,13 @@ export const Variants = meta.story({
                 <InputGroupAddon align="end">.team</InputGroupAddon>
               </InputGroup>
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -209,9 +224,13 @@ export const Variants = meta.story({
                 <InputGroupClearButton aria-label="Clear filter" />
               </InputGroup>
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-5 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-5 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -246,7 +265,7 @@ export const Variants = meta.story({
                 </InputGroup>
               </FloatingField>
             </div>
-          </div>
+          </Grid>
         </div>
       </div>
     </Stage>
@@ -368,7 +387,11 @@ export const SizesAndShapes = meta.story({
           >
             Sizes
           </Typography>
-          <div className="grid grid-cols-1 items-end gap-5 sm:grid-cols-3">
+          <Grid
+            cols="none"
+            gap="none"
+            className="grid-cols-1 items-end gap-5 sm:grid-cols-3"
+          >
             {SIZES.map(({ size, px }) => (
               <div key={size} className="flex flex-col gap-2">
                 <InputGroup size={size}>
@@ -396,7 +419,7 @@ export const SizesAndShapes = meta.story({
                 </div>
               </div>
             ))}
-          </div>
+          </Grid>
         </div>
 
         <div className="border-line border-t pt-6">
@@ -406,7 +429,11 @@ export const SizesAndShapes = meta.story({
           >
             Shapes (md height)
           </Typography>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+          <Grid
+            cols="none"
+            gap="none"
+            className="grid-cols-1 gap-5 sm:grid-cols-3"
+          >
             {SHAPES.map(({ shape, hint }) => (
               <div key={shape} className="flex flex-col gap-2">
                 <InputGroup shape={shape}>
@@ -434,7 +461,7 @@ export const SizesAndShapes = meta.story({
                 </div>
               </div>
             ))}
-          </div>
+          </Grid>
         </div>
       </div>
     </Stage>

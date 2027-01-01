@@ -24,7 +24,10 @@ import { Badge } from "#components/primitives/badge";
 import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const SIZES: ReadonlyArray<SheetSize> = ["sm", "md", "lg", "xl", "full"];
 const VARIANTS: ReadonlyArray<SheetVariant> = ["default", "tinted"];
@@ -99,7 +102,11 @@ export const Playground = meta.story({
             </SheetDescription>
           </SheetHeader>
           <SheetBody>
-            <div className="bg-dialog-inset border-line grid gap-2 rounded-xl border p-4">
+            <Grid
+              cols="none"
+              gap="sm"
+              className="bg-dialog-inset border-line rounded-xl border p-4"
+            >
               <div className="flex items-center justify-between">
                 <Typography variant="label" color="heading">
                   Status
@@ -112,7 +119,7 @@ export const Playground = meta.story({
                 Scrollable body content sits cleanly between the header and
                 footer regions.
               </Typography>
-            </div>
+            </Grid>
           </SheetBody>
           <SheetFooter>
             <SheetClose asChild>
@@ -170,7 +177,11 @@ export const Sides = meta.story({
                       <SheetDescription>{item.summary}</SheetDescription>
                     </SheetHeader>
                     <SheetBody>
-                      <div className="bg-dialog-inset border-line grid gap-2 rounded-xl border p-4">
+                      <Grid
+                        cols="none"
+                        gap="sm"
+                        className="bg-dialog-inset border-line rounded-xl border p-4"
+                      >
                         <Typography variant="label" color="heading">
                           Overview
                         </Typography>
@@ -178,7 +189,7 @@ export const Sides = meta.story({
                           Structured content keeps headers, scrollable details,
                           and actions clearly separated on every edge.
                         </Typography>
-                      </div>
+                      </Grid>
                     </SheetBody>
                     <SheetFooter>
                       <SheetClose asChild>
@@ -255,7 +266,7 @@ export const Variants = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-6">
+      <Grid cols="none" gap="lg">
         {VARIANTS.map((variant) => (
           <Section
             key={variant}
@@ -307,7 +318,7 @@ export const Variants = meta.story({
             </div>
           </Section>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });

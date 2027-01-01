@@ -24,7 +24,10 @@ import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS: ReadonlyArray<TooltipVariant> = [
   "default",
@@ -326,10 +329,14 @@ export const DirectionsAndArrows = meta.story({
       height="fit"
     >
       <TooltipProvider delayDuration={50}>
-        <div className="grid gap-8">
+        <Grid cols="none" gap="xl">
           <Section title="Four-axis placement hub">
             <div className="bg-section border-line flex items-center justify-center rounded-2xl border px-6 py-12">
-              <div className="grid w-full max-w-xl grid-cols-3 items-center justify-items-center gap-6">
+              <Grid
+                cols="none"
+                gap="lg"
+                className="max-w-xl grid-cols-3 items-center justify-items-center"
+              >
                 <div />
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -424,7 +431,7 @@ export const DirectionsAndArrows = meta.story({
                   </TooltipContent>
                 </Tooltip>
                 <div />
-              </div>
+              </Grid>
             </div>
           </Section>
 
@@ -435,7 +442,7 @@ export const DirectionsAndArrows = meta.story({
                   key={item.arrow}
                   className="bg-section border-line flex flex-col justify-between gap-4 rounded-xl border p-4"
                 >
-                  <div className="grid gap-1">
+                  <Grid cols="none" gap="xs">
                     <div className="flex items-center justify-between gap-2">
                       <Typography variant="label" color="heading">
                         {item.label}
@@ -450,7 +457,7 @@ export const DirectionsAndArrows = meta.story({
                     >
                       {item.note}
                     </Typography>
-                  </div>
+                  </Grid>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button variant="outline" size="sm" className="w-full">
@@ -469,7 +476,7 @@ export const DirectionsAndArrows = meta.story({
               ))}
             </Matrix>
           </Section>
-        </div>
+        </Grid>
       </TooltipProvider>
     </Stage>
   ),
@@ -489,11 +496,11 @@ export const SurfaceAndTintMatrix = meta.story({
       height="fit"
     >
       <TooltipProvider delayDuration={50}>
-        <div className="grid gap-8">
+        <Grid cols="none" gap="xl">
           <Section title="Neutral baselines">
             <Matrix columns={2}>
               <div className="bg-section border-line flex items-center justify-between gap-4 rounded-xl border p-5">
-                <div className="grid gap-1">
+                <Grid cols="none" gap="xs">
                   <Typography variant="label" color="heading">
                     Default
                   </Typography>
@@ -503,7 +510,7 @@ export const SurfaceAndTintMatrix = meta.story({
                   >
                     Uses the shared tooltip surface token and hairline border.
                   </Typography>
-                </div>
+                </Grid>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button variant="secondary" size="sm">
@@ -516,7 +523,7 @@ export const SurfaceAndTintMatrix = meta.story({
                 </Tooltip>
               </div>
               <div className="bg-section border-line flex items-center justify-between gap-4 rounded-xl border p-5">
-                <div className="grid gap-1">
+                <Grid cols="none" gap="xs">
                   <Typography variant="label" color="heading">
                     Surface
                   </Typography>
@@ -526,7 +533,7 @@ export const SurfaceAndTintMatrix = meta.story({
                   >
                     Matches elevated popover cards for rich contextual hints.
                   </Typography>
-                </div>
+                </Grid>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button variant="outline" size="sm">
@@ -542,13 +549,13 @@ export const SurfaceAndTintMatrix = meta.story({
           </Section>
 
           <Section title="Semantic tones (surface vs tint)">
-            <div className="grid gap-3">
+            <Grid cols="none" gap="none" className="gap-3">
               {COLOR_ROWS.map((row) => (
                 <div
                   key={row.variant}
                   className="bg-section border-line flex flex-col justify-between gap-4 rounded-xl border p-4 sm:flex-row sm:items-center"
                 >
-                  <div className="grid gap-1">
+                  <Grid cols="none" gap="xs">
                     <div className="flex items-center gap-2">
                       <div
                         className={cn(
@@ -569,7 +576,7 @@ export const SurfaceAndTintMatrix = meta.story({
                     >
                       {row.summary}
                     </Typography>
-                  </div>
+                  </Grid>
                   <div className="flex shrink-0 items-center gap-2.5">
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -602,9 +609,9 @@ export const SurfaceAndTintMatrix = meta.story({
                   </div>
                 </div>
               ))}
-            </div>
+            </Grid>
           </Section>
-        </div>
+        </Grid>
       </TooltipProvider>
     </Stage>
   ),

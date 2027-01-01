@@ -3,7 +3,10 @@ import { Badge } from "#components/primitives/badge";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const PRESET_ENTRIES = Object.entries(ASPECT_RATIO_PRESETS);
 
@@ -69,7 +72,11 @@ export const Presets = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <Grid
+        cols="none"
+        gap="none"
+        className="mx-auto max-w-5xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {PRESET_ENTRIES.map(([name, ratio]) => (
           <div
             key={name}
@@ -98,7 +105,7 @@ export const Presets = meta.story({
             </Typography>
           </div>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });

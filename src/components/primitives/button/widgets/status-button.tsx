@@ -14,6 +14,8 @@ import { BUTTON_ACTIVE_DISABLED_CLASSES } from "../button.variants";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
+const MotionTypography = motion.create(Typography);
+
 export type StatusButtonState = StatusSpinnerState | "idle";
 
 export interface StatusButtonProps extends Omit<ButtonProps, "asChild"> {
@@ -314,7 +316,9 @@ export function StatusButton({
         {...props}
       >
         <AnimatePresence mode="wait" initial={false}>
-          <motion.span
+          <MotionTypography
+            as="span"
+            variant="unstyled"
             key={String(internalStatus)}
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 2 }}
             animate={{ opacity: 1, y: 0 }}
@@ -323,7 +327,7 @@ export function StatusButton({
             className="inline-flex items-center"
           >
             {renderedContent}
-          </motion.span>
+          </MotionTypography>
         </AnimatePresence>
       </Button>
     </div>

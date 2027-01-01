@@ -3,7 +3,10 @@ import { Badge } from "#components/primitives/badge";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS: ReadonlyArray<UploadVariant> = [
   "dropzone",
@@ -90,7 +93,11 @@ export const Variants = meta.story({
         </div>
 
         <div className="divide-line divide-y">
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -118,9 +125,13 @@ export const Variants = meta.story({
                 hint="Max 10 MB"
               />
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -148,9 +159,13 @@ export const Variants = meta.story({
                 hint="PDF, PNG"
               />
             </div>
-          </div>
+          </Grid>
 
-          <div className="grid grid-cols-1 items-center gap-3 px-5 py-4 md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="grid-cols-1 items-center gap-3 px-5 py-4 md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -178,9 +193,13 @@ export const Variants = meta.story({
                 className="w-auto"
               />
             </div>
-          </div>
+          </Grid>
 
-          <div className="grid grid-cols-1 items-center gap-3 px-5 py-4 md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="grid-cols-1 items-center gap-3 px-5 py-4 md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -209,9 +228,13 @@ export const Variants = meta.story({
                 onRemovePhoto={() => {}}
               />
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -259,7 +282,7 @@ export const Variants = meta.story({
                 ]}
               />
             </div>
-          </div>
+          </Grid>
         </div>
       </div>
     </Stage>
@@ -315,7 +338,7 @@ export const ShapesAndStates = meta.story({
           </div>
         </div>
 
-        <div className="border-line grid grid-cols-1 gap-5 border-t pt-6 sm:grid-cols-2">
+        <Grid cols={2} gap="none" className="border-line gap-5 border-t pt-6">
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <Typography
@@ -354,7 +377,7 @@ export const ShapesAndStates = meta.story({
               hint="Read-only workspace"
             />
           </div>
-        </div>
+        </Grid>
       </div>
     </Stage>
   ),

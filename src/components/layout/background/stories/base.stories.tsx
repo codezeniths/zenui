@@ -3,7 +3,10 @@ import { Badge } from "#components/primitives/badge";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const LAYER_PAIRS: ReadonlyArray<{
   layer: string;
@@ -144,7 +147,7 @@ export const SurfaceVariants = meta.story({
                   {tokens}
                 </Typography>
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Grid cols={2} gap="none" className="gap-3">
                 <Background
                   variant={surface}
                   className="border-line flex h-20 items-center justify-center rounded-lg border"
@@ -161,7 +164,7 @@ export const SurfaceVariants = meta.story({
                     {inset}
                   </Typography>
                 </Background>
-              </div>
+              </Grid>
             </div>
           ))}
         </div>
@@ -177,7 +180,7 @@ export const SurfaceVariants = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Grid cols={3} gap="md">
           <Background
             variant="glass"
             className="border-line flex h-24 items-center justify-center rounded-xl border"
@@ -203,7 +206,7 @@ export const SurfaceVariants = meta.story({
               card + vignette
             </Typography>
           </Background>
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),

@@ -285,86 +285,88 @@ function Segment({
       onPointerLeave={(event) => onHover(event, false)}
       style={{ transform, opacity }}
     >
-      <a
-        aria-current={current ? "page" : undefined}
-        className={cn(
-          "group/seg relative flex h-9 items-center gap-2 rounded-xl px-4 font-sans text-xs font-medium whitespace-nowrap no-underline transition-colors duration-150 select-none",
-          reduceMotion && "transition-none",
-          SURFACE,
-          FOCUS_RING,
-          highlighted
-            ? "text-popover-foreground font-semibold"
-            : "text-popover-foreground-muted hover:text-popover-foreground",
-        )}
-        draggable={false}
-        href={sanitizeHref(href)}
-        tabIndex={hidden ? -1 : 0}
-        onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
-          onSelect();
-          if (isHash) {
-            followHash(event, href, reduceMotion);
-          }
-        }}
-        onDragStart={(event: React.MouseEvent) => event.preventDefault()}
-        onFocus={onFocus}
-        onKeyDown={onKeyDown}
-        ref={linkRef}
-      >
-        {prevX ? (
-          <motion.div
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-y-0 -left-px w-3 origin-left",
-              SURFACE,
-            )}
-            style={{ transform: leftCap }}
-          />
-        ) : null}
-        {nextX ? (
-          <motion.div
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-y-0 -right-px w-3 origin-right",
-              SURFACE,
-            )}
-            style={{ transform: rightCap }}
-          />
-        ) : null}
-        <div
-          aria-hidden="true"
+      <Typography asChild variant="unstyled">
+        <a
+          aria-current={current ? "page" : undefined}
           className={cn(
-            "pointer-events-none absolute inset-1 rounded-lg transition-colors duration-150",
+            "group/seg relative flex h-9 items-center gap-2 rounded-xl px-4 font-sans text-xs font-medium whitespace-nowrap no-underline transition-colors duration-150 select-none",
             reduceMotion && "transition-none",
+            SURFACE,
+            FOCUS_RING,
             highlighted
-              ? "bg-primary-subtle"
-              : "group-hover/seg:bg-highlight bg-transparent",
+              ? "text-popover-foreground font-semibold"
+              : "text-popover-foreground-muted hover:text-popover-foreground",
           )}
-        />
-        {icon && (
+          draggable={false}
+          href={sanitizeHref(href)}
+          tabIndex={hidden ? -1 : 0}
+          onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+            onSelect();
+            if (isHash) {
+              followHash(event, href, reduceMotion);
+            }
+          }}
+          onDragStart={(event: React.MouseEvent) => event.preventDefault()}
+          onFocus={onFocus}
+          onKeyDown={onKeyDown}
+          ref={linkRef}
+        >
+          {prevX ? (
+            <motion.div
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-y-0 -left-px w-3 origin-left",
+                SURFACE,
+              )}
+              style={{ transform: leftCap }}
+            />
+          ) : null}
+          {nextX ? (
+            <motion.div
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-y-0 -right-px w-3 origin-right",
+                SURFACE,
+              )}
+              style={{ transform: rightCap }}
+            />
+          ) : null}
           <div
             aria-hidden="true"
-            className="text-primary z-raised relative size-3.5 shrink-0"
-          >
-            {icon}
-          </div>
-        )}
-        <Typography
-          as="span"
-          variant="text"
-          color="inherit"
-          className="z-raised relative"
-        >
-          {name}
-        </Typography>
-        <div
-          aria-hidden="true"
-          className={cn(
-            "bg-primary z-raised absolute bottom-1.5 left-1/2 h-0.5 w-3 -translate-x-1/2 rounded-full transition-transform duration-200 ease-out motion-reduce:transition-none",
-            reduceMotion && "transition-none",
-            highlighted ? "scale-x-100" : "scale-x-0",
+            className={cn(
+              "pointer-events-none absolute inset-1 rounded-lg transition-colors duration-150",
+              reduceMotion && "transition-none",
+              highlighted
+                ? "bg-primary-subtle"
+                : "group-hover/seg:bg-highlight bg-transparent",
+            )}
+          />
+          {icon && (
+            <div
+              aria-hidden="true"
+              className="text-primary z-raised relative size-3.5 shrink-0"
+            >
+              {icon}
+            </div>
           )}
-        />
-      </a>
+          <Typography
+            as="span"
+            variant="text"
+            color="inherit"
+            className="z-raised relative"
+          >
+            {name}
+          </Typography>
+          <div
+            aria-hidden="true"
+            className={cn(
+              "bg-primary z-raised absolute bottom-1.5 left-1/2 h-0.5 w-3 -translate-x-1/2 rounded-full transition-transform duration-200 ease-out motion-reduce:transition-none",
+              reduceMotion && "transition-none",
+              highlighted ? "scale-x-100" : "scale-x-0",
+            )}
+          />
+        </a>
+      </Typography>
     </motion.div>
   );
 }

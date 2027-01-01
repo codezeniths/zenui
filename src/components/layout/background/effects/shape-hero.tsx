@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 
 import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 import { Button } from "#components/primitives/button";
+import { Container } from "#components/layout/container";
 import { Typography } from "#components/primitives/typography";
 
 import { useReducedMotion } from "./_shared/use-reduced-motion";
@@ -704,7 +705,12 @@ export function ShapeHero({
         ))}
       </div>
 
-      <div className="pointer-events-none relative flex max-w-2xl flex-col items-center text-center">
+      <Container
+        size="2xl"
+        gutter="none"
+        containerQuery={false}
+        className="pointer-events-none flex flex-col items-center text-center"
+      >
         {eyebrow ? (
           <div className="pointer-events-auto mb-6">{eyebrow}</div>
         ) : null}
@@ -728,7 +734,7 @@ export function ShapeHero({
             {actions}
           </div>
         ) : null}
-      </div>
+      </Container>
     </section>
   );
 }

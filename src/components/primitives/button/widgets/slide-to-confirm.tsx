@@ -24,6 +24,7 @@ import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
 const MotionButton = motion.create(Button);
+const MotionTypography = motion.create(Typography);
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
@@ -339,7 +340,9 @@ export function SlideToConfirm({
           style={{ clipPath: fillClip, opacity: fillOpacity }}
         >
           <AnimatePresence initial={false} mode="popLayout">
-            <motion.span
+            <MotionTypography
+              as="span"
+              variant="unstyled"
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               className={cn(
                 "absolute inset-0 flex items-center justify-center gap-2 text-xs font-medium whitespace-nowrap",
@@ -360,7 +363,7 @@ export function SlideToConfirm({
               }
             >
               {stageLabel}
-            </motion.span>
+            </MotionTypography>
           </AnimatePresence>
         </motion.div>
 

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
 import { Button } from "#components/primitives/button";
+import { Container } from "#components/layout/container";
 import { Typography } from "#components/primitives/typography";
 
 import { useReducedMotion } from "./_shared/use-reduced-motion";
@@ -1042,7 +1043,12 @@ export function InkBackground({
 
 function DefaultContent() {
   return (
-    <div className="flex max-w-md flex-col items-center gap-6 text-center">
+    <Container
+      size="md"
+      gutter="none"
+      containerQuery={false}
+      className="flex flex-col items-center gap-6 text-center"
+    >
       <Typography
         as="p"
         variant="paragraph"
@@ -1059,7 +1065,7 @@ function DefaultContent() {
           <a href="#tour">See how it works</a>
         </Button>
       </div>
-    </div>
+    </Container>
   );
 }
 

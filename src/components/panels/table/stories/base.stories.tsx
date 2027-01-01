@@ -14,7 +14,10 @@ import { Badge } from "#components/primitives/badge";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS: ReadonlyArray<NonNullable<TableVariantProps["variant"]>> = [
   "default",
@@ -125,7 +128,11 @@ export const Variants = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 md:grid-cols-2">
+      <Grid
+        cols="none"
+        gap="lg"
+        className="mx-auto max-w-5xl grid-cols-1 md:grid-cols-2"
+      >
         {VARIANTS.map((variant) => (
           <div key={variant} className="flex flex-col gap-2">
             <Typography
@@ -168,7 +175,7 @@ export const Variants = meta.story({
             </TableContainer>
           </div>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });

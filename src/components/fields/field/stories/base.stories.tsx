@@ -32,7 +32,10 @@ import { Stage } from "../../../../storybook/kit";
 import { Switch } from "#components/controls/switch";
 import { Textarea } from "#components/fields/textarea";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const meta = preview.meta({
   ...title("fields", "field", "Base"),
@@ -121,7 +124,11 @@ export const PartsAndUtilities = meta.story({
         </div>
 
         <div className="divide-line divide-y">
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -147,9 +154,13 @@ export const PartsAndUtilities = meta.story({
                 <FieldLabel>Workspace name</FieldLabel>
               </Field>
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -177,9 +188,13 @@ export const PartsAndUtilities = meta.story({
                 </FieldDescription>
               </Field>
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -211,9 +226,13 @@ export const PartsAndUtilities = meta.story({
                 />
               </Field>
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -240,9 +259,13 @@ export const PartsAndUtilities = meta.story({
               </Typography>
               <FieldRequiredIndicator />
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-5 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-5 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -275,7 +298,7 @@ export const PartsAndUtilities = meta.story({
                 </FloatingField>
               </Field>
             </div>
-          </div>
+          </Grid>
         </div>
       </div>
     </Stage>
@@ -295,7 +318,11 @@ export const OrientationsAndStates = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-6 md:grid-cols-2">
+      <Grid
+        cols="none"
+        gap="lg"
+        className="mx-auto max-w-3xl grid-cols-1 md:grid-cols-2"
+      >
         <div className="border-line bg-section flex flex-col gap-3 rounded-xl border p-5">
           <div className="flex items-center justify-end">
             <Badge variant="tint" color="destructive" size="xs">
@@ -350,7 +377,7 @@ export const OrientationsAndStates = meta.story({
             </Field>
           </FieldGroup>
         </div>
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -377,7 +404,11 @@ export const CompatibleControls = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-6 md:grid-cols-2">
+      <Grid
+        cols="none"
+        gap="lg"
+        className="mx-auto max-w-3xl grid-cols-1 md:grid-cols-2"
+      >
         <Field id="fc-phone" required>
           <FloatingField label="Phone number">
             <PhoneInput id="fc-phone" placeholder="Phone number" />
@@ -447,7 +478,7 @@ export const CompatibleControls = meta.story({
             <FieldLabel>Accept workspace policy</FieldLabel>
           </Field>
         </div>
-      </div>
+      </Grid>
     </Stage>
   ),
 });

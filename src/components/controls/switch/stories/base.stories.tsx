@@ -6,7 +6,10 @@ import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { Switch } from "../index";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const SWITCH_COLORS = [
   "primary",
@@ -179,9 +182,11 @@ export const Variants = meta.story({
               ),
             },
           ].map((row) => (
-            <div
+            <Grid
+              cols="none"
+              gap="none"
               key={row.label}
-              className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+              className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
             >
               <div className="flex flex-col gap-0.5 md:col-span-3">
                 <Typography
@@ -206,7 +211,7 @@ export const Variants = meta.story({
               <div className="flex items-center gap-4 md:col-span-5">
                 {row.node}
               </div>
-            </div>
+            </Grid>
           ))}
         </div>
       </div>
@@ -339,7 +344,11 @@ export const Colors = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="border-line bg-card mx-auto grid w-full max-w-5xl grid-cols-1 gap-3 rounded-xl border p-6 sm:grid-cols-2 lg:grid-cols-3">
+      <Grid
+        cols="none"
+        gap="none"
+        className="border-line bg-card mx-auto max-w-5xl grid-cols-1 gap-3 rounded-xl border p-6 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {SWITCH_COLORS.map((color) => (
           <div
             key={color}
@@ -359,7 +368,7 @@ export const Colors = meta.story({
             </div>
           </div>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });

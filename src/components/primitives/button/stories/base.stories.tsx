@@ -17,7 +17,10 @@ import preview from "#.storybook/preview";
 import { Spinner } from "#components/feedback/spinner";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANT_GROUPS: ReadonlyArray<{
   group: string;
@@ -276,9 +279,11 @@ export const Variants = meta.story({
               </div>
               <div className="divide-line divide-y">
                 {items.map(({ variant, label, usage, actionLabel }) => (
-                  <div
+                  <Grid
+                    cols="none"
+                    gap="md"
                     key={variant}
-                    className="hover:bg-highlight grid items-center gap-4 px-6 py-3.5 transition-colors"
+                    className="hover:bg-highlight items-center px-6 py-3.5 transition-colors"
                     style={gridStyle}
                   >
                     <div className="flex flex-col gap-0.5">
@@ -306,7 +311,7 @@ export const Variants = meta.story({
                         {actionLabel}
                       </Button>
                     </div>
-                  </div>
+                  </Grid>
                 ))}
               </div>
             </div>
@@ -341,8 +346,10 @@ export const StatusColors = meta.story({
       >
         <div className="border-line bg-card mx-auto w-full max-w-4xl overflow-x-auto rounded-xl border">
           <div className="min-w-max">
-            <div
-              className="border-line bg-section grid items-center gap-4 border-b px-6 py-3.5"
+            <Grid
+              cols="none"
+              gap="md"
+              className="border-line bg-section items-center border-b px-6 py-3.5"
               style={gridStyle}
             >
               <div className="flex flex-col gap-0.5">
@@ -379,13 +386,15 @@ export const StatusColors = meta.story({
                   </Typography>
                 </div>
               ))}
-            </div>
+            </Grid>
 
             <div className="divide-line divide-y">
               {STATUS_ROWS.map((row) => (
-                <div
+                <Grid
+                  cols="none"
+                  gap="md"
                   key={row.label}
-                  className="hover:bg-highlight grid items-center gap-4 px-6 py-4 transition-colors"
+                  className="hover:bg-highlight items-center px-6 py-4 transition-colors"
                   style={gridStyle}
                 >
                   <div className="flex items-center gap-2.5">
@@ -418,7 +427,7 @@ export const StatusColors = meta.story({
                       {row.label}
                     </Button>
                   </div>
-                </div>
+                </Grid>
               ))}
             </div>
           </div>

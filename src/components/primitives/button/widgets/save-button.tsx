@@ -17,6 +17,7 @@ import { Input } from "#components/fields/input";
 import { Typography } from "#components/primitives/typography";
 
 const MotionButton = motion.create(Button);
+const MotionTypography = motion.create(Typography);
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const STRIP_FOR = 4000;
@@ -304,7 +305,9 @@ export function SaveButton({
           <Ribbon reduceMotion={reduceMotion} saved={saved} />
           <div className="relative inline-flex overflow-hidden">
             <AnimatePresence initial={false} mode="popLayout">
-              <motion.span
+              <MotionTypography
+                as="span"
+                variant="unstyled"
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: saved ? -14 : 14, opacity: 0 }}
                 initial={
@@ -316,7 +319,7 @@ export function SaveButton({
                 transition={swap}
               >
                 {saved ? savedLabel : label}
-              </motion.span>
+              </MotionTypography>
             </AnimatePresence>
           </div>
         </Button>
@@ -388,7 +391,9 @@ export function SaveButton({
                             </Typography>
                             <div className="relative inline-flex">
                               <AnimatePresence initial={false} mode="popLayout">
-                                <motion.span
+                                <MotionTypography
+                                  as="span"
+                                  variant="unstyled"
                                   animate={{ y: 0, opacity: 1 }}
                                   className="text-foreground font-medium"
                                   exit={{ y: -10, opacity: 0 }}
@@ -401,7 +406,7 @@ export function SaveButton({
                                   transition={swap}
                                 >
                                   {current.name}
-                                </motion.span>
+                                </MotionTypography>
                               </AnimatePresence>
                             </div>
                           </div>

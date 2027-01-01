@@ -15,7 +15,10 @@ import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const COLOR_ROWS: ReadonlyArray<{
   tone: ProgressColor;
@@ -292,7 +295,11 @@ export const Colors = meta.story({
       height="fit"
     >
       <div className="border-line bg-card mx-auto w-full max-w-5xl overflow-hidden rounded-xl border">
-        <div className="border-line bg-section grid grid-cols-1 gap-2 border-b px-5 py-3.5 md:grid-cols-12 md:items-center md:gap-4 md:px-6">
+        <Grid
+          cols="none"
+          gap="none"
+          className="border-line bg-section grid-cols-1 gap-2 border-b px-5 py-3.5 md:grid-cols-12 md:items-center md:gap-4 md:px-6"
+        >
           <div className="md:col-span-3">
             <Typography
               as="span"
@@ -321,13 +328,15 @@ export const Colors = meta.story({
               </Typography>
             </div>
           ))}
-        </div>
+        </Grid>
 
         <div className="divide-line divide-y">
           {COLOR_ROWS.map((row) => (
-            <div
+            <Grid
+              cols="none"
+              gap="md"
               key={row.tone}
-              className="hover:bg-highlight grid grid-cols-1 gap-4 px-5 py-4 transition-colors md:grid-cols-12 md:items-center md:px-6"
+              className="hover:bg-highlight grid-cols-1 px-5 py-4 transition-colors md:grid-cols-12 md:items-center md:px-6"
             >
               <div className="flex min-w-0 flex-col gap-1 md:col-span-3">
                 <div className="flex items-center gap-2.5">
@@ -397,7 +406,7 @@ export const Colors = meta.story({
                   aria-label={`${row.label} gradient progress`}
                 />
               </div>
-            </div>
+            </Grid>
           ))}
         </div>
       </div>
@@ -421,9 +430,11 @@ export const SizesAndTracks = meta.story({
       >
         <div className="border-line bg-card divide-line divide-y rounded-xl border px-6">
           {SIZES.map(({ size, px }) => (
-            <div
+            <Grid
+              cols="none"
+              gap="none"
               key={size}
-              className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
+              className="grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
             >
               <div className="flex items-baseline gap-2 sm:col-span-3">
                 <Typography
@@ -448,7 +459,7 @@ export const SizesAndTracks = meta.story({
                   aria-label={`${size} progress`}
                 />
               </div>
-            </div>
+            </Grid>
           ))}
         </div>
       </Stage>
@@ -463,7 +474,7 @@ export const SizesAndTracks = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Grid cols={3} gap="md">
           {TRACKS.map(({ track, label, hint }) => (
             <Card key={track} variant="default" className="h-full">
               <CardContent className="flex flex-col gap-4 py-5">
@@ -490,7 +501,7 @@ export const SizesAndTracks = meta.story({
               </CardContent>
             </Card>
           ))}
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),
@@ -509,7 +520,7 @@ export const Indeterminate = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+      <Grid cols={3} gap="md" className="mx-auto max-w-5xl">
         {VARIANTS.map((variant, idx) => {
           const tones: ReadonlyArray<ProgressColor> = [
             "primary",
@@ -544,7 +555,7 @@ export const Indeterminate = meta.story({
             </Card>
           );
         })}
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -565,9 +576,11 @@ export const States = meta.story({
       >
         <div className="border-line bg-card divide-line divide-y rounded-xl border px-6">
           {STATE_STEPS.map((step) => (
-            <div
+            <Grid
+              cols="none"
+              gap="none"
               key={step.label}
-              className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
+              className="grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
             >
               <div className="flex flex-col gap-0.5 sm:col-span-4">
                 <Typography
@@ -593,7 +606,7 @@ export const States = meta.story({
                   aria-label={`${step.label} progress`}
                 />
               </div>
-            </div>
+            </Grid>
           ))}
         </div>
       </Stage>
@@ -608,7 +621,7 @@ export const States = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Grid cols="none" gap="md" className="grid-cols-1 md:grid-cols-2">
           <Card variant="section" className="h-full">
             <CardHeader className="pb-2">
               <CardTitle
@@ -674,7 +687,7 @@ export const States = meta.story({
               />
             </CardContent>
           </Card>
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),

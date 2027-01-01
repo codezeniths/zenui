@@ -16,7 +16,10 @@ import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 interface VariantInfo {
   variant: NavigationProgressBarVariant;
@@ -374,7 +377,11 @@ export const Variants = meta.story({
       height="fit"
     >
       <div className="border-line bg-card mx-auto w-full max-w-5xl overflow-hidden rounded-xl border">
-        <div className="border-line bg-section grid grid-cols-1 gap-2 border-b px-5 py-3.5 sm:grid-cols-12 sm:items-center sm:gap-4 sm:px-6">
+        <Grid
+          cols="none"
+          gap="none"
+          className="border-line bg-section grid-cols-1 gap-2 border-b px-5 py-3.5 sm:grid-cols-12 sm:items-center sm:gap-4 sm:px-6"
+        >
           <div className="sm:col-span-4">
             <Typography
               as="span"
@@ -399,13 +406,15 @@ export const Variants = meta.story({
               Glow
             </Typography>
           </div>
-        </div>
+        </Grid>
 
         <div className="divide-line divide-y">
           {VARIANT_ITEMS.map(({ variant, label, stops, group }) => (
-            <div
+            <Grid
+              cols="none"
+              gap="md"
               key={variant}
-              className="hover:bg-highlight grid grid-cols-1 gap-4 px-5 py-4 transition-colors sm:grid-cols-12 sm:items-center sm:px-6"
+              className="hover:bg-highlight grid-cols-1 px-5 py-4 transition-colors sm:grid-cols-12 sm:items-center sm:px-6"
             >
               <div className="flex min-w-0 flex-col gap-0.5 sm:col-span-4">
                 <div className="flex items-center gap-2">
@@ -480,7 +489,7 @@ export const Variants = meta.story({
                   </Typography>
                 </div>
               </div>
-            </div>
+            </Grid>
           ))}
         </div>
       </div>
@@ -503,9 +512,11 @@ export const Heights = meta.story({
     >
       <div className="border-line bg-card divide-line mx-auto w-full max-w-4xl divide-y overflow-hidden rounded-xl border">
         {HEIGHTS.map(({ height, label, px }) => (
-          <div
+          <Grid
+            cols="none"
+            gap="md"
             key={height}
-            className="grid grid-cols-1 gap-4 px-6 py-5 sm:grid-cols-12 sm:items-center"
+            className="grid-cols-1 px-6 py-5 sm:grid-cols-12 sm:items-center"
           >
             <div className="flex flex-col gap-0.5 sm:col-span-4">
               <Typography
@@ -559,7 +570,7 @@ export const Heights = meta.story({
                 </Typography>
               </div>
             </div>
-          </div>
+          </Grid>
         ))}
       </div>
     </Stage>

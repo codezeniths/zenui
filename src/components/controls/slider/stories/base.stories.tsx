@@ -6,7 +6,10 @@ import preview from "#.storybook/preview";
 import { Slider } from "../index";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const meta = preview.meta({
   ...title("controls", "slider", "Base"),
@@ -33,7 +36,7 @@ export default meta;
 function ControlledReadout() {
   const [value, setValue] = useState([60]);
   return (
-    <div className="grid w-full gap-2">
+    <Grid cols="none" gap="sm">
       <div className="flex items-center justify-between">
         <Label>Volume</Label>
         <Typography variant="data" color="primary-ink">
@@ -46,7 +49,7 @@ function ControlledReadout() {
         max={100}
         aria-label="Volume"
       />
-    </div>
+    </Grid>
   );
 }
 
@@ -110,7 +113,11 @@ export const Configurations = meta.story({
         </div>
 
         <div className="divide-line divide-y">
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -134,9 +141,13 @@ export const Configurations = meta.story({
             <div className="min-w-0 md:col-span-5">
               <Slider defaultValue={[40]} aria-label="Single value" />
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -160,9 +171,13 @@ export const Configurations = meta.story({
             <div className="min-w-0 md:col-span-5">
               <Slider defaultValue={[25, 75]} aria-label="Price range" />
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-6 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-6 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -195,9 +210,13 @@ export const Configurations = meta.story({
                 aria-label="Marked slider"
               />
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-5 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-5 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -221,7 +240,7 @@ export const Configurations = meta.story({
             <div className="min-w-0 md:col-span-5">
               <ControlledReadout />
             </div>
-          </div>
+          </Grid>
         </div>
       </div>
     </Stage>

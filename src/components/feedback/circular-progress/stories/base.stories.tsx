@@ -22,7 +22,10 @@ import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const COLOR_ROWS: ReadonlyArray<{
   tone: CircularProgressColor;
@@ -286,7 +289,11 @@ export const Colors = meta.story({
       height="fit"
     >
       <div className="border-line bg-card mx-auto w-full max-w-5xl overflow-hidden rounded-xl border">
-        <div className="border-line bg-section grid grid-cols-5 items-center gap-3 border-b px-5 py-3.5 sm:gap-4 sm:px-6">
+        <Grid
+          cols="none"
+          gap="none"
+          className="border-line bg-section grid-cols-5 items-center gap-3 border-b px-5 py-3.5 sm:gap-4 sm:px-6"
+        >
           <div className="col-span-2 flex min-w-0 flex-col gap-0.5">
             <Typography
               as="span"
@@ -324,13 +331,15 @@ export const Colors = meta.story({
               </Typography>
             </div>
           ))}
-        </div>
+        </Grid>
 
         <div className="divide-line divide-y">
           {COLOR_ROWS.map((row) => (
-            <div
+            <Grid
+              cols="none"
+              gap="none"
               key={row.tone}
-              className="hover:bg-highlight grid grid-cols-5 items-center gap-3 px-5 py-4 transition-colors sm:gap-4 sm:px-6"
+              className="hover:bg-highlight grid-cols-5 items-center gap-3 px-5 py-4 transition-colors sm:gap-4 sm:px-6"
             >
               <div className="col-span-2 flex min-w-0 flex-col gap-1">
                 <div className="flex items-center gap-2.5">
@@ -380,7 +389,7 @@ export const Colors = meta.story({
                   aria-label={`${row.label} gradient progress`}
                 />
               </div>
-            </div>
+            </Grid>
           ))}
         </div>
       </div>
@@ -451,7 +460,7 @@ export const Indeterminate = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Grid cols="none" gap="md" className="grid-cols-1 sm:grid-cols-3">
           {VARIANTS.map((variant) => (
             <Card key={variant} variant="elevated" className="h-full">
               <CardContent className="flex flex-col items-center justify-center gap-4 py-8">
@@ -479,7 +488,7 @@ export const Indeterminate = meta.story({
               </CardContent>
             </Card>
           ))}
-        </div>
+        </Grid>
       </Stage>
 
       <Stage
@@ -518,7 +527,7 @@ export const Indeterminate = meta.story({
             })}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Grid cols="none" gap="md" className="grid-cols-1 sm:grid-cols-3">
             <div className="border-line bg-section flex items-center gap-4 rounded-xl border p-5">
               <CircularProgress
                 indeterminate
@@ -602,7 +611,7 @@ export const Indeterminate = meta.story({
                 </Typography>
               </div>
             </div>
-          </div>
+          </Grid>
         </div>
       </Stage>
     </div>
@@ -623,7 +632,11 @@ export const States = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Grid
+          cols="none"
+          gap="md"
+          className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-5"
+        >
           {STATE_STEPS.map((step) => (
             <Card key={step.label} variant="default" className="h-full">
               <CardContent className="flex flex-col items-center justify-center gap-4 px-4 py-6 text-center">
@@ -651,7 +664,7 @@ export const States = meta.story({
               </CardContent>
             </Card>
           ))}
-        </div>
+        </Grid>
       </Stage>
 
       <Stage
@@ -664,7 +677,7 @@ export const States = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Grid cols="none" gap="md" className="grid-cols-1 md:grid-cols-2">
           <Card variant="section" className="h-full">
             <CardHeader className="pb-3">
               <CardTitle
@@ -769,7 +782,7 @@ export const States = meta.story({
               ))}
             </CardContent>
           </Card>
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),

@@ -3,7 +3,10 @@ import preview from "#.storybook/preview";
 import { SignaturePad } from "../index";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS = ["default", "surface", "subtle", "glass", "outline"] as const;
 const SIZES = [
@@ -80,7 +83,11 @@ export const Variants = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-5 md:grid-cols-2">
+      <Grid
+        cols="none"
+        gap="none"
+        className="mx-auto max-w-4xl grid-cols-1 gap-5 md:grid-cols-2"
+      >
         {VARIANTS.map((variant) => (
           <div key={variant} className="flex flex-col gap-1.5">
             <SignaturePad
@@ -115,7 +122,7 @@ export const Variants = meta.story({
             canvas.
           </Typography>
         </div>
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -134,7 +141,7 @@ export const SizesAndRadii = meta.story({
       height="fit"
     >
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <Grid cols={3} gap="none" className="gap-5">
           {SIZES.map(({ size, px }) => (
             <div key={size} className="flex flex-col gap-1.5">
               <SignaturePad
@@ -158,9 +165,9 @@ export const SizesAndRadii = meta.story({
               </div>
             </div>
           ))}
-        </div>
+        </Grid>
 
-        <div className="border-line grid grid-cols-1 gap-5 border-t pt-6 sm:grid-cols-2 lg:grid-cols-4">
+        <Grid cols={4} gap="none" className="border-line gap-5 border-t pt-6">
           {RADII.map(({ radius, hint }) => (
             <div key={radius} className="flex flex-col gap-1.5">
               <SignaturePad
@@ -185,7 +192,7 @@ export const SizesAndRadii = meta.story({
               </div>
             </div>
           ))}
-        </div>
+        </Grid>
       </div>
     </Stage>
   ),
@@ -204,7 +211,11 @@ export const States = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-5 md:grid-cols-2">
+      <Grid
+        cols="none"
+        gap="none"
+        className="mx-auto max-w-4xl grid-cols-1 gap-5 md:grid-cols-2"
+      >
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <Typography
@@ -266,7 +277,7 @@ export const States = meta.story({
           </div>
           <SignaturePad size="sm" disabled label="Locked signature" />
         </div>
-      </div>
+      </Grid>
     </Stage>
   ),
 });

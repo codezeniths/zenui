@@ -3,7 +3,10 @@ import { Badge } from "#components/primitives/badge";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const SIZES = [
   "2xs",
@@ -231,7 +234,7 @@ export const SurfaceVariants = meta.story({
                   {hint}
                 </Typography>
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Grid cols={2} gap="none" className="gap-3">
                 <Container
                   variant={base}
                   border="all"
@@ -254,7 +257,7 @@ export const SurfaceVariants = meta.story({
                     variant=&apos;{inset}&apos;
                   </Typography>
                 </Container>
-              </div>
+              </Grid>
             </div>
           ))}
         </div>
@@ -270,7 +273,11 @@ export const SurfaceVariants = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Grid
+          cols="none"
+          gap="md"
+          className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {([...SEMANTIC_VARIANTS, "glass"] as const).map((variant) => (
             <Container
               key={variant}
@@ -285,7 +292,7 @@ export const SurfaceVariants = meta.story({
               </Typography>
             </Container>
           ))}
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),

@@ -10,7 +10,10 @@ import { Label } from "#components/fields/label";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS = [
   {
@@ -115,7 +118,11 @@ export const FamilyComponents = meta.story({
         </div>
 
         <div className="divide-line divide-y">
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -139,9 +146,13 @@ export const FamilyComponents = meta.story({
             <div className="min-w-0 md:col-span-5">
               <DatePicker enableYearMonthSelect placeholder="Pick a date" />
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -165,9 +176,13 @@ export const FamilyComponents = meta.story({
             <div className="min-w-0 md:col-span-5">
               <DateRangePicker presets placeholder="Pick a range" />
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -192,9 +207,13 @@ export const FamilyComponents = meta.story({
               <TimePicker format="12" defaultValue="09:30 AM" />
               <TimePicker format="24" defaultValue="18:45" />
             </div>
-          </div>
+          </Grid>
 
-          <div className="hover:bg-highlight grid grid-cols-1 items-center gap-3 px-5 py-5 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="hover:bg-highlight grid-cols-1 items-center gap-3 px-5 py-5 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+          >
             <div className="flex flex-col gap-0.5 md:col-span-3">
               <Typography
                 as="span"
@@ -220,7 +239,7 @@ export const FamilyComponents = meta.story({
                 defaultValue={{ hour: "09", minute: "30", period: "AM" }}
               />
             </div>
-          </div>
+          </Grid>
         </div>
       </div>
     </Stage>
@@ -241,7 +260,11 @@ export const VariantsAndSizes = meta.story({
       height="fit"
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <Grid
+          cols="none"
+          gap="none"
+          className="grid-cols-1 gap-5 sm:grid-cols-3"
+        >
           {VARIANTS.map((row) => (
             <div key={row.variant} className="flex flex-col gap-2">
               <DatePicker variant={row.variant} placeholder={row.label} />
@@ -253,9 +276,13 @@ export const VariantsAndSizes = meta.story({
               </Typography>
             </div>
           ))}
-        </div>
+        </Grid>
 
-        <div className="border-line grid grid-cols-1 items-end gap-5 border-t pt-6 sm:grid-cols-3">
+        <Grid
+          cols="none"
+          gap="none"
+          className="border-line grid-cols-1 items-end gap-5 border-t pt-6 sm:grid-cols-3"
+        >
           {SIZES.map(({ size, px }) => (
             <div key={size} className="flex flex-col gap-2">
               <DatePicker size={size} placeholder={`Size ${size}`} />
@@ -275,7 +302,7 @@ export const VariantsAndSizes = meta.story({
               </div>
             </div>
           ))}
-        </div>
+        </Grid>
 
         <div className="border-line bg-section divide-line flex flex-col divide-y rounded-xl border">
           <div className="flex items-center justify-between gap-4 px-5 py-4">

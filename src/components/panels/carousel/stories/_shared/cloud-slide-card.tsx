@@ -22,9 +22,12 @@ import { cn, type ColorRole } from "#lib/cn";
 import { AspectRatio } from "#components/layout/aspect-ratio";
 import { Badge } from "#components/primitives/badge";
 import { Button } from "#components/primitives/button";
+
 import { Typography } from "#components/primitives/typography";
 
 import type { CarouselRoleTheme, CloudCarouselSlide } from "./cloud-slides";
+
+import { Grid } from "#components/layout/grid";
 
 export type CarouselArrowsMode = "outside" | "inside" | "inline" | "off";
 export type CarouselDotsMode = "bullets" | "bars" | "fraction";
@@ -210,7 +213,11 @@ export function CloudImageSlideCard({
 
       {!compact && (
         <CardContent className="px-4">
-          <div className="border-line bg-card-inset grid grid-cols-3 gap-2 rounded-lg border p-2.5">
+          <Grid
+            cols="none"
+            gap="sm"
+            className="border-line bg-card-inset grid-cols-3 rounded-lg border p-2.5"
+          >
             {slide.metrics.map((metric) => (
               <div key={metric.label} className="flex min-w-0 flex-col gap-0.5">
                 <Typography
@@ -237,7 +244,7 @@ export function CloudImageSlideCard({
                 </Typography>
               </div>
             ))}
-          </div>
+          </Grid>
         </CardContent>
       )}
 

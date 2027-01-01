@@ -5,7 +5,10 @@ import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
 import { Typography } from "#components/primitives/typography";
+
 import { useState } from "react";
+
+import { Grid } from "#components/layout/grid";
 
 const meta = preview.meta({
   ...title("controls", "calendar", "Base"),
@@ -81,7 +84,11 @@ export const SelectionModes = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+      <Grid
+        cols="none"
+        gap="lg"
+        className="mx-auto max-w-4xl grid-cols-1 md:grid-cols-2"
+      >
         <div className="border-line bg-section flex flex-col items-center gap-3 rounded-xl border p-5">
           <Typography as="span" className="text-foreground text-sm font-medium">
             Single date
@@ -95,7 +102,7 @@ export const SelectionModes = meta.story({
           </Typography>
           <RangeCalendarDemo />
         </div>
-      </div>
+      </Grid>
     </Stage>
   ),
 });

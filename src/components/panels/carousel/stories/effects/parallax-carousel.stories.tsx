@@ -18,6 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "#components/panels/card";
+
 import {
   CarouselAutoplayToggle,
   CarouselContent,
@@ -39,6 +40,8 @@ import {
   CLOUD_CAROUSEL_SLIDES,
 } from "../_shared/cloud-slides";
 import { ParallaxCarousel } from "../../effects/parallax-carousel";
+
+import { Grid } from "#components/layout/grid";
 
 const FACTOR_OPTIONS = [
   { value: "0.1", label: "0.1" },
@@ -335,7 +338,11 @@ function ParallaxWorkbench() {
                       </CardHeader>
 
                       <CardContent className="px-5 pb-3">
-                        <div className="border-line bg-card-inset grid max-w-lg grid-cols-3 gap-3 rounded-lg border px-3 py-2">
+                        <Grid
+                          cols="none"
+                          gap="none"
+                          className="border-line bg-card-inset max-w-lg grid-cols-3 gap-3 rounded-lg border px-3 py-2"
+                        >
                           {slide.metrics.map((metric) => (
                             <div
                               key={metric.label}
@@ -365,7 +372,7 @@ function ParallaxWorkbench() {
                               </Typography>
                             </div>
                           ))}
-                        </div>
+                        </Grid>
                       </CardContent>
 
                       <CardFooter className="border-line justify-between gap-2 border-t bg-transparent px-5 py-3">

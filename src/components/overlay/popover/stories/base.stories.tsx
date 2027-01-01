@@ -17,7 +17,10 @@ import { Label } from "#components/fields/label";
 import preview from "#.storybook/preview";
 import { Textarea } from "#components/fields/textarea";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS: ReadonlyArray<PopoverVariant> = ["default", "tinted"];
 const SIDES = ["top", "right", "bottom", "left"] as const;
@@ -125,7 +128,7 @@ export const Variants = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-6">
+      <Grid cols="none" gap="lg">
         {VARIANTS.map((variant) => (
           <Section
             key={variant}
@@ -167,7 +170,7 @@ export const Variants = meta.story({
             </div>
           </Section>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -201,14 +204,14 @@ export const Patterns = meta.story({
                   Refine results using quick constraints.
                 </PopoverDescription>
               </PopoverHeader>
-              <div className="grid gap-3 py-3">
-                <div className="grid gap-1.5">
+              <Grid cols="none" gap="none" className="gap-3 py-3">
+                <Grid cols="none" gap="none" className="gap-1.5">
                   <Label htmlFor="popover-filter-category" size="sm">
                     Category
                   </Label>
                   <Input id="popover-filter-category" defaultValue="Design" />
-                </div>
-                <div className="grid gap-1.5">
+                </Grid>
+                <Grid cols="none" gap="none" className="gap-1.5">
                   <Label htmlFor="popover-filter-limit" size="sm">
                     Max items
                   </Label>
@@ -217,8 +220,8 @@ export const Patterns = meta.story({
                     type="number"
                     defaultValue="25"
                   />
-                </div>
-              </div>
+                </Grid>
+              </Grid>
               <div className="border-line flex justify-end gap-2 border-t pt-2.5">
                 <PopoverClose asChild>
                   <Button variant="ghost" size="xs">

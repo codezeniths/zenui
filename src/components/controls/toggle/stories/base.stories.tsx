@@ -11,7 +11,10 @@ import { Badge } from "#components/primitives/badge";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS: ReadonlyArray<{
   variant: ToggleVariant;
@@ -156,9 +159,11 @@ export const Variants = meta.story({
 
         <div className="divide-line divide-y">
           {VARIANTS.map((row) => (
-            <div
+            <Grid
+              cols="none"
+              gap="none"
               key={row.variant}
-              className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-3.5 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+              className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-3.5 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
             >
               <div className="flex flex-col gap-0.5 md:col-span-3">
                 <Typography
@@ -188,7 +193,7 @@ export const Variants = meta.story({
                   On
                 </Toggle>
               </div>
-            </div>
+            </Grid>
           ))}
         </div>
       </div>

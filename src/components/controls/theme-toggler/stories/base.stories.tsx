@@ -5,7 +5,10 @@ import { Separator } from "#components/primitives/separator";
 import { Stage } from "../../../../storybook/kit";
 import { ThemeToggler } from "../index";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS = ["ghost", "outline", "glass", "subtle"] as const;
 const SIZES = ["sm", "md", "lg", "icon"] as const;
@@ -94,7 +97,11 @@ export const VariantsAndSizes = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+        <Grid
+          cols="none"
+          gap="md"
+          className="grid-cols-1 sm:grid-cols-2 md:grid-cols-4"
+        >
           {VARIANTS.map((variant) => (
             <Card key={variant} variant="default" className="h-full">
               <CardContent className="flex flex-col items-center gap-4 py-6">
@@ -114,7 +121,7 @@ export const VariantsAndSizes = meta.story({
               </CardContent>
             </Card>
           ))}
-        </div>
+        </Grid>
       </Stage>
 
       <Stage
@@ -192,7 +199,7 @@ export const TransitionSpeeds = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+      <Grid cols={3} gap="md" className="mx-auto max-w-5xl">
         {TRANSITION_SPEEDS.map((preset) => (
           <Card key={preset.name} variant="default" className="h-full">
             <CardContent className="flex h-full flex-col justify-between gap-6 py-6">
@@ -240,7 +247,7 @@ export const TransitionSpeeds = meta.story({
             </CardContent>
           </Card>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });

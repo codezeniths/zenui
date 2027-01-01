@@ -15,6 +15,8 @@ import { Typography } from "#components/primitives/typography";
 
 import type { CloudServiceCardData } from "./cloud-services";
 
+import { Grid } from "#components/layout/grid";
+
 export interface CloudServiceCardBodyProps {
   service: CloudServiceCardData;
   onPrimaryAction?: (() => void) | undefined;
@@ -75,7 +77,11 @@ export function CloudServiceCardBody({
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3">
-        <div className="border-line bg-card-inset grid grid-cols-3 gap-2 rounded-lg border p-3">
+        <Grid
+          cols="none"
+          gap="sm"
+          className="border-line bg-card-inset grid-cols-3 rounded-lg border p-3"
+        >
           {service.metrics.map((metric) => (
             <div key={metric.label} className="flex min-w-0 flex-col gap-0.5">
               <Typography
@@ -102,7 +108,7 @@ export function CloudServiceCardBody({
               </Typography>
             </div>
           ))}
-        </div>
+        </Grid>
         <Typography
           as="span"
           variant="fineprint"

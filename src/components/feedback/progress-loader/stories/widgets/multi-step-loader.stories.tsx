@@ -11,6 +11,7 @@ import {
 } from "#storybook/kit";
 import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
+
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 
@@ -31,6 +32,8 @@ import type {
 } from "../../types";
 import type { CircularProgressLoaderVariant } from "../../widgets/circular-progress-loader";
 import { MultiStepLoader } from "../../widgets/multi-step-loader";
+
+import { Grid } from "#components/layout/grid";
 
 const DEPLOY_STEPS: ProgressStep[] = [
   {
@@ -424,10 +427,7 @@ function MultiStepWorkbench() {
             </div>
 
             {overlayChoice === "container" ? (
-              <div
-                aria-hidden="true"
-                className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-              >
+              <Grid cols={2} gap="none" aria-hidden="true" className="gap-3">
                 <div className="border-line bg-card rounded-xl border p-4">
                   <Typography
                     as="span"
@@ -485,7 +485,7 @@ function MultiStepWorkbench() {
                     this workspace panel.
                   </Typography>
                 </div>
-              </div>
+              </Grid>
             ) : null}
           </div>
         ) : null}

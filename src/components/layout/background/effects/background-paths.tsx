@@ -4,6 +4,7 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { useEffect, useRef } from "react";
 
 import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
+import { Container } from "#components/layout/container";
 import { Typography } from "#components/primitives/typography";
 
 import { useReducedMotion } from "./_shared/use-reduced-motion";
@@ -419,7 +420,12 @@ export function BackgroundPaths({
 
 function DefaultContent() {
   return (
-    <div className="relative flex max-w-xl flex-col items-center gap-4 px-6 text-center">
+    <Container
+      size="xl"
+      gutter="none"
+      containerQuery={false}
+      className="flex flex-col items-center gap-4 px-6 text-center"
+    >
       <Typography
         as="h2"
         variant="h2"
@@ -431,7 +437,7 @@ function DefaultContent() {
         A ribbon of lines that keeps flowing in one color, at any size. Move the
         cursor through it and the lines part around you.
       </Typography>
-    </div>
+    </Container>
   );
 }
 

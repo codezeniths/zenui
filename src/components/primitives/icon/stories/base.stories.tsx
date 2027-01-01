@@ -24,7 +24,10 @@ import { Icon, type IconColor, type IconFrame, type IconSize } from "../index";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const SIZES: ReadonlyArray<{ size: IconSize; px: string; framedPx: string }> = [
   { size: "xs", px: "14px", framedPx: "24px" },
@@ -451,7 +454,11 @@ export const Colors = meta.story({
                 {caption}
               </Typography>
             </div>
-            <div className="grid grid-cols-1 gap-2 p-4 sm:grid-cols-2 md:grid-cols-3">
+            <Grid
+              cols="none"
+              gap="sm"
+              className="grid-cols-1 p-4 sm:grid-cols-2 md:grid-cols-3"
+            >
               {items.map((item) => (
                 <div
                   key={item.tone}
@@ -476,7 +483,7 @@ export const Colors = meta.story({
                   </div>
                 </div>
               ))}
-            </div>
+            </Grid>
           </div>
         ))}
       </div>

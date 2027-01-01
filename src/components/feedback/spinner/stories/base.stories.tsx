@@ -28,7 +28,10 @@ import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const CORE_VARIANTS: ReadonlyArray<{
   variant: SpinnerVariant;
@@ -373,7 +376,7 @@ export const Variants = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Grid cols={4} gap="md">
           {CORE_VARIANTS.map(({ variant, label, subtitle }) => (
             <Card key={variant} variant="default" className="h-full">
               <CardContent className="flex flex-col items-center gap-3 py-6 text-center">
@@ -400,7 +403,7 @@ export const Variants = meta.story({
               </CardContent>
             </Card>
           ))}
-        </div>
+        </Grid>
       </Stage>
 
       <Stage
@@ -413,7 +416,11 @@ export const Variants = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+        <Grid
+          cols="none"
+          gap="md"
+          className="grid-cols-2 sm:grid-cols-4 lg:grid-cols-7"
+        >
           {(
             [
               {
@@ -461,7 +468,7 @@ export const Variants = meta.story({
               </Typography>
             </div>
           ))}
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),
@@ -481,7 +488,7 @@ export const MotionDynamics = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Grid cols={4} gap="md">
           {SPEED_PRESETS.map(({ speed, label, duration, hint }) => (
             <Card key={label} variant="elevated" className="h-full">
               <CardContent className="flex flex-col items-center gap-3 py-6 text-center">
@@ -518,7 +525,7 @@ export const MotionDynamics = meta.story({
               </CardContent>
             </Card>
           ))}
-        </div>
+        </Grid>
       </Stage>
 
       <Stage
@@ -532,7 +539,11 @@ export const MotionDynamics = meta.story({
         height="fit"
       >
         <div className="border-line bg-card divide-line overflow-hidden rounded-xl border">
-          <div className="border-line bg-section grid grid-cols-4 gap-4 border-b px-6 py-3">
+          <Grid
+            cols="none"
+            gap="md"
+            className="border-line bg-section grid-cols-4 border-b px-6 py-3"
+          >
             <Typography
               as="span"
               className="text-foreground font-mono text-xs font-semibold tracking-wider uppercase"
@@ -557,7 +568,7 @@ export const MotionDynamics = meta.story({
             >
               Fast
             </Typography>
-          </div>
+          </Grid>
           <div className="divide-line divide-y">
             {(
               [
@@ -567,9 +578,11 @@ export const MotionDynamics = meta.story({
                 "bars",
               ] as const satisfies ReadonlyArray<SpinnerVariant>
             ).map((variant) => (
-              <div
+              <Grid
+                cols="none"
+                gap="md"
                 key={variant}
-                className="grid grid-cols-4 items-center gap-4 px-6 py-4"
+                className="grid-cols-4 items-center px-6 py-4"
               >
                 <Typography
                   as="span"
@@ -587,7 +600,7 @@ export const MotionDynamics = meta.story({
                     />
                   </div>
                 ))}
-              </div>
+              </Grid>
             ))}
           </div>
         </div>
@@ -609,7 +622,11 @@ export const Colors = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-2 gap-4 sm:grid-cols-4">
+      <Grid
+        cols="none"
+        gap="md"
+        className="mx-auto max-w-5xl grid-cols-2 sm:grid-cols-4"
+      >
         {COLOR_ROWS.map(({ tone, label, token, dotClass }) => (
           <Card key={tone} variant="default" className="h-full">
             <CardContent className="flex flex-col items-center gap-3 py-6 text-center">
@@ -637,7 +654,7 @@ export const Colors = meta.story({
             </CardContent>
           </Card>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -707,7 +724,7 @@ export const StatesAndPatterns = meta.story({
         height="fit"
       >
         <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Grid cols={3} gap="md">
             <Card variant="default" className="h-full">
               <CardContent className="flex flex-col items-center gap-3 py-5 text-center">
                 <Badge variant="surface" size="xs" className="font-mono">
@@ -753,7 +770,7 @@ export const StatesAndPatterns = meta.story({
                 </Button>
               </CardContent>
             </Card>
-          </div>
+          </Grid>
 
           <div className="border-line bg-card flex flex-col items-center gap-3 rounded-xl border px-6 py-5">
             <Typography
@@ -777,7 +794,7 @@ export const StatesAndPatterns = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Grid cols="none" gap="lg" className="grid-cols-1 md:grid-cols-2">
           <Card variant="elevated" className="h-full">
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
@@ -841,7 +858,7 @@ export const StatesAndPatterns = meta.story({
               </div>
             </CardContent>
           </Card>
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),

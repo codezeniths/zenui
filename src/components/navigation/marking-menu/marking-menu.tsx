@@ -33,6 +33,8 @@ import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
+const MotionTypography = motion.create(Typography);
+
 import {
   markingMenuDiscVariants,
   markingMenuHubVariants,
@@ -450,7 +452,9 @@ export function MarkingMenu({
               })}
             </div>
             <AnimatePresence initial={false} mode="popLayout">
-              <motion.span
+              <MotionTypography
+                as="span"
+                variant="unstyled"
                 animate={{ opacity: 1, filter: "blur(0px)" }}
                 className="text-card-foreground text-sm font-medium"
                 exit={{ opacity: 0, filter: "blur(2px)" }}
@@ -459,7 +463,7 @@ export function MarkingMenu({
                 transition={{ duration: 0.18, ease: EASE_OUT }}
               >
                 {current?.label}
-              </motion.span>
+              </MotionTypography>
             </AnimatePresence>
           </div>
           <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
@@ -620,7 +624,9 @@ export function MarkingMenu({
                 <div className="bg-primary absolute top-0.75 left-1/2 size-1.5 -translate-x-1/2 rounded-full" />
               </div>
               <AnimatePresence initial={false} mode="popLayout">
-                <motion.span
+                <MotionTypography
+                  as="span"
+                  variant="unstyled"
                   animate={{ opacity: 1, filter: "blur(0px)" }}
                   className="text-card-foreground font-sans text-xs font-medium"
                   exit={{ opacity: 0, filter: "blur(2px)" }}
@@ -629,7 +635,7 @@ export function MarkingMenu({
                   transition={{ duration: 0.12, ease: EASE_OUT }}
                 >
                   {active?.label ?? ""}
-                </motion.span>
+                </MotionTypography>
               </AnimatePresence>
             </div>
           </motion.div>

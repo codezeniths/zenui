@@ -4,6 +4,7 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { useEffect, useRef } from "react";
 
 import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
+import { Container } from "#components/layout/container";
 import { Typography } from "#components/primitives/typography";
 
 import { createNoise } from "./_shared/noise";
@@ -649,7 +650,12 @@ export function TopoBackground({
 
 function DefaultContent() {
   return (
-    <div className="relative flex max-w-xl flex-col items-center gap-4 px-6 text-center">
+    <Container
+      size="xl"
+      gutter="none"
+      containerQuery={false}
+      className="flex flex-col items-center gap-4 px-6 text-center"
+    >
       <Typography
         as="h2"
         variant="h2"
@@ -664,7 +670,7 @@ function DefaultContent() {
         A living contour map. Move the cursor to raise a hill, click to send a
         ripple across it.
       </Typography>
-    </div>
+    </Container>
   );
 }
 

@@ -11,7 +11,10 @@ import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const COLOR_ROWS: ReadonlyArray<{
   tone: ProgressLoaderTint;
@@ -257,7 +260,7 @@ export const Variants = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Grid cols="none" gap="lg" className="grid-cols-1 md:grid-cols-2">
           <Card variant="elevated" className="h-full">
             <CardContent className="flex flex-col gap-5 py-6">
               <div className="flex items-start justify-between gap-3">
@@ -342,7 +345,7 @@ export const Variants = meta.story({
               />
             </CardContent>
           </Card>
-        </div>
+        </Grid>
       </Stage>
 
       <Stage
@@ -355,7 +358,7 @@ export const Variants = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Grid cols="none" gap="lg" className="grid-cols-1 lg:grid-cols-2">
           <div className="border-line bg-card divide-line overflow-hidden rounded-xl border">
             <div className="border-line bg-section flex items-center justify-between border-b px-5 py-3.5">
               <Typography
@@ -490,7 +493,7 @@ export const Variants = meta.story({
               ))}
             </div>
           </div>
-        </div>
+        </Grid>
       </Stage>
 
       <Stage
@@ -505,9 +508,11 @@ export const Variants = meta.story({
       >
         <div className="border-line bg-card divide-line divide-y rounded-xl border px-6">
           {BLOCK_SPACING_PRESETS.map(({ spacing, label, hint }) => (
-            <div
+            <Grid
+              cols="none"
+              gap="none"
               key={spacing}
-              className="grid grid-cols-1 gap-3 py-5 sm:grid-cols-12 sm:items-center sm:gap-6"
+              className="grid-cols-1 gap-3 py-5 sm:grid-cols-12 sm:items-center sm:gap-6"
             >
               <div className="flex flex-col gap-0.5 sm:col-span-3">
                 <Typography
@@ -535,7 +540,7 @@ export const Variants = meta.story({
                   aria-label={`${label} spacing bars loader`}
                 />
               </div>
-            </div>
+            </Grid>
           ))}
         </div>
       </Stage>
@@ -562,7 +567,11 @@ export const Colors = meta.story({
         height="fit"
       >
         <div className="border-line bg-card w-full overflow-hidden rounded-xl border">
-          <div className="border-line bg-section grid grid-cols-1 gap-2 border-b px-5 py-3.5 md:grid-cols-12 md:items-center md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="border-line bg-section grid-cols-1 gap-2 border-b px-5 py-3.5 md:grid-cols-12 md:items-center md:gap-4 md:px-6"
+          >
             <div className="md:col-span-3">
               <Typography
                 as="span"
@@ -591,13 +600,15 @@ export const Colors = meta.story({
                 </Typography>
               </div>
             ))}
-          </div>
+          </Grid>
 
           <div className="divide-line divide-y">
             {COLOR_ROWS.map((row) => (
-              <div
+              <Grid
+                cols="none"
+                gap="md"
                 key={row.tone}
-                className="hover:bg-highlight grid grid-cols-1 gap-4 px-5 py-4 transition-colors md:grid-cols-12 md:items-center md:px-6"
+                className="hover:bg-highlight grid-cols-1 px-5 py-4 transition-colors md:grid-cols-12 md:items-center md:px-6"
               >
                 <div className="flex min-w-0 flex-col gap-1 md:col-span-3">
                   <div className="flex items-center gap-2.5">
@@ -670,7 +681,7 @@ export const Colors = meta.story({
                     aria-label={`${row.label} gradient loader`}
                   />
                 </div>
-              </div>
+              </Grid>
             ))}
           </div>
         </div>
@@ -691,7 +702,11 @@ export const Colors = meta.story({
         height="fit"
       >
         <div className="border-line bg-card w-full overflow-hidden rounded-xl border">
-          <div className="border-line bg-section grid grid-cols-1 gap-2 border-b px-5 py-3.5 md:grid-cols-12 md:items-center md:gap-4 md:px-6">
+          <Grid
+            cols="none"
+            gap="none"
+            className="border-line bg-section grid-cols-1 gap-2 border-b px-5 py-3.5 md:grid-cols-12 md:items-center md:gap-4 md:px-6"
+          >
             <div className="md:col-span-3">
               <Typography
                 as="span"
@@ -720,13 +735,15 @@ export const Colors = meta.story({
                 </Typography>
               </div>
             ))}
-          </div>
+          </Grid>
 
           <div className="divide-line divide-y">
             {COLOR_ROWS.map((row) => (
-              <div
+              <Grid
+                cols="none"
+                gap="md"
                 key={row.tone}
-                className="hover:bg-highlight grid grid-cols-1 gap-4 px-5 py-4 transition-colors md:grid-cols-12 md:items-center md:px-6"
+                className="hover:bg-highlight grid-cols-1 px-5 py-4 transition-colors md:grid-cols-12 md:items-center md:px-6"
               >
                 <div className="flex min-w-0 flex-col gap-1 md:col-span-3">
                   <div className="flex items-center gap-2.5">
@@ -805,7 +822,7 @@ export const Colors = meta.story({
                     aria-label={`${row.label} gradient bars loader`}
                   />
                 </div>
-              </div>
+              </Grid>
             ))}
           </div>
         </div>
@@ -830,9 +847,11 @@ export const Sizes = meta.story({
       >
         <div className="border-line bg-card divide-line divide-y rounded-xl border px-6">
           {SIZES.map(({ size, px }) => (
-            <div
+            <Grid
+              cols="none"
+              gap="none"
               key={size}
-              className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
+              className="grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
             >
               <div className="flex items-baseline gap-2 sm:col-span-3">
                 <Typography
@@ -858,7 +877,7 @@ export const Sizes = meta.story({
                   aria-label={`${size} linear bar`}
                 />
               </div>
-            </div>
+            </Grid>
           ))}
         </div>
       </Stage>
@@ -875,9 +894,11 @@ export const Sizes = meta.story({
       >
         <div className="border-line bg-card divide-line divide-y rounded-xl border px-6">
           {BLOCK_SIZES.map(({ size, px }) => (
-            <div
+            <Grid
+              cols="none"
+              gap="none"
               key={size}
-              className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
+              className="grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
             >
               <div className="flex items-baseline gap-2 sm:col-span-3">
                 <Typography
@@ -905,7 +926,7 @@ export const Sizes = meta.story({
                   aria-label={`${size} bars loader`}
                 />
               </div>
-            </div>
+            </Grid>
           ))}
         </div>
       </Stage>
@@ -927,7 +948,11 @@ export const States = meta.story({
       height="fit"
     >
       <div className="border-line bg-card divide-line mx-auto w-full max-w-4xl divide-y rounded-xl border px-6">
-        <div className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6">
+        <Grid
+          cols="none"
+          gap="none"
+          className="grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
+        >
           <div className="flex flex-col gap-0.5 sm:col-span-4">
             <Typography
               as="span"
@@ -950,9 +975,13 @@ export const States = meta.story({
               aria-label="Empty loader"
             />
           </div>
-        </div>
+        </Grid>
 
-        <div className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6">
+        <Grid
+          cols="none"
+          gap="none"
+          className="grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
+        >
           <div className="flex flex-col gap-0.5 sm:col-span-4">
             <Typography
               as="span"
@@ -977,9 +1006,13 @@ export const States = meta.story({
               aria-label="Active loader"
             />
           </div>
-        </div>
+        </Grid>
 
-        <div className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6">
+        <Grid
+          cols="none"
+          gap="none"
+          className="grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
+        >
           <div className="flex flex-col gap-0.5 sm:col-span-4">
             <Typography
               as="span"
@@ -1004,9 +1037,13 @@ export const States = meta.story({
               aria-label="Complete loader"
             />
           </div>
-        </div>
+        </Grid>
 
-        <div className="grid grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6">
+        <Grid
+          cols="none"
+          gap="none"
+          className="grid-cols-1 gap-3 py-4 sm:grid-cols-12 sm:items-center sm:gap-6"
+        >
           <div className="flex flex-col gap-0.5 sm:col-span-4">
             <Typography
               as="span"
@@ -1030,7 +1067,7 @@ export const States = meta.story({
               aria-label="Indeterminate loader"
             />
           </div>
-        </div>
+        </Grid>
       </div>
     </Stage>
   ),

@@ -15,7 +15,10 @@ import { fixtures } from "../../../../storybook/fixtures";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const SURFACE_VARIANTS: ReadonlyArray<{
   variant: CardVariant;
@@ -403,7 +406,7 @@ export const SurfaceVariants = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <Grid cols="none" gap="lg" className="grid-cols-1 md:grid-cols-2">
         {SURFACE_VARIANTS.map((item) => (
           <Card
             key={item.variant}
@@ -435,7 +438,7 @@ export const SurfaceVariants = meta.story({
             </CardFooter>
           </Card>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -461,7 +464,7 @@ export const ThemedContent = meta.story({
           >
             Brand, Status &amp; Neutral Action Pairs
           </Typography>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <Grid cols="none" gap="lg" className="grid-cols-1 md:grid-cols-2">
             {THEMED_CARD_ROLES.map((item) => (
               <Card
                 key={item.name}
@@ -506,7 +509,7 @@ export const ThemedContent = meta.story({
                 </CardFooter>
               </Card>
             ))}
-          </div>
+          </Grid>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -516,7 +519,7 @@ export const ThemedContent = meta.story({
           >
             Categorical Accent Roles
           </Typography>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <Grid cols="none" gap="lg" className="grid-cols-1 md:grid-cols-2">
             {CATEGORICAL_ACCENT_ROLES.map((item) => (
               <Card
                 key={item.name}
@@ -569,7 +572,7 @@ export const ThemedContent = meta.story({
                 </CardFooter>
               </Card>
             ))}
-          </div>
+          </Grid>
         </div>
       </div>
     </Stage>

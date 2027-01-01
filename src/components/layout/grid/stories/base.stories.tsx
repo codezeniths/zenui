@@ -135,7 +135,7 @@ export const SpansAndBento = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Grid cols={3} gap="md">
           {(["xs", "md", "xl"] as const).map((gap) => (
             <div
               key={gap}
@@ -157,7 +157,7 @@ export const SpansAndBento = meta.story({
               </Grid>
             </div>
           ))}
-        </div>
+        </Grid>
       </Stage>
     </div>
   ),

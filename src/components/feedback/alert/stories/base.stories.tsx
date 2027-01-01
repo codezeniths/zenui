@@ -17,7 +17,10 @@ import { Matrix, Section, Stage, StageItem } from "../../../../storybook/kit";
 import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS: ReadonlyArray<AlertVariant> = [
   "subtle",
@@ -138,7 +141,7 @@ export const ThreeTierMatrix = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-6">
+      <Grid cols="none" gap="lg">
         {COLORS.map((tone) => (
           <Section key={tone} title={tone}>
             <Matrix columns={3}>
@@ -153,7 +156,7 @@ export const ThreeTierMatrix = meta.story({
             </Matrix>
           </Section>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -171,9 +174,9 @@ export const InlineBanners = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-6">
+      <Grid cols="none" gap="lg">
         <Section title="Semantic strip variants">
-          <div className="grid gap-3">
+          <Grid cols="none" gap="none" className="gap-3">
             <Alert variant="subtle" color="info" layout="inline">
               <AlertTitle>Update ready</AlertTitle>
               <AlertDescription>
@@ -218,9 +221,9 @@ export const InlineBanners = meta.story({
                 </Button>
               </AlertAction>
             </Alert>
-          </div>
+          </Grid>
         </Section>
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -261,7 +264,7 @@ function TimerShowcase() {
   ];
 
   return (
-    <div className="grid gap-6">
+    <Grid cols="none" gap="lg">
       <div className="flex items-center justify-between gap-4">
         <Typography variant="subtext" color="muted">
           Hover any countdown banner to pause its progress bar.
@@ -271,7 +274,7 @@ function TimerShowcase() {
           Reset timers
         </Button>
       </div>
-      <div className="grid gap-3">
+      <Grid cols="none" gap="none" className="gap-3">
         {timerRoles.map((item) =>
           dismissed[item.tone] ? (
             <div
@@ -308,7 +311,7 @@ function TimerShowcase() {
             </Alert>
           ),
         )}
-      </div>
+      </Grid>
       <Section title="Deterministic progress bars">
         <Matrix columns={2}>
           <Alert variant="tint" color="primary">
@@ -327,7 +330,7 @@ function TimerShowcase() {
           </Alert>
         </Matrix>
       </Section>
-    </div>
+    </Grid>
   );
 }
 
@@ -362,7 +365,7 @@ export const CloseAndActions = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-6">
+      <Grid cols="none" gap="lg">
         <Section title="Frosted close buttons">
           <Matrix columns={2}>
             {(["info", "success", "warning", "destructive"] as const).map(
@@ -441,7 +444,7 @@ export const CloseAndActions = meta.story({
             </Alert>
           </Matrix>
         </Section>
-      </div>
+      </Grid>
     </Stage>
   ),
 });

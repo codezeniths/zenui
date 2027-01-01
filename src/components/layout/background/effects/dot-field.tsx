@@ -4,6 +4,7 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { useRef } from "react";
 
 import { cn, COLOR_FAMILIES, type ColorRole } from "#lib/cn";
+import { Container } from "#components/layout/container";
 import { Typography } from "#components/primitives/typography";
 
 import { DotFieldCanvas } from "../../../_shared/dot-field-canvas";
@@ -117,7 +118,12 @@ export function DotField({
 
 function DefaultContent() {
   return (
-    <div className="relative flex max-w-xl flex-col items-center gap-4 px-6 text-center">
+    <Container
+      size="xl"
+      gutter="none"
+      containerQuery={false}
+      className="flex flex-col items-center gap-4 px-6 text-center"
+    >
       <Typography
         as="h2"
         variant="h2"
@@ -129,7 +135,7 @@ function DefaultContent() {
         A halftone membrane. Swipe fast to leave a wake, click to send a
         shockwave through it.
       </Typography>
-    </div>
+    </Container>
   );
 }
 

@@ -9,7 +9,10 @@ import { Loader, type LoaderColor, type LoaderSize } from "../index";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const COLORS: ReadonlyArray<{
   tone: LoaderColor;
@@ -96,7 +99,7 @@ export const Colors = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Grid cols={4} gap="md" className="mx-auto max-w-5xl">
         {COLORS.map(({ tone, label, caption }) => (
           <Card key={tone} variant="default" className="h-full">
             <CardContent className="flex flex-col items-center justify-center py-4">
@@ -110,7 +113,7 @@ export const Colors = meta.story({
             </CardContent>
           </Card>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -129,13 +132,13 @@ export const Sizes = meta.story({
       height="fit"
     >
       <div className="border-line bg-card mx-auto w-full max-w-5xl rounded-xl border px-6 py-8">
-        <div className="grid grid-cols-1 items-end gap-8 md:grid-cols-3">
+        <Grid cols={3} gap="xl" className="items-end">
           {SIZES.map(({ size, label, px }) => (
             <div key={size} className="flex flex-col items-center">
               <Loader size={size} title={label} subtitle={px} className="p-2" />
             </div>
           ))}
-        </div>
+        </Grid>
       </div>
     </Stage>
   ),
@@ -154,7 +157,7 @@ export const CopyVariations = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+      <Grid cols={3} gap="md" className="mx-auto max-w-5xl">
         <Card variant="section" className="h-full">
           <CardContent className="flex h-full flex-col items-center justify-between gap-4 py-6">
             <Loader
@@ -201,7 +204,7 @@ export const CopyVariations = meta.story({
             </Typography>
           </CardContent>
         </Card>
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -219,7 +222,11 @@ export const SurfaceIntegration = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 lg:grid-cols-2">
+      <Grid
+        cols="none"
+        gap="lg"
+        className="mx-auto max-w-5xl grid-cols-1 lg:grid-cols-2"
+      >
         <Card variant="elevated" className="h-full">
           <CardHeader>
             <CardTitle>Index Synchronization</CardTitle>
@@ -295,7 +302,7 @@ export const SurfaceIntegration = meta.story({
             </CardContent>
           </Card>
         </div>
-      </div>
+      </Grid>
     </Stage>
   ),
 });

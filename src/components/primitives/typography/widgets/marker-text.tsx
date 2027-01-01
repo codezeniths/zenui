@@ -434,27 +434,31 @@ export function Mark({
 
   if (type === "highlight") {
     return (
-      <mark
+      <Typography<"mark">
+        as="mark"
+        variant="unstyled"
         data-slot="mark"
         data-mark={type}
         className={sharedClassName}
         ref={ref}
       >
         {children}
-      </mark>
+      </Typography>
     );
   }
 
   if (type === "strike") {
     return (
-      <s
+      <Typography<"s">
+        as="s"
+        variant="unstyled"
         data-slot="mark"
         data-mark={type}
         className={sharedClassName}
         ref={ref}
       >
         {children}
-      </s>
+      </Typography>
     );
   }
 

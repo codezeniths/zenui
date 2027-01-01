@@ -159,6 +159,42 @@ assert(
     'import {title} from "../../../../storybook/title"; export default {...title("primitives","button","Base")}; export const S = () => <span aria-hidden="true" />;',
   ).length,
 );
+assert(audit(base, "<motion.span>hi</motion.span>").length, "motion.span");
+assert(
+  audit(
+    "src/components/panels/card/card.tsx",
+    "<motion.button>hi</motion.button>",
+  ).length,
+  "motion.button",
+);
+assert(
+  audit(
+    "src/components/primitives/typography/widgets/marker-text.tsx",
+    "<mark>hi</mark>",
+  ).length,
+  "raw mark in typography widget",
+);
+assert(
+  audit(
+    "src/components/primitives/typography/widgets/marker-text.tsx",
+    "<s>hi</s>",
+  ).length,
+  "raw s in typography widget",
+);
+assert(
+  audit(
+    "src/components/navigation/nav/widgets/split-nav.tsx",
+    '<a href="#x">Link</a>',
+  ).length,
+  "standalone anchor in nav widget",
+);
+assert.deepEqual(
+  audit(
+    "src/components/primitives/typography/widgets/marker-text.tsx",
+    '<Typography as="mark" variant="unstyled">hi</Typography>',
+  ),
+  [],
+);
 console.log("Semantic HTML replacement rule tests passed");
 for (const bad of [
   "// Nightglass helper",

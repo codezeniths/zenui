@@ -27,6 +27,7 @@ import { Label } from "#components/fields/label";
 import { Textarea } from "#components/fields/textarea";
 
 const MotionButton = motion.create(Button);
+const MotionTypography = motion.create(Typography);
 
 export interface MorphPopoverProps {
   /** The button's label, which slides up to become the panel's title. */
@@ -292,13 +293,16 @@ export function MorphPopover({
                   onClick={() => setPhase("open")}
                   transition={fadeTransition}
                 >
-                  <motion.span
-                    className="text-foreground-muted"
-                    layoutId="icon"
-                  >
+                  <motion.div className="text-foreground-muted" layoutId="icon">
                     {icon}
-                  </motion.span>
-                  <motion.span layoutId="label">{label}</motion.span>
+                  </motion.div>
+                  <MotionTypography
+                    as="span"
+                    variant="unstyled"
+                    layoutId="label"
+                  >
+                    {label}
+                  </MotionTypography>
                 </MotionButton>
               ) : null}
 
@@ -315,13 +319,19 @@ export function MorphPopover({
                   transition={fadeTransition}
                 >
                   <div className="flex items-center gap-2 px-3.5 pt-2.5 text-xs font-medium">
-                    <motion.span
+                    <motion.div
                       className="text-foreground-muted"
                       layoutId="icon"
                     >
                       {icon}
-                    </motion.span>
-                    <motion.span layoutId="label">{label}</motion.span>
+                    </motion.div>
+                    <MotionTypography
+                      as="span"
+                      variant="unstyled"
+                      layoutId="label"
+                    >
+                      {label}
+                    </MotionTypography>
                   </div>
                   <motion.div
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}

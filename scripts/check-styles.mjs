@@ -87,12 +87,12 @@ const SEMANTIC_HTML_RULES = {
     allow: /^src\/components\/primitives\/typography\//,
   },
   s: {
-    use: "Typography",
-    allow: /^src\/components\/primitives\/typography\//,
+    use: "Typography (as='s')",
+    allow: /^src\/components\/primitives\/typography\/(?!widgets\/|stories\/)/,
   },
   mark: {
-    use: "Typography",
-    allow: /^src\/components\/primitives\/typography\//,
+    use: "Typography (as='mark')",
+    allow: /^src\/components\/primitives\/typography\/(?!widgets\/|stories\/)/,
   },
   del: {
     use: "Typography",
@@ -232,7 +232,7 @@ const SEMANTIC_HTML_RULES = {
   a: {
     use: "Typography or Button with asChild",
     allow:
-      /^src\/components\/navigation\/(?:nav|navigation-menu|breadcrumb|pagination)\//,
+      /^src\/components\/navigation\/(?:nav|navigation-menu|breadcrumb|pagination)\/(?!widgets\/|effects\/|stories\/)/,
   },
   img: {
     use: "Avatar (@/components/primitives/avatar)",
@@ -487,7 +487,8 @@ export function audit(path, text) {
       !isStageFile &&
       (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node))
     ) {
-      const tag = node.tagName.getText(source);
+      const rawTag = node.tagName.getText(source);
+      const tag = rawTag.startsWith("motion.") ? rawTag.slice(7) : rawTag;
       const semanticRule = SEMANTIC_HTML_RULES[tag];
       if (semanticRule) {
         const isOwner =
@@ -499,7 +500,9 @@ export function audit(path, text) {
           hasAttr(node, "aria-hidden", true);
         const isAsChildAnchor = tag === "a" && insideAsChild(node);
         if (!isOwner && !isDecorativeSpan && !isAsChildAnchor) {
-          report("forbidden raw HTML <" + tag + ">; use " + semanticRule.use);
+          report(
+            "forbidden raw HTML <" + rawTag + ">; use " + semanticRule.use,
+          );
         }
       }
     }

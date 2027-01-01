@@ -29,7 +29,9 @@ export type TextTag =
   | "kbd"
   | "blockquote"
   | "figcaption"
-  | "legend";
+  | "legend"
+  | "mark"
+  | "s";
 
 /**
  * Default semantic HTML tags mapped per typography variant.
@@ -83,6 +85,7 @@ function resolveVariant(
   if (variant) return variant;
   if (!as || as === "p") return "paragraph";
   if (as === "span" || as === "div") return "text";
+  if (as === "mark" || as === "s") return "unstyled";
   return as in DEFAULT_TAG_MAP ? (as as TypographyVariant) : "text";
 }
 

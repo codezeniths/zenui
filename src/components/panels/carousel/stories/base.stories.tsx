@@ -44,7 +44,10 @@ import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 interface FeatureSlide {
   id: string;
@@ -746,9 +749,11 @@ export const ProgressBar = meta.story({
 
             <div className="divide-line divide-y px-6 pb-4">
               {PROGRESS_COLORS.map(({ tone, label }) => (
-                <div
+                <Grid
+                  cols="none"
+                  gap="none"
                   key={tone}
-                  className="grid grid-cols-1 items-center gap-3 py-3 sm:grid-cols-12"
+                  className="grid-cols-1 items-center gap-3 py-3 sm:grid-cols-12"
                 >
                   <Typography
                     as="span"
@@ -764,12 +769,14 @@ export const ProgressBar = meta.story({
                       showLabel
                     />
                   </div>
-                </div>
+                </Grid>
               ))}
               {PROGRESS_SIZES.map((size) => (
-                <div
+                <Grid
+                  cols="none"
+                  gap="none"
                   key={size}
-                  className="grid grid-cols-1 items-center gap-3 py-3 sm:grid-cols-12"
+                  className="grid-cols-1 items-center gap-3 py-3 sm:grid-cols-12"
                 >
                   <Typography
                     as="span"
@@ -780,7 +787,7 @@ export const ProgressBar = meta.story({
                   <div className="sm:col-span-9">
                     <CarouselProgress mode="steps" size={size} />
                   </div>
-                </div>
+                </Grid>
               ))}
             </div>
           </Carousel>

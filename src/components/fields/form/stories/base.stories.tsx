@@ -34,7 +34,10 @@ import { Input } from "#components/fields/input";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const playgroundSchema = z.object({
   displayName: z.string().min(2, "Enter at least 2 characters"),
@@ -169,7 +172,11 @@ export const PrimitivesAndLayout = meta.story({
           </div>
 
           <div className="divide-line divide-y">
-            <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+            <Grid
+              cols="none"
+              gap="none"
+              className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+            >
               <div className="flex flex-col gap-0.5 md:col-span-3">
                 <Typography
                   as="span"
@@ -211,9 +218,13 @@ export const PrimitivesAndLayout = meta.story({
                   )}
                 />
               </div>
-            </div>
+            </Grid>
 
-            <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+            <Grid
+              cols="none"
+              gap="none"
+              className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+            >
               <div className="flex flex-col gap-0.5 md:col-span-3">
                 <Typography
                   as="span"
@@ -239,9 +250,13 @@ export const PrimitivesAndLayout = meta.story({
                   Unable to reach the workspace API.
                 </FormAlert>
               </div>
-            </div>
+            </Grid>
 
-            <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+            <Grid
+              cols="none"
+              gap="none"
+              className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+            >
               <div className="flex flex-col gap-0.5 md:col-span-3">
                 <Typography
                   as="span"
@@ -282,9 +297,13 @@ export const PrimitivesAndLayout = meta.story({
                   </FormRow>
                 </FormSection>
               </div>
-            </div>
+            </Grid>
 
-            <div className="hover:bg-highlight grid grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6">
+            <Grid
+              cols="none"
+              gap="none"
+              className="hover:bg-highlight grid-cols-1 items-center gap-2 px-5 py-4 transition-colors md:grid-cols-12 md:gap-4 md:px-6"
+            >
               <div className="flex flex-col gap-0.5 md:col-span-3">
                 <Typography
                   as="span"
@@ -311,7 +330,7 @@ export const PrimitivesAndLayout = meta.story({
                   <FormSubmit>Save</FormSubmit>
                 </FormActions>
               </div>
-            </div>
+            </Grid>
           </div>
         </div>
       </CatalogForm.Form>
@@ -333,7 +352,11 @@ export const BoundControls = meta.story({
       height="fit"
     >
       <CatalogForm.Form onSubmit={() => {}}>
-        <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+        <Grid
+          cols="none"
+          gap="lg"
+          className="mx-auto max-w-4xl grid-cols-1 md:grid-cols-2"
+        >
           <div className="border-line bg-card flex flex-col gap-4 rounded-xl border p-5">
             <Typography
               as="span"
@@ -440,7 +463,7 @@ export const BoundControls = meta.story({
               size="sm"
             />
           </div>
-        </div>
+        </Grid>
       </CatalogForm.Form>
     </Stage>
   ),

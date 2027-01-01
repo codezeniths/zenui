@@ -1,4 +1,6 @@
 import { cn } from "#lib/cn";
+import { Container } from "#components/layout/container";
+
 import { Typography } from "#components/primitives/typography";
 
 import type {
@@ -7,6 +9,8 @@ import type {
   FormRowProps,
   FormSectionProps,
 } from "./types";
+
+import { Grid } from "#components/layout/grid";
 
 /**
  * Responsive row container for aligning complementary form fields horizontally.
@@ -45,10 +49,12 @@ export function FormGrid({
   }[cols];
 
   return (
-    <div
+    <Grid
       ref={ref}
+      cols="none"
+      gap="none"
       data-slot="form-grid"
-      className={cn("grid w-full gap-4 sm:gap-5", colClass, className)}
+      className={cn("gap-4 sm:gap-5", colClass, className)}
       {...props}
     />
   );
@@ -66,13 +72,16 @@ export function FormSection({
   ...props
 }: FormSectionProps) {
   return (
-    <section
+    <Container<"section">
+      as="section"
       ref={ref}
+      size="full"
+      gutter="none"
+      align="stretch"
+      border="bottom"
+      containerQuery={false}
       data-slot="form-section"
-      className={cn(
-        "border-line space-y-4 border-b py-3 last:border-b-0",
-        className,
-      )}
+      className={cn("space-y-4 py-3 last:border-b-0", className)}
       {...props}
     >
       {(title || description) && (
@@ -93,7 +102,7 @@ export function FormSection({
         </div>
       )}
       {children}
-    </section>
+    </Container>
   );
 }
 

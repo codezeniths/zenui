@@ -16,7 +16,10 @@ import { Input } from "#components/fields/input";
 import { Label } from "#components/fields/label";
 import preview from "#.storybook/preview";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const SIZES: ReadonlyArray<DialogSize> = ["sm", "md", "lg", "xl", "full"];
 const VARIANTS: ReadonlyArray<DialogVariant> = ["default", "tinted"];
@@ -51,16 +54,16 @@ export const Playground = meta.story({
               the close icon to dismiss.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-1">
-            <div className="grid gap-1.5">
+          <Grid cols="none" gap="md" className="py-1">
+            <Grid cols="none" gap="none" className="gap-1.5">
               <Label htmlFor="dialog-display-name">Display name</Label>
               <Input id="dialog-display-name" defaultValue="Jordan Ellis" />
-            </div>
-            <div className="grid gap-1.5">
+            </Grid>
+            <Grid cols="none" gap="none" className="gap-1.5">
               <Label htmlFor="dialog-handle">Public handle</Label>
               <Input id="dialog-handle" defaultValue="@jordan" />
-            </div>
-          </div>
+            </Grid>
+          </Grid>
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="outline">Cancel</Button>
@@ -88,14 +91,14 @@ export const Variants = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-6">
+      <Grid cols="none" gap="lg">
         {VARIANTS.map((variant) => (
           <Section
             key={variant}
             title={variant === "default" ? "Default surface" : "Tinted surface"}
           >
             <div className="bg-section border-line flex flex-col justify-between gap-4 rounded-xl border p-5 sm:flex-row sm:items-center">
-              <div className="grid gap-1">
+              <Grid cols="none" gap="xs">
                 <Typography
                   variant="label"
                   color="heading"
@@ -111,7 +114,7 @@ export const Variants = meta.story({
                     ? "Neutral elevated surface with standard hairline border."
                     : "Soft primary-tinted sheen with matched accent border."}
                 </Typography>
-              </div>
+              </Grid>
               <Dialog>
                 <DialogTrigger asChild>
                   <Button
@@ -149,7 +152,7 @@ export const Variants = meta.story({
             </div>
           </Section>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -219,11 +222,13 @@ export const Scrollable = meta.story({
               Updated summary of shared collaboration standards.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-2">
+          <Grid cols="none" gap="md" className="py-2">
             {Array.from({ length: 8 }).map((_, index) => (
-              <div
+              <Grid
+                cols="none"
+                gap="xs"
                 key={index}
-                className="bg-dialog-inset border-line grid gap-1 rounded-lg border p-4"
+                className="bg-dialog-inset border-line rounded-lg border p-4"
               >
                 <Typography variant="label" color="heading">
                   Section {index + 1}
@@ -233,9 +238,9 @@ export const Scrollable = meta.story({
                   navigation help keep shared components predictable across
                   every screen size and color mode.
                 </Typography>
-              </div>
+              </Grid>
             ))}
-          </div>
+          </Grid>
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="outline" size="sm">

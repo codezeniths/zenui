@@ -15,7 +15,10 @@ import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const SIZES: ReadonlyArray<BadgeSize> = ["xs", "sm", "md", "lg"];
 const SHAPES: ReadonlyArray<BadgeShape> = ["pill", "rounded", "square"];
@@ -193,8 +196,10 @@ export const ColorPairingVariants = meta.story({
         height="fit"
       >
         <div className="border-line bg-card mx-auto w-full max-w-4xl overflow-hidden rounded-xl border">
-          <div
-            className="border-line bg-section grid items-center gap-3 border-b px-4 py-3 sm:px-6"
+          <Grid
+            cols="none"
+            gap="none"
+            className="border-line bg-section items-center gap-3 border-b px-4 py-3 sm:px-6"
             style={gridStyle}
           >
             <div className="flex min-w-0 flex-col gap-0.5">
@@ -227,13 +232,15 @@ export const ColorPairingVariants = meta.story({
                 </Typography>
               </div>
             ))}
-          </div>
+          </Grid>
 
           <div className="divide-line divide-y">
             {BADGE_COLORS.map((color) => (
-              <div
+              <Grid
+                cols="none"
+                gap="none"
                 key={color}
-                className="hover:bg-highlight grid items-center gap-3 px-4 py-3 transition-colors sm:px-6"
+                className="hover:bg-highlight items-center gap-3 px-4 py-3 transition-colors sm:px-6"
                 style={gridStyle}
               >
                 <div className="flex min-w-0 items-center gap-2">
@@ -261,7 +268,7 @@ export const ColorPairingVariants = meta.story({
                     </Badge>
                   </div>
                 ))}
-              </div>
+              </Grid>
             ))}
           </div>
         </div>

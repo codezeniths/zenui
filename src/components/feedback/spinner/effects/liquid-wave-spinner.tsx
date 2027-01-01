@@ -7,6 +7,8 @@ import { memo, useEffect, useId, useMemo, useState } from "react";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
+const MotionTypography = motion.create(Typography);
+
 import {
   resolveSpinnerColorVar,
   type SpinnerEffectColor,
@@ -68,7 +70,9 @@ export function TextMorph({
         transition={{ duration: 0.35 }}
       >
         {chars.map((char, i) => (
-          <motion.span
+          <MotionTypography
+            as="span"
+            variant="unstyled"
             key={i}
             className="inline-block"
             initial={{ opacity: 0, y: 5, filter: "blur(4px)" }}
@@ -80,7 +84,7 @@ export function TextMorph({
             }}
           >
             {char === " " ? "\u00A0" : char}
-          </motion.span>
+          </MotionTypography>
         ))}
       </motion.span>
     </AnimatePresence>

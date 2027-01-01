@@ -12,6 +12,7 @@ import { Badge } from "#components/primitives/badge";
 import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
+
 import { title } from "#storybook/title";
 import { Typography } from "#components/primitives/typography";
 import { useState } from "react";
@@ -28,6 +29,8 @@ import {
 } from "../../effects/perspective-card";
 import type { CardEffectTone } from "../../effects/_shared/tone-utils";
 import { getCloudService } from "../_shared/cloud-services";
+
+import { Grid } from "#components/layout/grid";
 
 const DEPTH_OPTIONS = [
   { value: "subtle", label: "Subtle", zScale: 0.6 },
@@ -151,7 +154,11 @@ function PerspectiveCardWorkbench() {
                 }}
               />
             </CardItem>
-            <div className="border-line bg-card-inset grid w-full grid-cols-3 gap-2 rounded-lg border p-3">
+            <Grid
+              cols="none"
+              gap="sm"
+              className="border-line bg-card-inset grid-cols-3 rounded-lg border p-3"
+            >
               {service.metrics.map((metric) => (
                 <div
                   key={metric.label}
@@ -181,7 +188,7 @@ function PerspectiveCardWorkbench() {
                   </Typography>
                 </div>
               ))}
-            </div>
+            </Grid>
             <Typography
               as="span"
               variant="fineprint"

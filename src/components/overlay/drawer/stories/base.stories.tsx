@@ -28,7 +28,10 @@ import { Badge } from "#components/primitives/badge";
 import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS: ReadonlyArray<DrawerVariant> = ["default", "tinted"];
 
@@ -184,7 +187,7 @@ export const Variants = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-6">
+      <Grid cols="none" gap="lg">
         {VARIANTS.map((variant) => (
           <Section
             key={variant}
@@ -236,7 +239,7 @@ export const Variants = meta.story({
             </div>
           </Section>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -278,34 +281,34 @@ export const Patterns = meta.story({
                   </DrawerDescription>
                 </DrawerHeader>
                 <DrawerBody>
-                  <div className="grid gap-3">
+                  <Grid cols="none" gap="none" className="gap-3">
                     <div className="bg-dialog-inset border-line flex items-center justify-between rounded-xl border p-3">
-                      <div className="grid gap-0.5">
+                      <Grid cols="none" gap="none" className="gap-0.5">
                         <Typography variant="label" color="heading">
                           Desk mat (large)
                         </Typography>
                         <Typography variant="caption" color="muted">
                           Charcoal · Qty 1
                         </Typography>
-                      </div>
+                      </Grid>
                       <Typography variant="label" family="mono" color="heading">
                         $45.00
                       </Typography>
                     </div>
                     <div className="bg-dialog-inset border-line flex items-center justify-between rounded-xl border p-3">
-                      <div className="grid gap-0.5">
+                      <Grid cols="none" gap="none" className="gap-0.5">
                         <Typography variant="label" color="heading">
                           Cable organizer
                         </Typography>
                         <Typography variant="caption" color="muted">
                           Matte slate · Qty 1
                         </Typography>
-                      </div>
+                      </Grid>
                       <Typography variant="label" family="mono" color="heading">
                         $29.00
                       </Typography>
                     </div>
-                  </div>
+                  </Grid>
                 </DrawerBody>
                 <DrawerFooter className="justify-between">
                   <Typography variant="label" family="mono" color="heading">
@@ -359,7 +362,7 @@ export const Patterns = meta.story({
                       Archived
                     </Badge>
                   </div>
-                  <div className="grid gap-2">
+                  <Grid cols="none" gap="sm">
                     {["Documents", "Templates"].map((category) => (
                       <div
                         key={category}
@@ -374,7 +377,7 @@ export const Patterns = meta.story({
                         />
                       </div>
                     ))}
-                  </div>
+                  </Grid>
                 </DrawerBody>
                 <DrawerFooter>
                   <DrawerClose asChild>
@@ -421,7 +424,11 @@ export const Expandable = meta.story({
           </DrawerHeader>
           <DrawerBody>
             <DrawerPeek>
-              <div className="bg-dialog-inset border-line grid gap-2 rounded-xl border p-4">
+              <Grid
+                cols="none"
+                gap="sm"
+                className="bg-dialog-inset border-line rounded-xl border p-4"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <Typography variant="label" color="heading">
                     Production cluster
@@ -433,10 +440,10 @@ export const Expandable = meta.story({
                 <Typography variant="subtext" color="muted">
                   Build v2.8.0 rolled out across 12 edge nodes in 38s.
                 </Typography>
-              </div>
+              </Grid>
             </DrawerPeek>
             <DrawerExpanded>
-              <div className="grid gap-3">
+              <Grid cols="none" gap="none" className="gap-3">
                 {[
                   {
                     step: "Asset compilation",
@@ -463,7 +470,7 @@ export const Expandable = meta.story({
                     </Typography>
                   </div>
                 ))}
-              </div>
+              </Grid>
             </DrawerExpanded>
           </DrawerBody>
           <DrawerFooter>

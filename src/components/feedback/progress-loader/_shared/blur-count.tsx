@@ -14,6 +14,8 @@ import { useEffect, useState } from "react";
 import { cn } from "#lib/cn";
 import { Typography } from "#components/primitives/typography";
 
+const MotionTypography = motion.create(Typography);
+
 import type { ProgressLoaderTint } from "../types";
 import { TINT_COLOR_MAP } from "./tint-colors";
 import { usePrefersReducedMotion } from "../../../_shared/use-prefers-reduced-motion";
@@ -168,12 +170,14 @@ export function BlurProgressCount({
         animate={{ filter: "blur(0px)", opacity: 1, scale: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       >
-        <motion.span
+        <MotionTypography
+          as="span"
+          variant="unstyled"
           className="inline-block leading-none"
           style={{ filter: blurFilter }}
         >
           {formatted}
-        </motion.span>
+        </MotionTypography>
       </motion.span>
       {unit && (
         <Typography<"span">

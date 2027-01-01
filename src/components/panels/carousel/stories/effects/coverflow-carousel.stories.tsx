@@ -19,6 +19,7 @@ import {
   CardHeader,
   CardTitle,
 } from "#components/panels/card";
+
 import {
   CarouselAutoplayToggle,
   CarouselContent,
@@ -41,6 +42,8 @@ import {
   CLOUD_CAROUSEL_SLIDES,
 } from "../_shared/cloud-slides";
 import { CoverflowCarousel } from "../../effects/coverflow-carousel";
+
+import { Grid } from "#components/layout/grid";
 
 const ROTATE_OPTIONS = [
   { value: "0", label: "0°" },
@@ -343,7 +346,11 @@ function CoverflowWorkbench() {
                     </CardHeader>
 
                     <CardContent className="px-4">
-                      <div className="border-line bg-card-inset grid grid-cols-3 gap-2 rounded-lg border p-2.5">
+                      <Grid
+                        cols="none"
+                        gap="sm"
+                        className="border-line bg-card-inset grid-cols-3 rounded-lg border p-2.5"
+                      >
                         {slide.metrics.map((metric) => (
                           <div
                             key={metric.label}
@@ -373,7 +380,7 @@ function CoverflowWorkbench() {
                             </Typography>
                           </div>
                         ))}
-                      </div>
+                      </Grid>
                     </CardContent>
 
                     <CardFooter className="mt-auto justify-between gap-2 bg-transparent px-4 py-3">

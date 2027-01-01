@@ -6,8 +6,11 @@ import { Check } from "lucide-react";
 
 import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
+
 import { Textarea } from "#components/fields/textarea";
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 export interface HelpfulRatingFeedback {
   rating: number;
@@ -476,9 +479,11 @@ export function HelpfulRating({
               shouldReduceMotion ? INSTANT : { duration: 0.3, ease: EASE_OUT }
             }
           >
-            <div
+            <Grid
+              cols="none"
+              gap="none"
               aria-label={question}
-              className="mt-4 grid grid-cols-5 gap-1.5"
+              className="mt-4 grid-cols-5 gap-1.5"
               onPointerLeave={() => setPreview(null)}
               role="radiogroup"
             >
@@ -534,7 +539,7 @@ export function HelpfulRating({
                   </Button>
                 );
               })}
-            </div>
+            </Grid>
 
             <AnimatePresence initial={false}>
               {rating !== null && (

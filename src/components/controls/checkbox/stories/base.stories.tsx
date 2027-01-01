@@ -5,7 +5,10 @@ import { Label } from "#components/fields/label";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const SIZES = [
   { size: "sm" as const, px: "14px" },
@@ -222,7 +225,11 @@ export const PrimaryVariants = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="border-line bg-section mx-auto grid w-full max-w-3xl grid-cols-1 gap-4 rounded-xl border p-5 sm:grid-cols-2">
+      <Grid
+        cols={2}
+        gap="md"
+        className="border-line bg-section mx-auto max-w-3xl rounded-xl border p-5"
+      >
         {[
           {
             id: "cb-pri-sq-solid",
@@ -283,7 +290,7 @@ export const PrimaryVariants = meta.story({
             </div>
           </div>
         ))}
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -500,8 +507,10 @@ export const ColorMatrix = meta.story({
       >
         <div className="border-line bg-card mx-auto w-full max-w-4xl overflow-x-auto rounded-xl border">
           <div className="min-w-max">
-            <div
-              className="border-line bg-section grid items-center gap-4 border-b px-6 py-3.5"
+            <Grid
+              cols="none"
+              gap="md"
+              className="border-line bg-section items-center border-b px-6 py-3.5"
               style={gridStyle}
             >
               <Typography
@@ -524,7 +533,7 @@ export const ColorMatrix = meta.story({
                   {heading}
                 </Typography>
               ))}
-            </div>
+            </Grid>
 
             {COLOR_GROUPS.map(({ group, caption, rows }) => (
               <div key={group}>
@@ -544,9 +553,11 @@ export const ColorMatrix = meta.story({
                 </div>
                 <div className="divide-line divide-y">
                   {rows.map((row) => (
-                    <div
+                    <Grid
+                      cols="none"
+                      gap="md"
                       key={row.name}
-                      className="hover:bg-highlight grid items-center gap-4 px-6 py-3 transition-colors"
+                      className="hover:bg-highlight items-center px-6 py-3 transition-colors"
                       style={gridStyle}
                     >
                       <div className="flex items-center gap-2.5">
@@ -596,7 +607,7 @@ export const ColorMatrix = meta.story({
                           aria-label={`${row.name} tint circle`}
                         />
                       </div>
-                    </div>
+                    </Grid>
                   ))}
                 </div>
               </div>
@@ -621,7 +632,11 @@ export const CheckboxCards = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+      <Grid
+        cols="none"
+        gap="lg"
+        className="mx-auto max-w-4xl grid-cols-1 md:grid-cols-2"
+      >
         <CheckboxCard
           variant="solid"
           defaultChecked
@@ -696,7 +711,7 @@ export const CheckboxCards = meta.story({
             </Badge>
           }
         />
-      </div>
+      </Grid>
     </Stage>
   ),
 });

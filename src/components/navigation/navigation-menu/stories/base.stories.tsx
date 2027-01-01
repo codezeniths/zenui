@@ -20,7 +20,10 @@ import { Button } from "#components/primitives/button";
 import preview from "#.storybook/preview";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 function MegaMenuHeader() {
   return (
@@ -40,7 +43,7 @@ function MegaMenuHeader() {
             <NavigationMenuItem>
               <NavigationMenuTrigger>Components</NavigationMenuTrigger>
               <NavigationMenuContent>
-                <div className="grid w-96 grid-cols-1 gap-2 p-3 sm:grid-cols-2">
+                <Grid cols={2} gap="sm" className="w-96 p-3">
                   <NavigationMenuLink variant="card" href="#core">
                     <div className="flex items-center gap-2">
                       <Boxes
@@ -66,14 +69,14 @@ function MegaMenuHeader() {
                       Fields, selects, pickers, and forms.
                     </Typography>
                   </NavigationMenuLink>
-                </div>
+                </Grid>
               </NavigationMenuContent>
             </NavigationMenuItem>
 
             <NavigationMenuItem>
               <NavigationMenuTrigger>Resources</NavigationMenuTrigger>
               <NavigationMenuContent>
-                <div className="grid w-80 grid-cols-1 gap-1.5 p-3">
+                <Grid cols={1} gap="none" className="w-80 gap-1.5 p-3">
                   <NavigationMenuLink variant="card" href="#guides">
                     <div className="flex items-center gap-2">
                       <BookOpen
@@ -98,7 +101,7 @@ function MegaMenuHeader() {
                       Recent updates and migration guidance.
                     </Typography>
                   </NavigationMenuLink>
-                </div>
+                </Grid>
               </NavigationMenuContent>
             </NavigationMenuItem>
 
@@ -143,7 +146,7 @@ function GuidesHeader() {
             <NavigationMenuItem>
               <NavigationMenuTrigger>Sections</NavigationMenuTrigger>
               <NavigationMenuContent>
-                <div className="grid w-80 grid-cols-1 gap-1.5 p-3">
+                <Grid cols={1} gap="none" className="w-80 gap-1.5 p-3">
                   <NavigationMenuLink variant="card" href="#intro">
                     <Typography variant="label">Getting Started</Typography>
                     <Typography variant="fineprint" color="muted">
@@ -156,7 +159,7 @@ function GuidesHeader() {
                       Responsive containers and spacing rhythm.
                     </Typography>
                   </NavigationMenuLink>
-                </div>
+                </Grid>
               </NavigationMenuContent>
             </NavigationMenuItem>
             <NavigationMenuItem>

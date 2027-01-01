@@ -4,7 +4,10 @@ import preview from "#.storybook/preview";
 import { Separator } from "#components/primitives/separator";
 import { Stage } from "../../../../storybook/kit";
 import { title } from "../../../../storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const ITEMS = Array.from({ length: 14 }, (_, i) => ({
   id: `item-${i + 1}`,
@@ -62,7 +65,11 @@ export const Orientations = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-6 md:grid-cols-2">
+      <Grid
+        cols="none"
+        gap="lg"
+        className="mx-auto max-w-5xl grid-cols-1 md:grid-cols-2"
+      >
         <div className="flex flex-col gap-2.5">
           <div className="flex items-baseline justify-between">
             <Typography
@@ -131,7 +138,7 @@ export const Orientations = meta.story({
             <ScrollBar orientation="horizontal" />
           </ScrollArea>
         </div>
-      </div>
+      </Grid>
     </Stage>
   ),
 });

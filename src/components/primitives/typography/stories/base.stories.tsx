@@ -26,7 +26,10 @@ import { Frame, Matrix, Stage, StageItem } from "../../../../storybook/kit";
 import { fixtures } from "../../../../storybook/fixtures";
 import preview from "#.storybook/preview";
 import type { ReactNode } from "react";
+
 import { title } from "../../../../storybook/title";
+
+import { Grid } from "#components/layout/grid";
 
 const copy = fixtures.typography;
 
@@ -420,7 +423,7 @@ const FONT_FAMILIES: ReadonlyArray<{
 function ColorRoleTile({ item }: { item: ColorRoleCard }) {
   return (
     <div className="border-line bg-card overflow-hidden rounded-xl border">
-      <div className="bg-card grid gap-1.5 p-4">
+      <Grid cols="none" gap="none" className="bg-card gap-1.5 p-4">
         <Typography variant="h6" color={item.ink}>
           {item.role}
         </Typography>
@@ -433,7 +436,7 @@ function ColorRoleTile({ item }: { item: ColorRoleCard }) {
         <Typography variant="caption" color={item.inkSubtle}>
           {item.inkSubtle}
         </Typography>
-      </div>
+      </Grid>
       <div
         className={[
           "border-line border-t px-4 py-2.5",
@@ -634,7 +637,7 @@ export const NeutralForegrounds = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-6">
+      <Grid cols="none" gap="lg">
         <div className="border-line bg-card divide-line divide-y rounded-xl border px-6 py-2">
           {NEUTRAL_FOREGROUNDS.map((item) => (
             <div
@@ -688,7 +691,7 @@ export const NeutralForegrounds = meta.story({
             </Typography>
           </div>
         </Frame>
-      </div>
+      </Grid>
     </Stage>
   ),
 });
@@ -835,7 +838,7 @@ export const Composition = meta.story({
       align="stretch"
       height="fit"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <Grid cols="none" gap="md" className="sm:grid-cols-2">
         <div className="border-line bg-card space-y-3 rounded-xl border p-5">
           <Display as="h2" variant="h4">
             {copy.headingSample}
@@ -860,7 +863,7 @@ export const Composition = meta.story({
           <Caption className="block">{copy.captionSample}</Caption>
           <Fineprint className="block">{copy.fineprintSample}</Fineprint>
         </div>
-      </div>
+      </Grid>
     </Stage>
   ),
 });

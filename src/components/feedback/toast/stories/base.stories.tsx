@@ -48,7 +48,10 @@ import { Button } from "#components/primitives/button";
 import { cn } from "#lib/cn";
 import preview from "#.storybook/preview";
 import { title } from "#storybook/title";
+
 import { Typography } from "#components/primitives/typography";
+
+import { Grid } from "#components/layout/grid";
 
 const VARIANTS: ReadonlyArray<{
   variant: ToastVariant;
@@ -434,7 +437,11 @@ function PositionsPreview() {
         </Button>
       </div>
 
-      <div className="border-line bg-section grid grid-cols-1 gap-3 rounded-xl border p-5 sm:grid-cols-3">
+      <Grid
+        cols="none"
+        gap="none"
+        className="border-line bg-section grid-cols-1 gap-3 rounded-xl border p-5 sm:grid-cols-3"
+      >
         {POSITIONS.map(({ position, label }) => {
           const isActive = position === activePosition;
           return (
@@ -458,7 +465,7 @@ function PositionsPreview() {
             </Button>
           );
         })}
-      </div>
+      </Grid>
     </div>
   );
 }
@@ -1061,7 +1068,11 @@ export const SurfaceVariantsAndColors = meta.story({
     >
       <Toaster id="toast-matrix" position="top-right" visibleToasts={6} />
       <div className="border-line bg-card mx-auto w-full max-w-5xl overflow-hidden rounded-xl border">
-        <div className="border-line bg-section grid grid-cols-1 gap-2 border-b px-5 py-3.5 lg:grid-cols-12 lg:items-center lg:gap-3 lg:px-6">
+        <Grid
+          cols="none"
+          gap="none"
+          className="border-line bg-section grid-cols-1 gap-2 border-b px-5 py-3.5 lg:grid-cols-12 lg:items-center lg:gap-3 lg:px-6"
+        >
           <div className="lg:col-span-2">
             <Typography
               as="span"
@@ -1083,13 +1094,15 @@ export const SurfaceVariantsAndColors = meta.story({
               </Typography>
             </div>
           ))}
-        </div>
+        </Grid>
 
         <div className="divide-line divide-y">
           {ROLE_ROWS.map((row) => (
-            <div
+            <Grid
+              cols="none"
+              gap="none"
               key={row.tone}
-              className="hover:bg-highlight grid grid-cols-1 gap-3 px-5 py-3.5 transition-colors lg:grid-cols-12 lg:items-center lg:px-6"
+              className="hover:bg-highlight grid-cols-1 gap-3 px-5 py-3.5 transition-colors lg:grid-cols-12 lg:items-center lg:px-6"
             >
               <div className="flex items-center gap-2.5 lg:col-span-2">
                 {row.renderIcon()}
@@ -1154,7 +1167,7 @@ export const SurfaceVariantsAndColors = meta.story({
                   </div>
                 );
               })}
-            </div>
+            </Grid>
           ))}
         </div>
       </div>
@@ -1209,7 +1222,11 @@ export const ActionsAndCloseButtons = meta.story({
         align="stretch"
         height="fit"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Grid
+          cols="none"
+          gap="md"
+          className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {ROLE_ROWS.slice(1, 7).map((row) => (
             <Card key={row.tone} variant="default" className="h-full">
               <CardContent className="flex flex-col justify-between gap-4 py-5">
@@ -1253,7 +1270,7 @@ export const ActionsAndCloseButtons = meta.story({
               </CardContent>
             </Card>
           ))}
-        </div>
+        </Grid>
       </Stage>
 
       <Stage
